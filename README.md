@@ -110,6 +110,17 @@ The programs without an original: a tick of the physics engine takes about 0.07 
 - **Exceptions.** A failing call is a panic that is recovered, where Go code returns an error. When something fails, this costs more than a returned error.
 - **More Go than by hand.** The generated Go is 1.03 to 1.16 times as long as the Go original in four of the five ports. A `data class` gets `String`, `HashCode` and `Equals`, used or not, and `when` and `?:` need temporaries. Programs become somewhat larger too.
 
+## Where it wins something
+
+- **Less code to write and read.** The five ports need 45 to 78 % of the lines of their originals. Data classes, sealed types, `when`, null safety, extension functions and collection operations say in one line what takes several in Go.
+- **The Go is ordinary Go.** Structs, methods, slices, maps, goroutines and `defer`, formatted by gofmt and without complaints from `go vet`. Local names stay, and `//line` comments lead back to the Kotlin line. It can be read, debugged and profiled with the usual Go tools.
+- **The safeguards are always there.** Careful Go repeats the same few lines everywhere, and after the hundredth time one of them is easily forgotten. Here the compiler or the library writes them:
+  - An error that a Go function returns becomes an exception, not a second result that is easy to overlook.
+  - `lock.withLock { }` always unlocks, also after a failure. All 106 unlocks in the generated Go of these projects are deferred.
+  - `db.transaction { }` commits at the end and rolls back on every other way out.
+  - A value that can be null has to be handled before it is used, or the program does not compile. A `when` over a sealed type names every case.
+- **Concurrency in blocks.** `group { go { } }` waits for all its goroutines, tells the others to stop when one fails (it cancels their context) and hands the failure to the caller. `select` with `onDone`, `onAfter` and `onTick` makes cancelling and timeouts one line each. This closes the usual gaps: a missing `Wait`, a goroutine that nobody stops, a lock that stays closed after an error. It does not make shared data safe by itself, so Go's race detector is still worth running. It finds nothing in the tests of gokt-mqqt, nats-gokt and 3d-transform.
+
 ## Build
 
 Every project is a separate one with its own `gokt.yaml` and `go.mod`. It needs Go 1.26 or newer, JDK 25 and the compiler `gokt`; the JDK is only used while compiling.
