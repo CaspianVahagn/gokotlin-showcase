@@ -1,0 +1,7 @@
+# verbose: +OK after CONNECT, SUB, PUB, UNSUB, not after PING
+a> CONNECT {"verbose":true,"pedantic":false}
+a> SUB foo 1
+a> PUB foo 2
+a> hi
+a> UNSUB 1
+a?

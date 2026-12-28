@@ -1,0 +1,6 @@
+<p><a href="http://www.example.com">www.example.com</a> <a href="http://www.example.com/a/b">www.example.com/a/b</a>. (<a href="http://www.example.com">www.example.com</a>) <a href="http://www.example.com">www.example.com</a>)
+<a href="http://example.com/?q=a">http://example.com/?q=a</a>&amp; <a href="https://exa_mple.com">https://exa_mple.com</a> <a href="https://a.b_c.d">https://a.b_c.d</a> <a href="http://localhost:8080/x">http://localhost:8080/x</a>
+<a href="ftp://files.example.org/pub">ftp://files.example.org/pub</a> <a href="mailto:foo@bar.example.com">foo@bar.example.com</a> <a href="mailto:a.b-c_d@e.org">a.b-c_d@e.org</a> a@b mailto:x@y.zz xmpp:a@b.cd/e
+http://日本.jp/パス <a href="https://example.com/a(b)c(d)">https://example.com/a(b)c(d)</a> “<a href="http://quoted.example.com">http://quoted.example.com</a>” <em><a href="http://em.example.com">http://em.example.com</a></em>
+<del><a href="http://strike.example.com">http://strike.example.com</a></del> <a href="http://angle.example.com">http://angle.example.com</a> <a href="/x">http://in.link</a> <code>http://in.code</code>
+<a href="http://www.a.b">www.a.b</a>!? http:// www. @ a@.com</p>

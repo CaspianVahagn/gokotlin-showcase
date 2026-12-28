@@ -1,0 +1,15 @@
+# alice: publish orders.> but not orders.secret; subscribe orders.* but not orders.secret
+@profile auth
+a> CONNECT {"verbose":true,"user":"alice","pass":"secret"}
+a> SUB orders.* 1
+a> SUB orders.> 2
+a> SUB orders.* q 3
+a> SUB billing 4
+a> SUB orders.secret 5
+a> PUB orders.new 2
+a> hi
+a> PUB orders.secret 2
+a> no
+a> PUB billing 2
+a> no
+a?

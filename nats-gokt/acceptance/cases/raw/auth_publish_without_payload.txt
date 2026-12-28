@@ -1,0 +1,4 @@
+@profile auth
+# PUB before CONNECT, the payload never follows
+g> PUB orders.x 1
+g.

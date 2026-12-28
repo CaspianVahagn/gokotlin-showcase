@@ -1,0 +1,14 @@
+a> CONNECT {"verbose":false,"headers":true}
+a> SUB hd 1
+a?
+b> CONNECT {"verbose":false,"headers":true}
+b>- HPUB hd 44 46\r\nNATS/1.0\r\nA: 1\r\nA: 2\r\nü: 日本\r\nEmpty:\r\n\r\nhi\r\n
+b?
+a?
+c> CONNECT {"verbose":false}
+c> SUB hd 1
+c?
+b> HPUB hd 12 14
+b>- NATS/1.0\r\n\r\nyo\r\n
+b?
+c?

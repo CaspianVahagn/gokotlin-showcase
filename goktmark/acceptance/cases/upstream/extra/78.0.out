@@ -1,0 +1,4 @@
+<p>(see the changelog
+[api]: https://example.com/api</p>
+<p>&quot;x&quot; [b]: /b</p>
+<p><a href="https://example.com/docs">docs</a> [api] <a href="/a">a</a> [b]</p>

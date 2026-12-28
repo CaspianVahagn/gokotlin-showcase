@@ -1,0 +1,5 @@
+# a 5.0 packet that breaks the rules
+mqtt5 d
+send d 30 [ s"t" [ 01 01 01 01 ] "property twice" ]
+closed d
+health

@@ -1,0 +1,5 @@
+Oslo;-5.0
+Oslo;-15.5
+Nuuk;-0.1
+Nuuk;-99.9
+Oslo;-0.1

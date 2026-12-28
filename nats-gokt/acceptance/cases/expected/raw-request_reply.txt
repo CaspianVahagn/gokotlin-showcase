@@ -1,0 +1,10 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "+OK"
+a< "+OK"
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< "+OK"
+b< "+OK"
+b< "+OK"
+a< "MSG service 1 _INBOX.abc.1 3" "req\r\n"
+a< "+OK"
+b< "MSG _INBOX.abc.1 1 3" "rep\r\n"

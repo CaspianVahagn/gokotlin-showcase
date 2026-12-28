@@ -1,0 +1,11 @@
+exit 2
+flag provided but not defined: -fast
+Usage: PROGRAM [-cpuprofile=PROFILE] [-revision=N] INPUTFILE
+  -benchall
+    	benchmark all solutions
+  -cpuprofile string
+    	write CPU profile to file
+  -goroutines int
+    	num goroutines for parallel solutions (default NumCPU)
+  -revision int
+    	revision of solution to run (default 10)

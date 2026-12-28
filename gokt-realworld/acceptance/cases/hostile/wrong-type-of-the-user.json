@@ -1,0 +1,78 @@
+{
+ "about": "A string, number, list or boolean where the object \"user\" belongs.",
+ "documented": "the message names the Go type of the field: an anonymous struct in the original, a named class in the port",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Mine\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":\"x\",\"article\":\"x\",\"comment\":\"x\"}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":\"x\",\"article\":\"x\",\"comment\":\"x\"}"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":\"x\",\"article\":\"x\",\"comment\":\"x\"}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":5,\"article\":5,\"comment\":5}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":5,\"article\":5,\"comment\":5}"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":5,\"article\":5,\"comment\":5}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":[],\"article\":[],\"comment\":[]}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":[],\"article\":[],\"comment\":[]}"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":[],\"article\":[],\"comment\":[]}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":true,\"article\":true,\"comment\":true}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":true,\"article\":true,\"comment\":true}"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":true,\"article\":true,\"comment\":true}",
+   "auth": "alice"
+  }
+ ],
+ "dump": "ids"
+}

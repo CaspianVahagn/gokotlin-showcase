@@ -1,0 +1,21 @@
+a< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "-ERR 'Authorization Violation'"
+a< <eof>
+b< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< "-ERR 'Authorization Violation'"
+b< <eof>
+c< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+c< "-ERR 'Authorization Violation'"
+c< <eof>
+d< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+d< "-ERR 'Authorization Violation'"
+d< <eof>
+e< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+e< "-ERR 'Authorization Violation'"
+e< <eof>
+f< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+f< "-ERR 'Authorization Violation'"
+f< <eof>
+g< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+g< "-ERR 'Authorization Violation'"
+g< <eof>

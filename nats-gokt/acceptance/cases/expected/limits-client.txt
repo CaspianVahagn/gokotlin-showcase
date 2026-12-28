@@ -1,0 +1,7 @@
+max payload 64
+64 bytes: <nil>
+65 bytes: nats: maximum payload exceeded
+delivered 1
+third connection refused: true
+async: nats: server maximum subscriptions exceeded
+after one closed: <nil>

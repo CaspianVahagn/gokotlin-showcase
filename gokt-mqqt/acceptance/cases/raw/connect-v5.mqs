@@ -1,0 +1,7 @@
+# 5.0 CONNACK properties: Receive Maximum 1024 (both); the port also announces Topic Alias Maximum 65535
+open c1
+send c1 10 [ s"MQTT" 05 02 003c 00 s"c1" ]
+recv c1
+open c2
+send c2 10 [ s"MQTT" 05 02 003c [ 11 ffffffff ] s"c2" ]
+connack c2 0 00

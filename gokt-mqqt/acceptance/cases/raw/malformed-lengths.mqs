@@ -1,0 +1,17 @@
+open a
+send a 10 ff ff ff ff 01
+closed a
+mqtt b
+send b 30 80 80 80 80 01
+closed b
+# a string length that runs past the end of the packet
+mqtt c
+send c 30 04 00ff "ab"
+closed c
+mqtt d
+send d 82 04 0001 00ff
+closed d
+open e
+send e 10 [ 0040 "MQTT" 04 02 003c s"e" ]
+closed e
+health

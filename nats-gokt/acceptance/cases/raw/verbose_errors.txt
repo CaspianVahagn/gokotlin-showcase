@@ -1,0 +1,8 @@
+a> CONNECT {"verbose":true}
+a> SUB v 1
+a> PUB v 1
+a> x
+a> UNSUB 1
+a> UNSUB 5
+a> SUB a..b 2
+a?

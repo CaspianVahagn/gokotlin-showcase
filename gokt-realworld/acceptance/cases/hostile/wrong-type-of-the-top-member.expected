@@ -1,0 +1,127 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 4 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go struct field articlePostRequestBody.article of type main.articlePostRequest
+=== 5 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go struct field articlePutRequestBody.article of type main.articlePutRequest
+=== 6 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go struct field commentPostRequestBody.comment of type main.commentPostRequest
+=== 7 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field articlePostRequestBody.article of type main.articlePostRequest
+=== 8 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field articlePutRequestBody.article of type main.articlePutRequest
+=== 9 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field commentPostRequestBody.comment of type main.commentPostRequest
+=== 10 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go struct field articlePostRequestBody.article of type main.articlePostRequest
+=== 11 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go struct field articlePutRequestBody.article of type main.articlePutRequest
+=== 12 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go struct field commentPostRequestBody.comment of type main.commentPostRequest
+=== 13 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go struct field articlePostRequestBody.article of type main.articlePostRequest
+=== 14 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go struct field articlePutRequestBody.article of type main.articlePutRequest
+=== 15 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go struct field commentPostRequestBody.comment of type main.commentPostRequest
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":114}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":112}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":114}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":114}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":112}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":114}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":113}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":111}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":113}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":112}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":110}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":112}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+article|1|text 4 'mine'|text 4 'Mine'|text 1 'd'|text 1 'b'|1|0

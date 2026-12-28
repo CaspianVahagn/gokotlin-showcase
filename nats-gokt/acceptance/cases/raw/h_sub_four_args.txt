@@ -1,0 +1,5 @@
+a> CONNECT {"verbose":false}
+a?
+a> SUB a b c d
+a~
+health

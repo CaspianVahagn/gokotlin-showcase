@@ -1,0 +1,15 @@
+watch open
+watch < 20020000
+watch < 9003000100
+d open
+d < CONNACK present=0 reason=00
+d close
+d2 open
+d2 < CONNACK present=1 reason=00
+watch silent
+e open
+e < CONNACK present=0 reason=00
+e close
+e2 open
+e2 < CONNACK present=0 reason=00
+watch drain 0 packets (sorted)

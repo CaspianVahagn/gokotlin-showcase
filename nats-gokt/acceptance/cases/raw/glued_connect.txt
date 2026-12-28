@@ -1,0 +1,5 @@
+# the JSON of CONNECT may follow the name without a blank
+a> CONNECT{"verbose":true,"name":"two words"}
+a~
+a> PING
+a~

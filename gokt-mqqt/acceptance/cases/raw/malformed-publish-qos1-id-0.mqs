@@ -1,0 +1,5 @@
+# a connected client sends a broken PUBLISH or acknowledgement
+mqtt c1
+send c1 32 [ s"a" 0000 "x" ]
+closed c1
+health

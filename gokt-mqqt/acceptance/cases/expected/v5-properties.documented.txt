@@ -1,0 +1,9 @@
+suback [2]
+subscriber received 1
+  topic="p5/0" qos=0 len=300 sha256=55590e86bb143c51181eee4179e41636795bf92bacabdaa5af0082e92949ea84 content-type="application/x-thing; charset=utf-8" response-topic="p5/replies/ü" correlation=len=4 sha256=3d1f57c984978ef98a18378c8166c1cb8ede02c03eeb6aee7e2f121dfeee3e56 format=0 expiry=3600 user["k"]="1" user["k"]="2" user["Schlüssel"]="Wert 😀" user[""]=""
+publish "p5/1": reason 0x00
+subscriber received 1
+  topic="p5/1" qos=1 len=300 sha256=df0ff37f2da8a83c38b05971d553d2b7412594f4baf35b9843e5ce3308b057f7 content-type="application/x-thing; charset=utf-8" response-topic="p5/replies/ü" correlation=len=4 sha256=3d1f57c984978ef98a18378c8166c1cb8ede02c03eeb6aee7e2f121dfeee3e56 format=0 expiry=3600 user["k"]="1" user["k"]="2" user["Schlüssel"]="Wert 😀" user[""]=""
+publish "p5/2": reason 0x00
+subscriber received 1
+  topic="p5/2" qos=2 len=300 sha256=f2e5c37e6a1a3bd6e6ed8427c219c603c1244f351aa042c83324fecb0be86244 content-type="application/x-thing; charset=utf-8" response-topic="p5/replies/ü" correlation=len=4 sha256=3d1f57c984978ef98a18378c8166c1cb8ede02c03eeb6aee7e2f121dfeee3e56 format=0 expiry=3600 user["k"]="1" user["k"]="2" user["Schlüssel"]="Wert 😀" user[""]=""

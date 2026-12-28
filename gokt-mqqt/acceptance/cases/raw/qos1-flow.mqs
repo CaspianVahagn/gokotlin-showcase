@@ -1,0 +1,16 @@
+# QoS 1: PUBACK to the publisher, delivery with a server packet id, PUBACK from the subscriber; [MQTT-3.8.4-6] downgrade
+open sub
+send sub 10 [ s"MQTT" 04 02 003c s"sub" ]
+expect sub 20 02 00 00
+send sub 82 [ 0001 s"q/1" 01 s"q/0" 00 ]
+expect sub 90 04 0001 01 00
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 32 [ s"q/1" 0007 "one" ]
+expect pub 40 02 0007
+expect sub 32 [ s"q/1" 0001 "one" ]
+send sub 40 02 0001
+send pub 32 [ s"q/0" 0008 "downgraded" ]
+expect pub 40 02 0008
+expect sub 30 [ s"q/0" "downgraded" ]

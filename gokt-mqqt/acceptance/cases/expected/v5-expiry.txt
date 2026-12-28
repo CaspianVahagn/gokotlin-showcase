@@ -1,0 +1,12 @@
+suback [1]
+publish "exp/short": reason 0x00
+publish "exp/long": reason 0x00
+publish "exp/none": reason 0x00
+publish "exp/retained": reason 0x00
+session present true
+  "exp/long": remaining expiry below the original: true
+  topic="exp/long" qos=1 "stays"
+  topic="exp/none" qos=1 "no expiry"
+suback [1]
+late subscriber received 0
+publish "exp/retained": reason 0x00

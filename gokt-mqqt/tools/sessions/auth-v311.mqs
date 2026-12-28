@@ -1,0 +1,13 @@
+# [MQTT-3.1.4-2] 3.1.1 auth: a wrong password and an anonymous client get CONNACK 5 (not authorized), the right one 0
+profile auth
+open bad
+send bad 10 [ s"MQTT" 04 c2 003c s"bad" s"alice" s"wrong" ]
+expect bad 20 02 00 05
+closed bad
+open anon
+send anon 10 [ s"MQTT" 04 02 003c s"anon" ]
+expect anon 20 02 00 05
+closed anon
+open good
+send good 10 [ s"MQTT" 04 c2 003c s"good" s"alice" s"secret" ]
+expect good 20 02 00 00

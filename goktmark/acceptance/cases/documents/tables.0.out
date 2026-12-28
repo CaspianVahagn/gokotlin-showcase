@@ -1,0 +1,35 @@
+<p>| a | b | c | d |
+|---|:--|--:|:-:|
+| 1 | 2 | 3 | 4 |
+| short |
+| too | many | cells | here | extra |
+| <code>x\|y</code> | a|b | <strong>bold</strong> | <!-- raw HTML omitted -->raw<!-- raw HTML omitted --> |</p>
+<p>a | b
+-:|:-
+<a href="/u">l</a> | <img src="/s" alt="i" title="t"></p>
+<blockquote>
+<p>| quoted | table |
+|---|---|
+| x | y |</p>
+</blockquote>
+<ul>
+<li>
+<p>item</p>
+<p>| in | list |
+|----|------|
+|    |      |</p>
+</li>
+</ul>
+<p>|only header|
+|---|</p>
+<p>| mismatch | header |
+|---|
+| not a table |</p>
+<p>paragraph directly above
+| h |
+| - |
+| v |
+text directly below</p>
+<p>| 名前 | 値 |
+|------|----|
+| 😀 | ½ |</p>

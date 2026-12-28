@@ -1,0 +1,6 @@
+a> CONNECT {"verbose":false,"headers":true}
+a> SUB h 1
+a> HPUB h 0 0
+a>
+a~
+health

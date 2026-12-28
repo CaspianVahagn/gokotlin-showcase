@@ -1,0 +1,32 @@
+raw-connect-bad-level	[MQTT-3.1.2-2] the original accepts level 3 and answers this CONNECT with 0x82, a 5.0 reason code; the port answers 0x01
+raw-malformed-connect-unknown-level	[MQTT-3.1.2-2] same rule for level 9: the original answers 0x82, the port 0x01
+raw-connect-empty-id-persistent	[MQTT-3.1.3-8] the original answers 0x80, no 3.1.1 return code; the port answers 0x02
+raw-connect-v5	3.2.2.3.8 the port announces Topic Alias Maximum 65535, the original announces none and accepts aliases anyway
+raw-persistent-resume	[MQTT-3.3.1-1] the original sets DUP on the first delivery of a queued message, the port only on a re-delivery
+raw-takeover	3.14 (3.1.1) the original sends DISCONNECT to the old connection, the port closes it
+raw-v5-puback-user-properties	3.4.2.1 the original echoes the user properties in the PUBACK with reason 0x01, the port sends PUBACK 0x00
+v5-properties	3.4.2.1 same PUBACK difference: reason 0x01 from the original for a publish with user properties, 0x00 from the port
+raw-invalid-filter-hash-in-level	[MQTT-4.7.1-2] # must be a level of its own; the port refuses a# with 0x80, the original grants it
+raw-invalid-filter-plus-in-level	[MQTT-4.7.1-3] + must be a level of its own; the port refuses a+ with 0x80, the original grants it
+raw-invalid-filter-share-empty-group	[MQTT-4.8.2-1] a shared subscription needs a share name; the port refuses $share//x with 0x80, the original grants it
+raw-malformed-connect-password-without-user	[MQTT-3.1.2-22] 3.1.1 allows no password without a user name; the port closes the connection, the original accepts it
+raw-malformed-connect-will-qos-without-will	[MQTT-3.1.2-13] will QoS without a will; the port closes the connection, the original accepts it
+raw-malformed-connect-trailing-bytes	bytes after the last field of a CONNECT; the port closes the connection, the original accepts it
+raw-malformed-connect-reserved-flag	[MQTT-3.1.2-3] both refuse the CONNECT; the original sends CONNACK 0x82 first, the port closes without a CONNACK
+raw-malformed-connect-will-qos-3	[MQTT-3.1.2-14] both refuse the CONNECT; the original sends CONNACK 0x82 first, the port closes without a CONNACK
+raw-malformed-connect-will-retain-without-will	[MQTT-3.1.2-15] both refuse the CONNECT; the original sends CONNACK 0x82 first, the port closes without a CONNACK
+raw-malformed-connect-protocol-name	[MQTT-3.1.2-1] both refuse an unknown protocol name; the original answers 0x82, the port 0x01
+raw-malformed-fixed-flags-pubrec-too-long	a 3.1.1 PUBREC with a byte too many; the port closes the connection, the original answers PUBREL
+raw-malformed-publish-pingreq-with-body	a PINGREQ with a body; the port closes the connection, the original answers PINGRESP
+raw-v5-malformed-alias-not-set	5.0 topic alias that was never set; the port sends DISCONNECT 0x82 and closes, the original ignores the packet
+raw-v5-malformed-property-twice	5.0 property given twice; the port sends DISCONNECT 0x82 and closes, the original goes on
+raw-v5-malformed-options-reserved	[MQTT-3.8.3-5] reserved subscription option bits; the port sends DISCONNECT 0x82 and closes, the original answers SUBACK
+raw-v5-malformed-subscription-id-0	5.0 subscription identifier 0; the port sends DISCONNECT 0x82 and closes, the original answers SUBACK
+raw-v5-malformed-options-qos3	5.0 subscription with QoS 3; both close, the port sends DISCONNECT 0x81 first
+raw-v5-malformed-property-length	5.0 property block longer than the packet; both close, the port sends DISCONNECT 0x81 first
+raw-v5-malformed-unknown-property	5.0 unknown property; both close, the port sends DISCONNECT 0x81 first
+raw-v5-malformed-second-connect	[MQTT-3.1.0-2] second CONNECT; both send DISCONNECT 0x82 and close, the reason strings differ
+raw-will-empty-payload	a will with an empty payload; the port accepts the CONNECT and publishes the will, the original refuses it with 0x82
+raw-dollar-shared-wildcard	[MQTT-4.7.2-1] the original delivers a $ topic to a shared subscription whose filter starts with a wildcard, the port does not
+raw-dollar-retained-wildcard	[MQTT-4.7.2-1] the original sends a retained $ message outside $SYS to a new subscriber of #, the port does not
+raw-publish-to-sys-qos1	4.7.2 both drop a publish to $SYS; the port still sends PUBACK, the original sends nothing

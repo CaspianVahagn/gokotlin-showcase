@@ -1,0 +1,9 @@
+<ul>
+<li>This is a list item
+<pre><code>This is a test
+
+This line will be dropped.
+This line will be displayed.
+</code></pre>
+</li>
+</ul>

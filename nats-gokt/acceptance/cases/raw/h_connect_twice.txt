@@ -1,0 +1,6 @@
+a> CONNECT {"verbose":false}
+a?
+a> CONNECT {"verbose":true}
+a> PING
+a~
+health

@@ -1,0 +1,2 @@
+exit 1
+error: strconv.ParseFloat: parsing "warm": invalid syntax

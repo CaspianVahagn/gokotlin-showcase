@@ -1,0 +1,14 @@
+mqtt sub
+send sub 82 [ 0001 s"bin" 02 ]
+recv sub
+mqtt pub
+send pub 30 [ s"bin" ]
+recv sub
+send pub 30 [ s"bin" 00 01 02 ff fe 7f 80 0d 0a c3 28 ]
+recv sub
+send pub 32 [ s"bin" 0005 ]
+recv pub
+recv sub
+send sub 40 02 0001
+send pub 30 [ s"bin" rep(256,00ff) ]
+recv sub

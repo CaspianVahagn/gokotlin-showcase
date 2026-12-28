@@ -1,0 +1,8 @@
+# a shared subscription whose filter starts with a wildcard, and a publish to a topic that starts with $
+mqtt sub
+send sub 82 [ 0001 s"$share/g/#" 00 ]
+recv sub
+mqtt pub
+send pub 30 [ s"$app/x" "dollar" ]
+drain sub 500ms
+health

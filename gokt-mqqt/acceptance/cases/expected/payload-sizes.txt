@@ -1,0 +1,60 @@
+size 0 qos 0: delivered 1, intact true
+  topic="size/0/0" qos=0 ""
+size 0 qos 1: delivered 1, intact true
+  topic="size/0/1" qos=1 ""
+size 0 qos 2: delivered 1, intact true
+  topic="size/0/2" qos=2 ""
+size 1 qos 0: delivered 1, intact true
+  topic="size/1/0" qos=0 "\xe7"
+size 1 qos 1: delivered 1, intact true
+  topic="size/1/1" qos=1 "("
+size 1 qos 2: delivered 1, intact true
+  topic="size/1/2" qos=2 "\x8d"
+size 127 qos 0: delivered 1, intact true
+  topic="size/127/0" qos=0 len=127 sha256=ff0175d4acd1cff260127f0fac2c71c6c099c157baec2e0e34ec879ae1a553f8
+size 127 qos 1: delivered 1, intact true
+  topic="size/127/1" qos=1 len=127 sha256=542d1c43a3d0d2944fd530d54d9c5634595fe0a6336d38b79a6193cf44fbe040
+size 127 qos 2: delivered 1, intact true
+  topic="size/127/2" qos=2 len=127 sha256=d790f0609aa68dc50d35ef595d651bc401e08bee8da5db5e3fdf7d515db6a534
+size 128 qos 0: delivered 1, intact true
+  topic="size/128/0" qos=0 len=128 sha256=8a0597b8f5fbf532737e0094104a48dc7ceb51ac83fc980aabda39dcbd4e286b
+size 128 qos 1: delivered 1, intact true
+  topic="size/128/1" qos=1 len=128 sha256=287b6f01158087f0a9f299d2dbbc32abe346cc362ce45b60746b803bb3fda1af
+size 128 qos 2: delivered 1, intact true
+  topic="size/128/2" qos=2 len=128 sha256=6ecd569a20f6447063692b376d1a4452c3f57c159d17811686d8f50e409d1ff9
+size 16383 qos 0: delivered 1, intact true
+  topic="size/16383/0" qos=0 len=16383 sha256=4c460f6cb758994c3f838df3bfc33bd737012204207240312ffafed87bd65d7b
+size 16383 qos 1: delivered 1, intact true
+  topic="size/16383/1" qos=1 len=16383 sha256=73f6d8cb4c7c2a081288decb85adb8d0fab3bea420e39497d3fa546941cab843
+size 16383 qos 2: delivered 1, intact true
+  topic="size/16383/2" qos=2 len=16383 sha256=0181bf39c38a7ab4cb1637f1594b5a932bcf919f375aeb4bc4117409f79f5ee0
+size 16384 qos 0: delivered 1, intact true
+  topic="size/16384/0" qos=0 len=16384 sha256=a882c82163446cbd7b6e274ad4303f0b213815315f742ceb5225a9c75f08c5db
+size 16384 qos 1: delivered 1, intact true
+  topic="size/16384/1" qos=1 len=16384 sha256=d6367a18e6182af662a50250d69d8a5a8ce11b601506f357ceb5ab2414a30321
+size 16384 qos 2: delivered 1, intact true
+  topic="size/16384/2" qos=2 len=16384 sha256=f7ad6c6110e34c23237425abdee6e34f2ebb76741defe239533e09f22d528cef
+size 65535 qos 0: delivered 1, intact true
+  topic="size/65535/0" qos=0 len=65535 sha256=09cb27e982e4ff5adc7010303528267255efe2089c972ebee1013ed1ef7ec9a2
+size 65535 qos 1: delivered 1, intact true
+  topic="size/65535/1" qos=1 len=65535 sha256=11a66c1e51f1f63935fbc64cb960665166dfa001e1454700da131ddfc8cbbff3
+size 65535 qos 2: delivered 1, intact true
+  topic="size/65535/2" qos=2 len=65535 sha256=a2904251b98c020bbaf8da977ad291f3b0af0f3396eb3a9e0bef1839b575c106
+size 65536 qos 0: delivered 1, intact true
+  topic="size/65536/0" qos=0 len=65536 sha256=3b94467a00f9f605bbce7a9ce48ada8231d5b5d6a3461b4408acaeb4cddec407
+size 65536 qos 1: delivered 1, intact true
+  topic="size/65536/1" qos=1 len=65536 sha256=39d9078a5e9653dbd3e69b577df7fd25ee44c6748158e02af5b293c510d0a61a
+size 65536 qos 2: delivered 1, intact true
+  topic="size/65536/2" qos=2 len=65536 sha256=32b456da7bde6afb9b1f2990ddce2f1ba4d01cdb2a1325b3affcbe84b9def4b9
+size 200000 qos 0: delivered 1, intact true
+  topic="size/200000/0" qos=0 len=200000 sha256=d5d532ec8e6b3a00f66f0aae79874e4fa6d570118dba3154671edcd2a148e838
+size 200000 qos 1: delivered 1, intact true
+  topic="size/200000/1" qos=1 len=200000 sha256=98e7fa05279270f33cd24780ff31892945b64dd2cfa4855001f6e187755ec311
+size 200000 qos 2: delivered 1, intact true
+  topic="size/200000/2" qos=2 len=200000 sha256=c55febaee4dd57019dcf888726732a7840ac6cff92f046c7e2b05deba608b21b
+size 262000 qos 0: delivered 1, intact true
+  topic="size/262000/0" qos=0 len=262000 sha256=ef101166673a4a9543a97b7e5a2046122e86e8d8f777436bfaad5e4b7f2165d5
+size 262000 qos 1: delivered 1, intact true
+  topic="size/262000/1" qos=1 len=262000 sha256=9d354fe15f3ac32039b9ad87949b51a9a0f647871e2c800e4a5a2f99096cfcde
+size 262000 qos 2: delivered 1, intact true
+  topic="size/262000/2" qos=2 len=262000 sha256=d943ee17af350dd5dcf373a17386e1e8445175f839a19e1bbaad788629164a6c

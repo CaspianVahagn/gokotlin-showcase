@@ -1,0 +1,14 @@
+# ops split across writes, tab separators, lower case ops
+a> connect {}
+a> sub foo 1
+a?
+b> CONNECT {}
+b>- PU
+b>- B foo
+b>- \t3\r
+b>- \nab
+b>- c\r\n
+b> pub foo 1
+b> x
+b?
+a?

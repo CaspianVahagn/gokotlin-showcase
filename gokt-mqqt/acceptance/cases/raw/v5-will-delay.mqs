@@ -1,0 +1,13 @@
+# 3.1.3.2.2 Will Delay Interval 1 s with Session Expiry 10 s: the will comes after the delay
+open w
+send w 10 [ s"MQTT" 04 02 003c s"w" ]
+expect w 20 02 00 00
+send w 82 [ 0001 s"will/#" 00 ]
+expect w 90 03 0001 00
+open d
+send d 10 [ s"MQTT" 05 06 003c [ 11 0000000a ] s"d" [ 18 00000001 ] s"will/d" s"late" ]
+connack d 0 00
+close d
+silent w 500ms
+sleep 1000ms
+expect w 30 [ s"will/d" "late" ]

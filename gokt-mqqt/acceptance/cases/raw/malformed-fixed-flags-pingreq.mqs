@@ -1,0 +1,5 @@
+# a connected client sends a packet with wrong fixed header flags or length
+mqtt c5
+send c5 c1 00
+closed c5
+health

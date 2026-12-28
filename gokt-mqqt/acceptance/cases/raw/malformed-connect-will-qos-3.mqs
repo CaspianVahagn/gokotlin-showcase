@@ -1,0 +1,5 @@
+# one broken CONNECT
+open willqos3
+send willqos3 10 [ s"MQTT" 04 1e 003c s"c" s"w" s"m" ]
+closed willqos3
+health

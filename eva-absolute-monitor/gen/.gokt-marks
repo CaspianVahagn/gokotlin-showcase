@@ -1,0 +1,6 @@
+# gokt api marks v1: <internal|protected> <package directory> <Go name>; read by gokt api-dump / api-check
+protected eva/hud InitNode
+protected eva/hud Painter_Layer
+protected eva/hud Painter_Prepare
+protected eva/hud Painter_StrokeSegments
+protected eva/hud SetNodeSelf

@@ -1,0 +1,12 @@
+# a topic name with a wildcard is not a topic name
+mqtt sub
+send sub 82 [ 0001 s"#" 00 ]
+recv sub
+mqtt a
+send a 30 [ s"a/+" "x" ]
+drain a 500ms
+mqtt b
+send b 32 [ s"a/#" 0001 "x" ]
+drain b 500ms
+drain sub 500ms
+health

@@ -1,0 +1,5 @@
+# a connected client sends a packet a client must not send
+mqtt c4
+send c4 90 03 0001 00
+closed c4
+health

@@ -1,0 +1,8 @@
+bad open
+bad < 20020005
+bad < closed
+anon open
+anon < 20020005
+anon < closed
+good open
+good < 20020000

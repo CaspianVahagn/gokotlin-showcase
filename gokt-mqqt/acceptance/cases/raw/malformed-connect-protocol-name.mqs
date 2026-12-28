@@ -1,0 +1,5 @@
+# one broken CONNECT
+open name
+send name 10 [ s"NQTT" 04 02 003c s"c" ]
+closed name
+health

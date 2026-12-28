@@ -1,0 +1,1238 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 4 GET /
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 5 GET /api
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 6 GET /api/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 7 GET /api/users/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 8 GET /api/user/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 9 GET /api/articles/a/b
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 10 GET /api/articles//comments
+HTTP/1.1 307 Temporary Redirect
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+Location: /api/articles/comments
+
+<a href="/api/articles/comments">Temporary Redirect</a>.
+
+=== 11 GET //api/tags
+HTTP/1.1 307 Temporary Redirect
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+Location: /api/tags
+
+<a href="/api/tags">Temporary Redirect</a>.
+
+=== 12 GET /api//tags
+HTTP/1.1 307 Temporary Redirect
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+Location: /api/tags
+
+<a href="/api/tags">Temporary Redirect</a>.
+
+=== 13 GET /api/./tags
+HTTP/1.1 307 Temporary Redirect
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+Location: /api/tags
+
+<a href="/api/tags">Temporary Redirect</a>.
+
+=== 14 GET /api/x/../tags
+HTTP/1.1 307 Temporary Redirect
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+Location: /api/tags
+
+<a href="/api/tags">Temporary Redirect</a>.
+
+=== 15 GET /API/tags
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 16 GET /api/tags/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 17 GET /api/profiles/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 18 GET /api/profiles/a/b
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 19 GET /health/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 20 GET /health
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"Version":"<varies>","Uptime":"<varies>","LastCommitHash":"<varies>","LastCommitTime":"<varies>","DirtyBuild":<varies>}
+=== 21 GET /openapi.yaml
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/yaml
+(transfer chunked)
+
+length 22438 sha256 0fe1026ab76da2fa6f7ec71f5cf28a282191be57be05058b7fb2405f9a8906c0
+starts "openapi: 3.0.1\ninfo:\n  title: RealWorld Conduit API\n  description: Conduit API documentation\n  contact:\n    name: RealWorld\n    url: https://realworld-docs.netlify.app/\n  license:\n    name: MIT Licens"
+=== 22 GET /openapi.json
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 23 GET /debug
+HTTP/1.1 307 Temporary Redirect
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+Location: /debug/
+(body not compared)
+=== 24 GET /favicon.ico
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 25 GET /api/%74ags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"tags":[]}
+=== 26 GET /health
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"Version":"<varies>","Uptime":"<varies>","LastCommitHash":"<varies>","LastCommitTime":"<varies>","DirtyBuild":<varies>}
+=== 27 GET /api/users
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 28 GET /api/users/login
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 29 GET /api/user
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 30 GET /api/profiles/bob
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"bob","bio":"","image":"","following":false}}
+=== 31 GET /api/profiles/bob/follow
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 32 GET /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"tags":[]}
+=== 33 GET /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"mine","title":"Mine","description":"d","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== 34 GET /api/articles/feed
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 35 GET /api/articles/mine
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 36 GET /api/articles/mine/comments
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comments":[]}
+=== 37 GET /api/articles/mine/comments/1
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 38 GET /api/articles/mine/favorite
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 39 GET /api/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 40 HEAD /health
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+(no newline)
+=== 41 HEAD /api/users
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+(no newline)
+=== 42 HEAD /api/users/login
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+(no newline)
+=== 43 HEAD /api/user
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+(no newline)
+=== 44 HEAD /api/profiles/bob
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+(no newline)
+=== 45 HEAD /api/profiles/bob/follow
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+(no newline)
+=== 46 HEAD /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+(no newline)
+=== 47 HEAD /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+(no newline)
+=== 48 HEAD /api/articles/feed
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+(no newline)
+=== 49 HEAD /api/articles/mine
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+(no newline)
+=== 50 HEAD /api/articles/mine/comments
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+(no newline)
+=== 51 HEAD /api/articles/mine/comments/1
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+(no newline)
+=== 52 HEAD /api/articles/mine/favorite
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+(no newline)
+=== 53 HEAD /api/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+(no newline)
+=== 54 POST /health
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 55 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 56 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 57 POST /api/user
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 58 POST /api/profiles/bob
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 59 POST /api/profiles/bob/follow
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 60 POST /api/tags
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 61 POST /api/articles
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 62 POST /api/articles/feed
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 63 POST /api/articles/mine
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 64 POST /api/articles/mine/comments
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 65 POST /api/articles/mine/comments/1
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 66 POST /api/articles/mine/favorite
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 67 POST /api/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 68 PUT /health
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 69 PUT /api/users
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 70 PUT /api/users/login
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 71 PUT /api/user
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 72 PUT /api/profiles/bob
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 73 PUT /api/profiles/bob/follow
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 74 PUT /api/tags
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 75 PUT /api/articles
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 76 PUT /api/articles/feed
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 77 PUT /api/articles/mine
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 78 PUT /api/articles/mine/comments
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 79 PUT /api/articles/mine/comments/1
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 80 PUT /api/articles/mine/favorite
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 81 PUT /api/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 82 PATCH /health
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 83 PATCH /api/users
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 84 PATCH /api/users/login
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 85 PATCH /api/user
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 86 PATCH /api/profiles/bob
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 87 PATCH /api/profiles/bob/follow
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 88 PATCH /api/tags
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 89 PATCH /api/articles
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 90 PATCH /api/articles/feed
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 91 PATCH /api/articles/mine
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 92 PATCH /api/articles/mine/comments
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 93 PATCH /api/articles/mine/comments/1
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 94 PATCH /api/articles/mine/favorite
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 95 PATCH /api/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 96 DELETE /health
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 97 DELETE /api/users
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 98 DELETE /api/users/login
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 99 DELETE /api/user
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 100 DELETE /api/profiles/bob
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 101 DELETE /api/profiles/bob/follow
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 102 DELETE /api/tags
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 103 DELETE /api/articles
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 104 DELETE /api/articles/feed
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 105 DELETE /api/articles/mine
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 106 DELETE /api/articles/mine/comments
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 107 DELETE /api/articles/mine/comments/1
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 108 DELETE /api/articles/mine/favorite
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 109 DELETE /api/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 110 OPTIONS /health
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 111 OPTIONS /api/users
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 112 OPTIONS /api/users/login
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 113 OPTIONS /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 114 OPTIONS /api/profiles/bob
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 115 OPTIONS /api/profiles/bob/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 116 OPTIONS /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 117 OPTIONS /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 118 OPTIONS /api/articles/feed
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 119 OPTIONS /api/articles/mine
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 120 OPTIONS /api/articles/mine/comments
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 121 OPTIONS /api/articles/mine/comments/1
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 122 OPTIONS /api/articles/mine/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 123 OPTIONS /api/nothing
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 124 TRACE /health
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 125 TRACE /api/users
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 126 TRACE /api/users/login
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 127 TRACE /api/user
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 128 TRACE /api/profiles/bob
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 129 TRACE /api/profiles/bob/follow
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 130 TRACE /api/tags
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 131 TRACE /api/articles
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 132 TRACE /api/articles/feed
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 133 TRACE /api/articles/mine
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 134 TRACE /api/articles/mine/comments
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 135 TRACE /api/articles/mine/comments/1
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 136 TRACE /api/articles/mine/favorite
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 137 TRACE /api/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 138 PROPFIND /health
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 139 PROPFIND /api/users
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 140 PROPFIND /api/users/login
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 141 PROPFIND /api/user
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 142 PROPFIND /api/profiles/bob
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 143 PROPFIND /api/profiles/bob/follow
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 144 PROPFIND /api/tags
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 145 PROPFIND /api/articles
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 146 PROPFIND /api/articles/feed
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 147 PROPFIND /api/articles/mine
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 148 PROPFIND /api/articles/mine/comments
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: GET, HEAD, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 149 PROPFIND /api/articles/mine/comments/1
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 150 PROPFIND /api/articles/mine/favorite
+HTTP/1.1 405 Method Not Allowed
+Access-Control-Allow-Origin: *
+Allow: DELETE, POST
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+Method Not Allowed
+=== 151 PROPFIND /api/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/users/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/user/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/a/b","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles//comments","query":"","ip":"<ip>","status":307,"bytes":58}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"//api/tags","query":"","ip":"<ip>","status":307,"bytes":45}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api//tags","query":"","ip":"<ip>","status":307,"bytes":45}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/./tags","query":"","ip":"<ip>","status":307,"bytes":45}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/x/../tags","query":"","ip":"<ip>","status":307,"bytes":45}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/API/tags","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/a/b","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/health/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/health","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/openapi.yaml","query":"","ip":"<ip>","status":200,"bytes":22438}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/openapi.json","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug","query":"","ip":"<ip>","status":307,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/favicon.ico","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":12}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/health","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/users","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/users/login","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/user","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/bob","query":"","ip":"<ip>","status":200,"bytes":69}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":12}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":278}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/mine","query":"","ip":"<ip>","status":200,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":200,"bytes":16}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/nothing","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/health","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/users","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/users/login","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/user","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/profiles/bob","query":"","ip":"<ip>","status":200,"bytes":69}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":12}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":278}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/articles/feed","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/articles/mine","query":"","ip":"<ip>","status":200,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":200,"bytes":16}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"HEAD","path":"/api/nothing","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/health","query":"","ip":"<ip>","status":405,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/user","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/bob","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/tags","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/feed","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/nothing","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/health","query":"","ip":"<ip>","status":405,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/users","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/users/login","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/profiles/bob","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/tags","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/feed","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/nothing","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/health","query":"","ip":"<ip>","status":405,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/users","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/users/login","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/user","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/profiles/bob","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/tags","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/articles","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/articles/feed","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/articles/mine","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PATCH","path":"/api/nothing","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/health","query":"","ip":"<ip>","status":405,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/users","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/users/login","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/user","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/profiles/bob","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/tags","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/feed","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/nothing","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/health","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/users","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/users/login","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/profiles/bob","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/articles/feed","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/articles/mine","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/nothing","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/health","query":"","ip":"<ip>","status":405,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/users","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/users/login","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/user","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/profiles/bob","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/tags","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/articles","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/articles/feed","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/articles/mine","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"TRACE","path":"/api/nothing","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/health","query":"","ip":"<ip>","status":405,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/users","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/users/login","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/user","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/profiles/bob","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/tags","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/articles","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/articles/feed","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/articles/mine","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/articles/mine/favorite","query":"","ip":"<ip>","status":405,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PROPFIND","path":"/api/nothing","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+article|1|text 4 'mine'|text 4 'Mine'|text 1 'd'|text 1 'b'|1|0

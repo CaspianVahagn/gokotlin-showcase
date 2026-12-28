@@ -1,0 +1,15 @@
+granted 0
+granted 1
+granted 2
+subscriber of qos 0 received 3
+  topic="down/t" qos=0 "published at 0"
+  topic="down/t" qos=0 "published at 1"
+  topic="down/t" qos=0 "published at 2"
+subscriber of qos 1 received 3
+  topic="down/t" qos=0 "published at 0"
+  topic="down/t" qos=1 "published at 1"
+  topic="down/t" qos=1 "published at 2"
+subscriber of qos 2 received 3
+  topic="down/t" qos=0 "published at 0"
+  topic="down/t" qos=1 "published at 1"
+  topic="down/t" qos=2 "published at 2"

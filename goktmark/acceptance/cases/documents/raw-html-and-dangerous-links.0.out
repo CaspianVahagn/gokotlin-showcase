@@ -1,0 +1,26 @@
+<!-- raw HTML omitted -->
+<!-- raw HTML omitted -->
+<p>Inline <!-- raw HTML omitted -->html<!-- raw HTML omitted --> and <!-- raw HTML omitted --> and <!-- raw HTML omitted --> and <!-- raw HTML omitted --> and <!-- raw HTML omitted -->.</p>
+<p><a href="">js</a>
+<a href="">JS</a>
+<a href="">vb</a>
+<a href="">file</a>
+<a href="">data</a>
+<a href="data:image/png;base64,iVBOR">png</a>
+<a href="data:image/gif;base64,R0lG">gif</a>
+<a href="">svg</a>
+<a href="">entity</a>
+<a href="">hex</a>
+<a href="%6Aavascript:alert(1)">percent</a>
+<a href="">space</a>
+[tab](java	script:alert(1))
+<img src="" alt="img">
+<a href="">javascript:alert(1)</a>
+<a href="">DATA:text/html,x</a>
+<a href="">ref</a>
+<a href="/a%22b'c%3Cd%3Ee">quote</a>
+<a href="/u" title="&quot;&lt;script&gt;&quot;">title</a>
+<img src="/i.png" alt="alt em"></p>
+<p><!-- raw HTML omitted -->raw<!-- raw HTML omitted --></p>
+<!-- raw HTML omitted -->
+<!-- raw HTML omitted -->

@@ -1,0 +1,3 @@
+client that answers pings received 1
+  subject="k" "still here"
+connected true

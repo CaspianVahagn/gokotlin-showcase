@@ -1,0 +1,20 @@
+# the ids of the publisher are its own: the same id twice after the ack is a new message
+mqtt sub
+send sub 82 [ ffff s"ids" 00 ]
+recv sub
+mqtt pub
+send pub 32 [ s"ids" ffff "a" ]
+recv pub
+send pub 32 [ s"ids" ffff "b" ]
+recv pub
+recv sub
+recv sub
+# QoS 2: a repeated PUBLISH with DUP before PUBREL is delivered once
+send pub 34 [ s"ids" 0001 "once" ]
+recv pub
+send pub 3c [ s"ids" 0001 "once" ]
+recv pub
+send pub 62 02 0001
+recv pub
+recv sub
+silent sub 300ms

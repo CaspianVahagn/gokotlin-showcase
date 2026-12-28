@@ -1,0 +1,124 @@
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th style="text-align:left">b</th>
+<th style="text-align:right">c</th>
+<th style="text-align:center">d</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align:left">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:center">4</td>
+</tr>
+<tr>
+<td>short</td>
+<td style="text-align:left"></td>
+<td style="text-align:right"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td>too</td>
+<td style="text-align:left">many</td>
+<td style="text-align:right">cells</td>
+<td style="text-align:center">here</td>
+</tr>
+<tr>
+<td><code>x|y</code></td>
+<td style="text-align:left">a|b</td>
+<td style="text-align:right"><strong>bold</strong></td>
+<td style="text-align:center"><!-- raw HTML omitted -->raw<!-- raw HTML omitted --></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">a</th>
+<th style="text-align:left">b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right"><a href="/u">l</a></td>
+<td style="text-align:left"><img src="/s" alt="i" title="t"></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<table>
+<thead>
+<tr>
+<th>quoted</th>
+<th>table</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x</td>
+<td>y</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<ul>
+<li>item
+<table>
+<thead>
+<tr>
+<th>in</th>
+<th>list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>only header</th>
+</tr>
+</thead>
+</table>
+<p>| mismatch | header |
+|---|
+| not a table |</p>
+<p>paragraph directly above</p>
+<table>
+<thead>
+<tr>
+<th>h</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v</td>
+</tr>
+<tr>
+<td>text directly below</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>名前</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>😀</td>
+<td>½</td>
+</tr>
+</tbody>
+</table>

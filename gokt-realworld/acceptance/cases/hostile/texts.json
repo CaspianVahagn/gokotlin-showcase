@@ -1,0 +1,155 @@
+{
+ "about": "Empty, very long and special bodies in articles and comments.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":null}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "null",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"\",\"description\":\"\",\"body\":\"\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T\",\"description\":\"\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T\",\"description\":\"d\",\"body\":\"\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Long one\",\"description\":\"{{repeat:d:10000}}\",\"body\":\"{{repeat:body with \\\"quotes\\\" & <tags> :20000}}\"}}",
+   "auth": "alice",
+   "hash": true
+  },
+  {
+   "req": "GET /api/articles/long-one",
+   "hash": true
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Huge one\",\"description\":\"d\",\"body\":\"{{repeat:0123456789abcdef:131072}}\"}}",
+   "auth": "alice",
+   "hash": true
+  },
+  {
+   "req": "GET /api/articles/huge-one",
+   "hash": true
+  },
+  {
+   "req": "GET /api/articles?limit=1"
+  },
+  {
+   "req": "POST /api/articles/long-one/comments",
+   "body": "{\"comment\":{\"body\":\"{{repeat:comment :5000}}\"}}",
+   "auth": "bob",
+   "hash": true
+  },
+  {
+   "req": "GET /api/articles/long-one/comments",
+   "hash": true
+  },
+  {
+   "req": "POST /api/articles/long-one/comments",
+   "body": "{\"comment\":{\"body\":\"\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/long-one/comments",
+   "body": "{\"comment\":{\"body\":\" \"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/long-one/comments",
+   "body": "{\"comment\":{\"body\":\"nul\\u0000 ctrl\\u0001\\u001f del sep   bom﻿ <script>alert(1)</script>\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/long-one/comments",
+   "body": "{\"comment\":{\"body\":\"bad utf8 \\ud800 lone\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/long-one/comments",
+   "body": "{}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/long-one/comments",
+   "body": "null",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/long-one/comments",
+   "body": "{\"comment\":{\"body\":[\"a\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "PUT /api/articles/long-one",
+   "body": "{\"article\":{\"description\":\"\",\"body\":\"\"}}",
+   "auth": "alice",
+   "hash": true
+  },
+  {
+   "req": "GET /api/articles/long-one"
+  },
+  {
+   "req": "PUT /api/articles/long-one",
+   "body": "{\"article\":{\"title\":null,\"description\":null,\"body\":null}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/articles/long-one",
+   "body": "{}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/articles/long-one",
+   "body": "null",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/long-one"
+  }
+ ],
+ "dump": "ids"
+}

@@ -1,0 +1,25 @@
+<ul>
+<li>[ ] open</li>
+<li>[x] done</li>
+<li>[X] done too</li>
+<li>[  ] two spaces</li>
+<li>[] none</li>
+<li>[x]no space</li>
+<li>[ ]</li>
+</ul>
+<ol>
+<li>[x] ordered
+<ul>
+<li>[ ] nested</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<ul>
+<li>[x] quoted
+[x] not in a list</li>
+</ul>
+</blockquote>
+<ul>
+<li>text [x] in the middle</li>
+</ul>

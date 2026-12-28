@@ -1,0 +1,8 @@
+a> CONNECT {"verbose":false}
+a>- SUB    sp    7  \r\n
+a?
+b> CONNECT {"verbose":false}
+b> pUb    sp     reply     2
+b> ok
+b?
+a?

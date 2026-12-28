@@ -1,0 +1,5 @@
+<p>(<a href="https://example.com/path">https://example.com/path</a>.)</p>
+<p>(<a href="https://example.com/path">https://example.com/path</a>,)</p>
+<p>(<a href="http://www.example.com/x">www.example.com/x</a>.)</p>
+<p>(<a href="https://example.com/a">https://example.com/a</a>&amp;).</p>
+<p>(<a href="https://example.org/path_(x)">https://example.org/path_(x)</a>.)</p>

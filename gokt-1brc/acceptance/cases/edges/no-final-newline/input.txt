@@ -1,0 +1,101 @@
+Nor;-9.8
+Xanbayor;-29.3
+El;9.9
+Xanulosyorka;-22.2
+Pelluxan Nor;-3.5
+Ulpel;8.3
+Luxan;7.8
+Marstavenyornor;-7.5
+Marcorinwes;26.3
+Torwesrosyor Rosdencor;13.6
+Luxan;8.0
+Pelluxan Nor;6.9
+Xanulosyorka;-11.0
+Luxan;3.9
+Luxan;0.7
+Ulpel;13.5
+Ulpel;-4.4
+Marstavenyornor;16.3
+Xanbayor;-23.5
+Xanulosyorka;8.6
+El;-13.7
+Xanbayor;-6.7
+Xanbayor;9.0
+Nor;-22.4
+Xanbayor;-14.7
+Xanulosyorka;-24.8
+Pelluxan Nor;1.3
+Ulpel;20.4
+Luxan;0.6
+Xanbayor;-30.5
+Luxan;13.2
+Luxan;9.8
+Nor;-19.7
+Nor;-8.5
+El;-13.5
+Marstavenyornor;16.9
+Xanbayor;-3.2
+Xanulosyorka;-7.4
+Luxan;27.4
+Luxan;13.1
+Xanulosyorka;-28.6
+Xanbayor;-12.9
+Luxan;-8.6
+Pelluxan Nor;-2.8
+Torwesrosyor Rosdencor;8.0
+Torwesrosyor Rosdencor;0.4
+Torwesrosyor Rosdencor;10.2
+Xanbayor;-2.5
+Marcorinwes;14.6
+Nor;-19.5
+Ulpel;11.8
+Ulpel;8.3
+Nor;-14.2
+Luxan;11.4
+Marcorinwes;20.4
+Marcorinwes;8.2
+Ulpel;-0.5
+Torwesrosyor Rosdencor;32.1
+Marcorinwes;24.1
+Torwesrosyor Rosdencor;25.5
+Marstavenyornor;19.1
+Pelluxan Nor;7.5
+Nor;-19.3
+Ulpel;3.9
+Marstavenyornor;12.3
+Torwesrosyor Rosdencor;18.0
+El;-1.5
+El;-10.6
+Nor;-2.2
+Torwesrosyor Rosdencor;-2.4
+Luxan;-9.1
+Marstavenyornor;9.4
+Torwesrosyor Rosdencor;6.5
+Luxan;14.7
+Luxan;11.2
+Ulpel;2.0
+Luxan;0.3
+Torwesrosyor Rosdencor;14.6
+Marstavenyornor;4.7
+Torwesrosyor Rosdencor;5.3
+Luxan;28.2
+Nor;-11.0
+Xanulosyorka;-1.1
+Xanulosyorka;-4.8
+Marstavenyornor;14.1
+Marstavenyornor;24.4
+El;-5.2
+Torwesrosyor Rosdencor;1.4
+Marcorinwes;16.8
+Marcorinwes;18.8
+Ulpel;8.9
+Xanbayor;-10.7
+Xanbayor;-18.4
+Xanulosyorka;3.8
+Ulpel;-23.9
+Ulpel;-3.6
+Marstavenyornor;7.4
+Torwesrosyor Rosdencor;25.0
+Luxan;-3.4
+Pelluxan Nor;-7.7
+Lastville;42.0

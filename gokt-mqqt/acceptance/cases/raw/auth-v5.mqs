@@ -1,0 +1,6 @@
+# 5.0 auth: a wrong password gets reason 0x86 (bad user name or password)
+profile auth
+open bad
+send bad 10 [ s"MQTT" 05 c2 003c 00 s"bad" s"alice" s"wrong" ]
+recv bad
+closed bad

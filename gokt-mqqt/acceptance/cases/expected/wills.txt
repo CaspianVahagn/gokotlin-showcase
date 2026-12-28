@@ -1,0 +1,15 @@
+watcher after a broken connection received 1
+  topic="will/q0" qos=0 "gone"
+watcher after a broken connection received 1
+  topic="will/q1" qos=1 "gone"
+watcher after a broken connection received 1
+  topic="will/q2" qos=2 "gone"
+watcher after DISCONNECT received 0
+watcher received 1
+  topic="will/status" qos=1 "online"
+watcher received 1
+  topic="will/status" qos=1 "offline"
+late subscriber received 1
+  topic="will/status" qos=1 "offline" retained
+watcher received 1
+  topic="will/status" qos=1 ""

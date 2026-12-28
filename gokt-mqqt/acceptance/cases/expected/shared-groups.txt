@@ -1,0 +1,16 @@
+red0 subscribe "$share/red/jobs/+": 0
+red1 subscribe "$share/red/jobs/+": 0
+red2 subscribe "$share/red/jobs/+": 0
+red3 subscribe "$share/red/jobs/+": 0
+blue0 subscribe "$share/blue/jobs/#": 0
+blue1 subscribe "$share/blue/jobs/#": 0
+plain subscribe "jobs/+": 1
+group red: 400 messages for 400 publishes, each exactly once: true
+group blue: 400 messages for 400 publishes, each exactly once: true
+group plain: 400 messages for 400 publishes, each exactly once: true
+group red: 200 messages for 200 publishes, each exactly once: true
+group blue: 200 messages for 200 publishes, each exactly once: true
+group plain: 200 messages for 200 publishes, each exactly once: true
+left member got 0, unsubscribed member got 0
+red-new subscribe "$share/fresh/jobs/r": 0
+new shared subscriber received 0

@@ -1,0 +1,5 @@
+# one broken CONNECT
+open level9
+send level9 10 [ s"MQTT" 09 02 003c s"c" ]
+closed level9
+health

@@ -1,0 +1,5 @@
+# a connected client sends a broken PUBLISH or acknowledgement
+mqtt c4
+send c4 38 [ s"a" "dup at qos 0" ]
+closed c4
+health

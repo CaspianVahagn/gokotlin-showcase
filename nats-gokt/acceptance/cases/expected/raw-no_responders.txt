@@ -1,0 +1,5 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "+OK"
+a< "+OK"
+a< "+OK"
+a< "HMSG _INBOX.x 1 38 38" "NATS/1.0 503\r\nNats-Subject: nobody\r\n\r\n\r\n"

@@ -1,0 +1,10 @@
+a open
+a < CONNACK present=0 reason=00
+a < 40020001
+a < 50020002
+a < 70020002
+a < d000
+a < 9006000300018f02
+a < b006000400001111
+a < closed
+health ok

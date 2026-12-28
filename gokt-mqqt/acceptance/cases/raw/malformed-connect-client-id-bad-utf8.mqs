@@ -1,0 +1,5 @@
+# one broken CONNECT
+open badutf
+send badutf 10 [ s"MQTT" 04 02 003c 0002 c328 ]
+closed badutf
+health

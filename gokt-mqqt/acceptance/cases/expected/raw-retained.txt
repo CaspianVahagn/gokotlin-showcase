@@ -1,0 +1,12 @@
+pub open
+pub < 20020000
+pub < 40020001
+sub open
+sub < 20020000
+sub < 9003000101
+sub < 330b0003722f6100016b657074
+sub < 30050003722f61
+late open
+late < 20020000
+late < 9003000101
+late silent

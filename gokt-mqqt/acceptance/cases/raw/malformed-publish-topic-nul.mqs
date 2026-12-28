@@ -1,0 +1,5 @@
+# a connected client sends a broken PUBLISH or acknowledgement
+mqtt c6
+send c6 30 [ 0003 61 00 62 "x" ]
+closed c6
+health

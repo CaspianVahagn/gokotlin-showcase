@@ -1,0 +1,20 @@
+# [MQTT-3.8.3-3] no local, retain as published, retain handling 2, subscription identifier [MQTT-3.3.4-3]
+open me
+send me 10 [ s"MQTT" 05 02 003c 00 s"me" ]
+connack me 0 00
+send me 82 [ 0001 [ 0b 07 ] s"own" 04 ]
+expect me 90 04 0001 00 00
+send me 30 [ s"own" 00 "not back to me" ]
+silent me 300ms
+send me 82 [ 0002 00 s"keep" 08 ]
+expect me 90 04 0002 00 00
+send me 31 [ s"keep" 00 "flag kept" ]
+expect me 31 [ s"keep" 00 "flag kept" ]
+send me 82 [ 0003 00 s"keep" 20 ]
+expect me 90 04 0003 00 00
+silent me 300ms
+open other
+send other 10 [ s"MQTT" 05 02 003c 00 s"other" ]
+connack other 0 00
+send other 30 [ s"own" 00 "from another client" ]
+expect me 30 [ s"own" [ 0b 07 ] "from another client" ]

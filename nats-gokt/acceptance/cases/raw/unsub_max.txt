@@ -1,0 +1,22 @@
+# UNSUB with max msgs, UNSUB of an unknown sid, re-SUB of a sid
+a> CONNECT {}
+a> SUB foo 1
+a> UNSUB 1 2
+a> UNSUB 99
+a?
+b> CONNECT {}
+b> PUB foo 1
+b> 1
+b> PUB foo 1
+b> 2
+b> PUB foo 1
+b> 3
+b?
+a?
+a> SUB foo 1
+a> SUB foo 1
+a?
+b> PUB foo 1
+b> 4
+b?
+a?

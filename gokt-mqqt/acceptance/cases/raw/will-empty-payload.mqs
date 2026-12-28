@@ -1,0 +1,9 @@
+# a will with an empty payload is published when the connection breaks
+mqtt watch
+send watch 82 [ 0001 s"will/#" 00 ]
+recv watch
+open e
+send e 10 [ s"MQTT" 04 06 003c s"dies-empty" s"will/empty" 0000 ]
+recv e
+close e
+drain watch 500ms

@@ -1,0 +1,26 @@
+# packets that are not CONNECT on a new connection: the broker closes it and goes on
+open pub
+send pub 30 [ s"a/b" "early" ]
+closed pub
+open sub
+send sub 82 [ 0001 s"a/#" 00 ]
+closed sub
+open ping
+send ping c000
+closed ping
+open ack
+send ack 40 02 0001
+closed ack
+open disc
+send disc e000
+closed disc
+open text
+send text "GET / HTTP/1.1" 0d0a 0d0a
+closed text
+open zero
+send zero 0000
+closed zero
+open ones
+send ones ffffffffff ffffffffff
+closed ones
+health

@@ -1,0 +1,16 @@
+mqtt5 a
+send a 32 [ s"nobody/listens" 0001 00 "x" ]
+recv a
+send a 34 [ s"nobody/listens" 0002 00 "x" ]
+recv a
+send a 62 02 0002
+recv a
+send a c000
+recv a
+send a 82 [ 0003 00 s"ok" 01 s"a/#/b" 00 s"$share/g/x" 02 ]
+recv a
+send a a2 [ 0004 00 s"ok" s"never" s"a/#/b" ]
+recv a
+send a e0 00
+closed a
+health

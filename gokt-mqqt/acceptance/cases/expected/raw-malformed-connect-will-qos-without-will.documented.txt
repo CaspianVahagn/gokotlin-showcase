@@ -1,0 +1,3 @@
+willqos-without-will open
+willqos-without-will < closed
+health ok

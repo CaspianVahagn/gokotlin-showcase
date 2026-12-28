@@ -1,0 +1,4 @@
+mqtt c
+send c a2 [ 0004 s"a/#/b" ]
+drain c 300ms
+health

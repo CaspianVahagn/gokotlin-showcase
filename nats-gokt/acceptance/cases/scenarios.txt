@@ -1,0 +1,16 @@
+auth-token token
+auth-users auth
+auto-unsubscribe default
+drain default
+echo default
+headers default
+keepalive-client keepalive
+limits-client limits
+many-clients default
+monitoring-free default
+payload-sizes default
+publisher-order default
+queue-groups default
+request-reply default
+unicode-subjects default
+wildcard-matrix default

@@ -1,0 +1,13 @@
+# [MQTT-3.10.4-4] UNSUBACK; no delivery after it
+open sub
+send sub 10 [ s"MQTT" 04 02 003c s"sub" ]
+expect sub 20 02 00 00
+send sub 82 [ 0001 s"u" 00 ]
+expect sub 90 03 0001 00
+send sub a2 [ 0002 s"u" ]
+expect sub b0 02 0002
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 30 [ s"u" "nobody" ]
+silent sub 300ms

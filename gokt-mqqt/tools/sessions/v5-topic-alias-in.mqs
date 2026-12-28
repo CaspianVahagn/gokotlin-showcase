@@ -1,0 +1,13 @@
+# [MQTT-3.3.2-12] a topic alias set by the client, then used with an empty topic
+open sub
+send sub 10 [ s"MQTT" 04 02 003c s"sub" ]
+expect sub 20 02 00 00
+send sub 82 [ 0001 s"long/topic" 00 ]
+expect sub 90 03 0001 00
+open pub
+send pub 10 [ s"MQTT" 05 02 003c 00 s"pub" ]
+connack pub 0 00
+send pub 30 [ s"long/topic" [ 23 0003 ] "set" ]
+send pub 30 [ s"" [ 23 0003 ] "used" ]
+expect sub 30 [ s"long/topic" "set" ]
+expect sub 30 [ s"long/topic" "used" ]

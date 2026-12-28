@@ -1,0 +1,5 @@
+# max_payload 64 is advertised and enforced
+@profile limits
+a> CONNECT {"verbose":false}
+a> PUB a 65
+a.

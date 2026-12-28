@@ -1,0 +1,63 @@
+{
+ "about": "Unknown fields, repeated keys and other key spellings.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"extra\":1,\"user\":{\"username\":\"a\",\"email\":\"a@x\",\"password\":\"p\",\"admin\":true,\"id\":99,\"token\":\"t\"}}",
+   "save": {
+    "a": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"USER\":{\"UserName\":\"b\",\"EMAIL\":\"b@x\",\"PassWord\":\"p\"}}",
+   "save": {
+    "b": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"c\",\"username\":\"d\",\"email\":\"c@x\",\"password\":\"p\"}}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"e\"},\"user\":{\"email\":\"e@x\",\"password\":\"p\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"User\":{\"Email\":\"b@x\",\"password\":\"p\",\"remember\":true}}"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"One\",\"title\":\"Two\",\"description\":\"d\",\"body\":\"b\",\"slug\":\"mine\",\"favoritesCount\":100,\"author\":{\"username\":\"b\"},\"createdAt\":\"1999-01-01T00:00:00Z\"}}",
+   "auth": "a"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"Article\":{\"Title\":\"Three\",\"Description\":\"d\",\"Body\":\"b\",\"taglist\":[\"x\"]}}",
+   "auth": "a"
+  },
+  {
+   "req": "PUT /api/articles/two",
+   "body": "{\"article\":{\"slug\":\"new-slug\",\"favorited\":true,\"Body\":\"changed\"}}",
+   "auth": "a"
+  },
+  {
+   "req": "POST /api/articles/two/comments",
+   "body": "{\"comment\":{\"body\":\"x\",\"id\":500,\"author\":\"b\"},\"id\":7}",
+   "auth": "b"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"id\":2,\"token\":\"x\",\"BIO\":\"upper\"}}",
+   "auth": "a"
+  },
+  {
+   "req": "GET /api/profiles/d"
+  },
+  {
+   "req": "GET /api/articles"
+  }
+ ],
+ "dump": "ids"
+}

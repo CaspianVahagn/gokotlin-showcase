@@ -1,0 +1,20 @@
+# QoS 2 both ways: PUBREC / PUBREL / PUBCOMP; a resent PUBLISH before PUBREL is not delivered twice (4.3.3)
+open sub
+send sub 10 [ s"MQTT" 04 02 003c s"sub" ]
+expect sub 20 02 00 00
+send sub 82 [ 0001 s"q/2" 02 ]
+expect sub 90 03 0001 02
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 34 [ s"q/2" 0009 "two" ]
+expect pub 50 02 0009
+send pub 3c [ s"q/2" 0009 "two" ]           # DUP, the same id again
+expect pub 50 02 0009
+send pub 62 02 0009
+expect pub 70 02 0009
+expect sub 34 [ s"q/2" 0001 "two" ]
+send sub 50 02 0001
+expect sub 62 02 0001
+send sub 70 02 0001
+silent sub 300ms

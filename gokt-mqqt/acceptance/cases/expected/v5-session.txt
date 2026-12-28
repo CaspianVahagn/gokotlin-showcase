@@ -1,0 +1,11 @@
+first: present false
+suback [2]
+publish "s5/t": reason 0x00
+second: present true
+resumed received 1
+  topic="s5/t" qos=2 "while away"
+publish "s5/t": reason 0x00
+third, after the expiry: present false
+expired received 0
+fourth, expiry set to 0 at disconnect: present false
+empty client id: connected true, assigned id given true

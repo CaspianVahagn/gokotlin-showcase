@@ -1,0 +1,21 @@
+# [MQTT-3.3.1-5] retained set, [MQTT-3.3.1-6] delivered on subscribe with retain 1, [MQTT-3.3.1-10] an empty payload clears it
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 33 [ s"r/a" 0001 "kept" ]
+expect pub 40 02 0001
+open sub
+send sub 10 [ s"MQTT" 04 02 003c s"sub" ]
+expect sub 20 02 00 00
+send sub 82 [ 0001 s"r/+" 01 ]
+expect sub 90 03 0001 01
+expect sub 33 [ s"r/a" 0001 "kept" ]
+send sub 40 02 0001
+send pub 31 [ s"r/a" "" ]
+expect sub 30 [ s"r/a" "" ]
+open late
+send late 10 [ s"MQTT" 04 02 003c s"late" ]
+expect late 20 02 00 00
+send late 82 [ 0001 s"r/+" 01 ]
+expect late 90 03 0001 01
+silent late 300ms

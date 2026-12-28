@@ -1,0 +1,5 @@
+# SUBSCRIBE with the filter "" beside a valid one
+mqtt c
+send c 82 [ 0001 s"" 01 s"ok/1" 01 ]
+drain c 300ms
+health

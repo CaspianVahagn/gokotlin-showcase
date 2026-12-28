@@ -1,0 +1,2 @@
+exit 1
+error: stat does-not-exist.txt: no such file or directory

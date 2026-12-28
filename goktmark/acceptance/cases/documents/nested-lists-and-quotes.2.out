@@ -1,0 +1,68 @@
+<ol>
+<li>one
+<ul>
+<li>
+<p>two</p>
+<blockquote>
+<p>three</p>
+<ul>
+<li>four
+<ol>
+<li>five
+<pre><code>code in the depth
+</code></pre>
+</li>
+</ol>
+</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>six</p>
+<p>with a second paragraph</p>
+</li>
+</ul>
+</li>
+<li>seven</li>
+<li>eight</li>
+</ol>
+<blockquote>
+<blockquote>
+<blockquote>
+<p>deep
+lazy continuation
+back</p>
+</blockquote>
+</blockquote>
+</blockquote>
+<ul>
+<li>
+<p>loose</p>
+</li>
+<li>
+<p>list</p>
+</li>
+</ul>
+<ul>
+<li>tight</li>
+</ul>
+<ul>
+<li>other list</li>
+</ul>
+<ol start="0">
+<li>starts at zero</li>
+<li>big start
+1234567890. not a list</li>
+</ol>
+<ul>
+<li>empty item</li>
+<li></li>
+<li>
+<h1>heading in item</h1>
+</li>
+</ul>
+<hr>
+<ul>
+<li>
+<a href="/in-item">ref</a></li>
+</ul>

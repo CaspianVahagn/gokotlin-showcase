@@ -1,0 +1,6 @@
+# no_responders with headers: a request without a responder gets a 503 status
+a> CONNECT {"headers":true,"no_responders":true}
+a> SUB _INBOX.x 1
+a> PUB nobody _INBOX.x 0
+a>
+a?

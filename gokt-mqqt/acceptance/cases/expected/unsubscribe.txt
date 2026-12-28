@@ -1,0 +1,2 @@
+subscriber received 1
+  topic="u/b" qos=1 "b"

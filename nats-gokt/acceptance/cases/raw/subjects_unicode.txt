@@ -1,0 +1,16 @@
+a> CONNECT {"verbose":false}
+a> SUB straße.日本.* 1
+a> SUB emoji.😀 2
+a> SUB straße.> 3
+a?
+b> CONNECT {"verbose":false}
+b> PUB straße.日本.東京 6
+b> 東京
+b> PUB emoji.😀 4
+b> 😀
+b> PUB emoji.😁 1
+b> x
+b> PUB straße.日本 0
+b>
+b?
+a?

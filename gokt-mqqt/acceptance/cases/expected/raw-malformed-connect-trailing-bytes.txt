@@ -1,0 +1,4 @@
+trailing open
+trailing < 20020000
+trailing < timeout
+health ok

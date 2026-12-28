@@ -1,0 +1,6 @@
+# the INFO a client sends is read and ignored, with or without a blank before the JSON
+a> CONNECT {"verbose":false}
+a> INFO{"port":1}
+a> PING
+a~
+health

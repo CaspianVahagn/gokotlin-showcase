@@ -1,0 +1,23 @@
+# a client that is back before its will delay passed gets no will
+mqtt watch
+send watch 82 [ 0001 s"will5/#" 00 ]
+recv watch
+open d
+send d 10 [ s"MQTT" 05 06 003c [ 11 0000000a ] s"back" [ 18 00000002 ] s"will5/back" s"late" ]
+connack d 0 00
+close d
+sleep 500ms
+open d2
+send d2 10 [ s"MQTT" 05 00 003c [ 11 0000000a ] s"back" ]
+connack d2 1 00
+silent watch 2500ms
+# clean start ends the old session: the delayed will of it is sent or dropped by the broker, as recorded
+open e
+send e 10 [ s"MQTT" 05 06 003c [ 11 0000000a ] s"fresh" [ 18 00000002 ] s"will5/fresh" s"late" ]
+connack e 0 00
+close e
+sleep 500ms
+open e2
+send e2 10 [ s"MQTT" 05 02 003c 00 s"fresh" ]
+connack e2 0 00
+drain watch 2500ms

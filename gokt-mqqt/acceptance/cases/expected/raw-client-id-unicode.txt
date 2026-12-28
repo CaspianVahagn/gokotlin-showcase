@@ -1,0 +1,5 @@
+u open
+u < 20020000
+long open
+long < 20020000
+health ok

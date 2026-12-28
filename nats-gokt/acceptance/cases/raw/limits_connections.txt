@@ -1,0 +1,7 @@
+# max_connections 2: the third client gets INFO, then -ERR and close
+@profile limits
+a> CONNECT {"verbose":false}
+a?
+b> CONNECT {"verbose":false}
+b?
+c.

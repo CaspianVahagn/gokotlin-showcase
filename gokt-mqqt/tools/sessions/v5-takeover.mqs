@@ -1,0 +1,9 @@
+# [MQTT-3.1.4-3] 5.0 takeover: the old connection gets DISCONNECT 0x8E with its reason string
+open a
+send a 10 [ s"MQTT" 05 02 003c 00 s"same" ]
+connack a 0 00
+open b
+send b 10 [ s"MQTT" 05 02 003c 00 s"same" ]
+connack b 0 00
+recv a
+closed a

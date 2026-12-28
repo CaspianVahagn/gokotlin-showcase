@@ -1,0 +1,5 @@
+i open
+i < CONNACK present=0 reason=00
+i < 900400010000
+i < timeout
+health ok

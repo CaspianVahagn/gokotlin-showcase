@@ -1,0 +1,21 @@
+# [MQTT-3.1.2-23] a 5.0 session with Session Expiry Interval 60 outlives its connection; the DUP flag is masked (persistent-resume)
+open s
+send s 10 [ s"MQTT" 05 02 003c [ 11 0000003c ] s"s" ]
+connack s 0 00
+send s 82 [ 0001 00 s"news" 01 ]
+expect s 90 04 0001 00 01
+send s e0 00
+closed s
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 32 [ s"news" 0001 "while away" ]
+expect pub 40 02 0001
+open s2
+send s2 10 [ s"MQTT" 05 00 003c [ 11 0000003c ] s"s" ]
+connack s2 1 00
+expect s2 ?? [ s"news" 0001 00 "while away" ]
+send s2 40 02 0001
+open s3
+send s3 10 [ s"MQTT" 05 02 003c 00 s"s" ]
+connack s3 0 00

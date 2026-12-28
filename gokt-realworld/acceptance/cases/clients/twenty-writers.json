@@ -1,0 +1,1286 @@
+{
+ "about": "Twenty clients at once, each on an article of its own, then the final state.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w00\",\"email\":\"w00@example.com\",\"password\":\"pw-w00\"}}",
+   "save": {
+    "t0": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w01\",\"email\":\"w01@example.com\",\"password\":\"pw-w01\"}}",
+   "save": {
+    "t1": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w02\",\"email\":\"w02@example.com\",\"password\":\"pw-w02\"}}",
+   "save": {
+    "t2": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w03\",\"email\":\"w03@example.com\",\"password\":\"pw-w03\"}}",
+   "save": {
+    "t3": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w04\",\"email\":\"w04@example.com\",\"password\":\"pw-w04\"}}",
+   "save": {
+    "t4": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w05\",\"email\":\"w05@example.com\",\"password\":\"pw-w05\"}}",
+   "save": {
+    "t5": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w06\",\"email\":\"w06@example.com\",\"password\":\"pw-w06\"}}",
+   "save": {
+    "t6": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w07\",\"email\":\"w07@example.com\",\"password\":\"pw-w07\"}}",
+   "save": {
+    "t7": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w08\",\"email\":\"w08@example.com\",\"password\":\"pw-w08\"}}",
+   "save": {
+    "t8": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w09\",\"email\":\"w09@example.com\",\"password\":\"pw-w09\"}}",
+   "save": {
+    "t9": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w10\",\"email\":\"w10@example.com\",\"password\":\"pw-w10\"}}",
+   "save": {
+    "t10": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w11\",\"email\":\"w11@example.com\",\"password\":\"pw-w11\"}}",
+   "save": {
+    "t11": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w12\",\"email\":\"w12@example.com\",\"password\":\"pw-w12\"}}",
+   "save": {
+    "t12": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w13\",\"email\":\"w13@example.com\",\"password\":\"pw-w13\"}}",
+   "save": {
+    "t13": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w14\",\"email\":\"w14@example.com\",\"password\":\"pw-w14\"}}",
+   "save": {
+    "t14": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w15\",\"email\":\"w15@example.com\",\"password\":\"pw-w15\"}}",
+   "save": {
+    "t15": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w16\",\"email\":\"w16@example.com\",\"password\":\"pw-w16\"}}",
+   "save": {
+    "t16": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w17\",\"email\":\"w17@example.com\",\"password\":\"pw-w17\"}}",
+   "save": {
+    "t17": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w18\",\"email\":\"w18@example.com\",\"password\":\"pw-w18\"}}",
+   "save": {
+    "t18": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w19\",\"email\":\"w19@example.com\",\"password\":\"pw-w19\"}}",
+   "save": {
+    "t19": "token"
+   }
+  },
+  {
+   "parallel": [
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 00\",\"description\":\"d\",\"body\":\"body 0\",\"tagList\":[\"shared\",\"tag00\",\"group0\"]}}",
+      "auth": "t0"
+     },
+     {
+      "req": "POST /api/profiles/w01/follow",
+      "auth": "t0",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-00/comments",
+      "body": "{\"comment\":{\"body\":\"note 0\"}}",
+      "auth": "t0",
+      "save": {
+       "c0": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-00/comments",
+      "body": "{\"comment\":{\"body\":\"second note 0\"}}",
+      "auth": "t0"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-00/comments/{{c0}}",
+      "auth": "t0"
+     },
+     {
+      "req": "POST /api/articles/article-of-00/favorite",
+      "auth": "t0"
+     },
+     {
+      "req": "PUT /api/articles/article-of-00",
+      "body": "{\"article\":{\"body\":\"final body 0\"}}",
+      "auth": "t0"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 0\"}}",
+      "auth": "t0"
+     },
+     {
+      "req": "GET /api/articles/article-of-00",
+      "auth": "t0"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 01\",\"description\":\"d\",\"body\":\"body 1\",\"tagList\":[\"shared\",\"tag01\",\"group1\"]}}",
+      "auth": "t1"
+     },
+     {
+      "req": "POST /api/profiles/w02/follow",
+      "auth": "t1",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-01/comments",
+      "body": "{\"comment\":{\"body\":\"note 1\"}}",
+      "auth": "t1",
+      "save": {
+       "c1": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-01/comments",
+      "body": "{\"comment\":{\"body\":\"second note 1\"}}",
+      "auth": "t1"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-01/comments/{{c1}}",
+      "auth": "t1"
+     },
+     {
+      "req": "POST /api/articles/article-of-01/favorite",
+      "auth": "t1"
+     },
+     {
+      "req": "PUT /api/articles/article-of-01",
+      "body": "{\"article\":{\"body\":\"final body 1\"}}",
+      "auth": "t1"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 1\"}}",
+      "auth": "t1"
+     },
+     {
+      "req": "GET /api/articles/article-of-01",
+      "auth": "t1"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 02\",\"description\":\"d\",\"body\":\"body 2\",\"tagList\":[\"shared\",\"tag02\",\"group2\"]}}",
+      "auth": "t2"
+     },
+     {
+      "req": "POST /api/profiles/w03/follow",
+      "auth": "t2",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-02/comments",
+      "body": "{\"comment\":{\"body\":\"note 2\"}}",
+      "auth": "t2",
+      "save": {
+       "c2": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-02/comments",
+      "body": "{\"comment\":{\"body\":\"second note 2\"}}",
+      "auth": "t2"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-02/comments/{{c2}}",
+      "auth": "t2"
+     },
+     {
+      "req": "POST /api/articles/article-of-02/favorite",
+      "auth": "t2"
+     },
+     {
+      "req": "PUT /api/articles/article-of-02",
+      "body": "{\"article\":{\"body\":\"final body 2\"}}",
+      "auth": "t2"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 2\"}}",
+      "auth": "t2"
+     },
+     {
+      "req": "GET /api/articles/article-of-02",
+      "auth": "t2"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 03\",\"description\":\"d\",\"body\":\"body 3\",\"tagList\":[\"shared\",\"tag03\",\"group0\"]}}",
+      "auth": "t3"
+     },
+     {
+      "req": "POST /api/profiles/w04/follow",
+      "auth": "t3",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-03/comments",
+      "body": "{\"comment\":{\"body\":\"note 3\"}}",
+      "auth": "t3",
+      "save": {
+       "c3": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-03/comments",
+      "body": "{\"comment\":{\"body\":\"second note 3\"}}",
+      "auth": "t3"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-03/comments/{{c3}}",
+      "auth": "t3"
+     },
+     {
+      "req": "POST /api/articles/article-of-03/favorite",
+      "auth": "t3"
+     },
+     {
+      "req": "PUT /api/articles/article-of-03",
+      "body": "{\"article\":{\"body\":\"final body 3\"}}",
+      "auth": "t3"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 3\"}}",
+      "auth": "t3"
+     },
+     {
+      "req": "GET /api/articles/article-of-03",
+      "auth": "t3"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 04\",\"description\":\"d\",\"body\":\"body 4\",\"tagList\":[\"shared\",\"tag04\",\"group1\"]}}",
+      "auth": "t4"
+     },
+     {
+      "req": "POST /api/profiles/w05/follow",
+      "auth": "t4",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-04/comments",
+      "body": "{\"comment\":{\"body\":\"note 4\"}}",
+      "auth": "t4",
+      "save": {
+       "c4": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-04/comments",
+      "body": "{\"comment\":{\"body\":\"second note 4\"}}",
+      "auth": "t4"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-04/comments/{{c4}}",
+      "auth": "t4"
+     },
+     {
+      "req": "POST /api/articles/article-of-04/favorite",
+      "auth": "t4"
+     },
+     {
+      "req": "PUT /api/articles/article-of-04",
+      "body": "{\"article\":{\"body\":\"final body 4\"}}",
+      "auth": "t4"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 4\"}}",
+      "auth": "t4"
+     },
+     {
+      "req": "GET /api/articles/article-of-04",
+      "auth": "t4"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 05\",\"description\":\"d\",\"body\":\"body 5\",\"tagList\":[\"shared\",\"tag05\",\"group2\"]}}",
+      "auth": "t5"
+     },
+     {
+      "req": "POST /api/profiles/w06/follow",
+      "auth": "t5",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-05/comments",
+      "body": "{\"comment\":{\"body\":\"note 5\"}}",
+      "auth": "t5",
+      "save": {
+       "c5": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-05/comments",
+      "body": "{\"comment\":{\"body\":\"second note 5\"}}",
+      "auth": "t5"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-05/comments/{{c5}}",
+      "auth": "t5"
+     },
+     {
+      "req": "POST /api/articles/article-of-05/favorite",
+      "auth": "t5"
+     },
+     {
+      "req": "PUT /api/articles/article-of-05",
+      "body": "{\"article\":{\"body\":\"final body 5\"}}",
+      "auth": "t5"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 5\"}}",
+      "auth": "t5"
+     },
+     {
+      "req": "GET /api/articles/article-of-05",
+      "auth": "t5"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 06\",\"description\":\"d\",\"body\":\"body 6\",\"tagList\":[\"shared\",\"tag06\",\"group0\"]}}",
+      "auth": "t6"
+     },
+     {
+      "req": "POST /api/profiles/w07/follow",
+      "auth": "t6",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-06/comments",
+      "body": "{\"comment\":{\"body\":\"note 6\"}}",
+      "auth": "t6",
+      "save": {
+       "c6": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-06/comments",
+      "body": "{\"comment\":{\"body\":\"second note 6\"}}",
+      "auth": "t6"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-06/comments/{{c6}}",
+      "auth": "t6"
+     },
+     {
+      "req": "POST /api/articles/article-of-06/favorite",
+      "auth": "t6"
+     },
+     {
+      "req": "PUT /api/articles/article-of-06",
+      "body": "{\"article\":{\"body\":\"final body 6\"}}",
+      "auth": "t6"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 6\"}}",
+      "auth": "t6"
+     },
+     {
+      "req": "GET /api/articles/article-of-06",
+      "auth": "t6"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 07\",\"description\":\"d\",\"body\":\"body 7\",\"tagList\":[\"shared\",\"tag07\",\"group1\"]}}",
+      "auth": "t7"
+     },
+     {
+      "req": "POST /api/profiles/w08/follow",
+      "auth": "t7",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-07/comments",
+      "body": "{\"comment\":{\"body\":\"note 7\"}}",
+      "auth": "t7",
+      "save": {
+       "c7": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-07/comments",
+      "body": "{\"comment\":{\"body\":\"second note 7\"}}",
+      "auth": "t7"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-07/comments/{{c7}}",
+      "auth": "t7"
+     },
+     {
+      "req": "POST /api/articles/article-of-07/favorite",
+      "auth": "t7"
+     },
+     {
+      "req": "PUT /api/articles/article-of-07",
+      "body": "{\"article\":{\"body\":\"final body 7\"}}",
+      "auth": "t7"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 7\"}}",
+      "auth": "t7"
+     },
+     {
+      "req": "GET /api/articles/article-of-07",
+      "auth": "t7"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 08\",\"description\":\"d\",\"body\":\"body 8\",\"tagList\":[\"shared\",\"tag08\",\"group2\"]}}",
+      "auth": "t8"
+     },
+     {
+      "req": "POST /api/profiles/w09/follow",
+      "auth": "t8",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-08/comments",
+      "body": "{\"comment\":{\"body\":\"note 8\"}}",
+      "auth": "t8",
+      "save": {
+       "c8": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-08/comments",
+      "body": "{\"comment\":{\"body\":\"second note 8\"}}",
+      "auth": "t8"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-08/comments/{{c8}}",
+      "auth": "t8"
+     },
+     {
+      "req": "POST /api/articles/article-of-08/favorite",
+      "auth": "t8"
+     },
+     {
+      "req": "PUT /api/articles/article-of-08",
+      "body": "{\"article\":{\"body\":\"final body 8\"}}",
+      "auth": "t8"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 8\"}}",
+      "auth": "t8"
+     },
+     {
+      "req": "GET /api/articles/article-of-08",
+      "auth": "t8"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 09\",\"description\":\"d\",\"body\":\"body 9\",\"tagList\":[\"shared\",\"tag09\",\"group0\"]}}",
+      "auth": "t9"
+     },
+     {
+      "req": "POST /api/profiles/w10/follow",
+      "auth": "t9",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-09/comments",
+      "body": "{\"comment\":{\"body\":\"note 9\"}}",
+      "auth": "t9",
+      "save": {
+       "c9": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-09/comments",
+      "body": "{\"comment\":{\"body\":\"second note 9\"}}",
+      "auth": "t9"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-09/comments/{{c9}}",
+      "auth": "t9"
+     },
+     {
+      "req": "POST /api/articles/article-of-09/favorite",
+      "auth": "t9"
+     },
+     {
+      "req": "PUT /api/articles/article-of-09",
+      "body": "{\"article\":{\"body\":\"final body 9\"}}",
+      "auth": "t9"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 9\"}}",
+      "auth": "t9"
+     },
+     {
+      "req": "GET /api/articles/article-of-09",
+      "auth": "t9"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 10\",\"description\":\"d\",\"body\":\"body 10\",\"tagList\":[\"shared\",\"tag10\",\"group1\"]}}",
+      "auth": "t10"
+     },
+     {
+      "req": "POST /api/profiles/w11/follow",
+      "auth": "t10",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-10/comments",
+      "body": "{\"comment\":{\"body\":\"note 10\"}}",
+      "auth": "t10",
+      "save": {
+       "c10": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-10/comments",
+      "body": "{\"comment\":{\"body\":\"second note 10\"}}",
+      "auth": "t10"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-10/comments/{{c10}}",
+      "auth": "t10"
+     },
+     {
+      "req": "POST /api/articles/article-of-10/favorite",
+      "auth": "t10"
+     },
+     {
+      "req": "PUT /api/articles/article-of-10",
+      "body": "{\"article\":{\"body\":\"final body 10\"}}",
+      "auth": "t10"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 10\"}}",
+      "auth": "t10"
+     },
+     {
+      "req": "GET /api/articles/article-of-10",
+      "auth": "t10"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 11\",\"description\":\"d\",\"body\":\"body 11\",\"tagList\":[\"shared\",\"tag11\",\"group2\"]}}",
+      "auth": "t11"
+     },
+     {
+      "req": "POST /api/profiles/w12/follow",
+      "auth": "t11",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-11/comments",
+      "body": "{\"comment\":{\"body\":\"note 11\"}}",
+      "auth": "t11",
+      "save": {
+       "c11": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-11/comments",
+      "body": "{\"comment\":{\"body\":\"second note 11\"}}",
+      "auth": "t11"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-11/comments/{{c11}}",
+      "auth": "t11"
+     },
+     {
+      "req": "POST /api/articles/article-of-11/favorite",
+      "auth": "t11"
+     },
+     {
+      "req": "PUT /api/articles/article-of-11",
+      "body": "{\"article\":{\"body\":\"final body 11\"}}",
+      "auth": "t11"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 11\"}}",
+      "auth": "t11"
+     },
+     {
+      "req": "GET /api/articles/article-of-11",
+      "auth": "t11"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 12\",\"description\":\"d\",\"body\":\"body 12\",\"tagList\":[\"shared\",\"tag12\",\"group0\"]}}",
+      "auth": "t12"
+     },
+     {
+      "req": "POST /api/profiles/w13/follow",
+      "auth": "t12",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-12/comments",
+      "body": "{\"comment\":{\"body\":\"note 12\"}}",
+      "auth": "t12",
+      "save": {
+       "c12": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-12/comments",
+      "body": "{\"comment\":{\"body\":\"second note 12\"}}",
+      "auth": "t12"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-12/comments/{{c12}}",
+      "auth": "t12"
+     },
+     {
+      "req": "POST /api/articles/article-of-12/favorite",
+      "auth": "t12"
+     },
+     {
+      "req": "PUT /api/articles/article-of-12",
+      "body": "{\"article\":{\"body\":\"final body 12\"}}",
+      "auth": "t12"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 12\"}}",
+      "auth": "t12"
+     },
+     {
+      "req": "GET /api/articles/article-of-12",
+      "auth": "t12"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 13\",\"description\":\"d\",\"body\":\"body 13\",\"tagList\":[\"shared\",\"tag13\",\"group1\"]}}",
+      "auth": "t13"
+     },
+     {
+      "req": "POST /api/profiles/w14/follow",
+      "auth": "t13",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-13/comments",
+      "body": "{\"comment\":{\"body\":\"note 13\"}}",
+      "auth": "t13",
+      "save": {
+       "c13": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-13/comments",
+      "body": "{\"comment\":{\"body\":\"second note 13\"}}",
+      "auth": "t13"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-13/comments/{{c13}}",
+      "auth": "t13"
+     },
+     {
+      "req": "POST /api/articles/article-of-13/favorite",
+      "auth": "t13"
+     },
+     {
+      "req": "PUT /api/articles/article-of-13",
+      "body": "{\"article\":{\"body\":\"final body 13\"}}",
+      "auth": "t13"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 13\"}}",
+      "auth": "t13"
+     },
+     {
+      "req": "GET /api/articles/article-of-13",
+      "auth": "t13"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 14\",\"description\":\"d\",\"body\":\"body 14\",\"tagList\":[\"shared\",\"tag14\",\"group2\"]}}",
+      "auth": "t14"
+     },
+     {
+      "req": "POST /api/profiles/w15/follow",
+      "auth": "t14",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-14/comments",
+      "body": "{\"comment\":{\"body\":\"note 14\"}}",
+      "auth": "t14",
+      "save": {
+       "c14": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-14/comments",
+      "body": "{\"comment\":{\"body\":\"second note 14\"}}",
+      "auth": "t14"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-14/comments/{{c14}}",
+      "auth": "t14"
+     },
+     {
+      "req": "POST /api/articles/article-of-14/favorite",
+      "auth": "t14"
+     },
+     {
+      "req": "PUT /api/articles/article-of-14",
+      "body": "{\"article\":{\"body\":\"final body 14\"}}",
+      "auth": "t14"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 14\"}}",
+      "auth": "t14"
+     },
+     {
+      "req": "GET /api/articles/article-of-14",
+      "auth": "t14"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 15\",\"description\":\"d\",\"body\":\"body 15\",\"tagList\":[\"shared\",\"tag15\",\"group0\"]}}",
+      "auth": "t15"
+     },
+     {
+      "req": "POST /api/profiles/w16/follow",
+      "auth": "t15",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-15/comments",
+      "body": "{\"comment\":{\"body\":\"note 15\"}}",
+      "auth": "t15",
+      "save": {
+       "c15": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-15/comments",
+      "body": "{\"comment\":{\"body\":\"second note 15\"}}",
+      "auth": "t15"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-15/comments/{{c15}}",
+      "auth": "t15"
+     },
+     {
+      "req": "POST /api/articles/article-of-15/favorite",
+      "auth": "t15"
+     },
+     {
+      "req": "PUT /api/articles/article-of-15",
+      "body": "{\"article\":{\"body\":\"final body 15\"}}",
+      "auth": "t15"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 15\"}}",
+      "auth": "t15"
+     },
+     {
+      "req": "GET /api/articles/article-of-15",
+      "auth": "t15"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 16\",\"description\":\"d\",\"body\":\"body 16\",\"tagList\":[\"shared\",\"tag16\",\"group1\"]}}",
+      "auth": "t16"
+     },
+     {
+      "req": "POST /api/profiles/w17/follow",
+      "auth": "t16",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-16/comments",
+      "body": "{\"comment\":{\"body\":\"note 16\"}}",
+      "auth": "t16",
+      "save": {
+       "c16": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-16/comments",
+      "body": "{\"comment\":{\"body\":\"second note 16\"}}",
+      "auth": "t16"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-16/comments/{{c16}}",
+      "auth": "t16"
+     },
+     {
+      "req": "POST /api/articles/article-of-16/favorite",
+      "auth": "t16"
+     },
+     {
+      "req": "PUT /api/articles/article-of-16",
+      "body": "{\"article\":{\"body\":\"final body 16\"}}",
+      "auth": "t16"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 16\"}}",
+      "auth": "t16"
+     },
+     {
+      "req": "GET /api/articles/article-of-16",
+      "auth": "t16"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 17\",\"description\":\"d\",\"body\":\"body 17\",\"tagList\":[\"shared\",\"tag17\",\"group2\"]}}",
+      "auth": "t17"
+     },
+     {
+      "req": "POST /api/profiles/w18/follow",
+      "auth": "t17",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-17/comments",
+      "body": "{\"comment\":{\"body\":\"note 17\"}}",
+      "auth": "t17",
+      "save": {
+       "c17": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-17/comments",
+      "body": "{\"comment\":{\"body\":\"second note 17\"}}",
+      "auth": "t17"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-17/comments/{{c17}}",
+      "auth": "t17"
+     },
+     {
+      "req": "POST /api/articles/article-of-17/favorite",
+      "auth": "t17"
+     },
+     {
+      "req": "PUT /api/articles/article-of-17",
+      "body": "{\"article\":{\"body\":\"final body 17\"}}",
+      "auth": "t17"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 17\"}}",
+      "auth": "t17"
+     },
+     {
+      "req": "GET /api/articles/article-of-17",
+      "auth": "t17"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 18\",\"description\":\"d\",\"body\":\"body 18\",\"tagList\":[\"shared\",\"tag18\",\"group0\"]}}",
+      "auth": "t18"
+     },
+     {
+      "req": "POST /api/profiles/w19/follow",
+      "auth": "t18",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-18/comments",
+      "body": "{\"comment\":{\"body\":\"note 18\"}}",
+      "auth": "t18",
+      "save": {
+       "c18": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-18/comments",
+      "body": "{\"comment\":{\"body\":\"second note 18\"}}",
+      "auth": "t18"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-18/comments/{{c18}}",
+      "auth": "t18"
+     },
+     {
+      "req": "POST /api/articles/article-of-18/favorite",
+      "auth": "t18"
+     },
+     {
+      "req": "PUT /api/articles/article-of-18",
+      "body": "{\"article\":{\"body\":\"final body 18\"}}",
+      "auth": "t18"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 18\"}}",
+      "auth": "t18"
+     },
+     {
+      "req": "GET /api/articles/article-of-18",
+      "auth": "t18"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Article of 19\",\"description\":\"d\",\"body\":\"body 19\",\"tagList\":[\"shared\",\"tag19\",\"group1\"]}}",
+      "auth": "t19"
+     },
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t19",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/article-of-19/comments",
+      "body": "{\"comment\":{\"body\":\"note 19\"}}",
+      "auth": "t19",
+      "save": {
+       "c19": "comment.id"
+      }
+     },
+     {
+      "req": "POST /api/articles/article-of-19/comments",
+      "body": "{\"comment\":{\"body\":\"second note 19\"}}",
+      "auth": "t19"
+     },
+     {
+      "req": "DELETE /api/articles/article-of-19/comments/{{c19}}",
+      "auth": "t19"
+     },
+     {
+      "req": "POST /api/articles/article-of-19/favorite",
+      "auth": "t19"
+     },
+     {
+      "req": "PUT /api/articles/article-of-19",
+      "body": "{\"article\":{\"body\":\"final body 19\"}}",
+      "auth": "t19"
+     },
+     {
+      "req": "PUT /api/user",
+      "body": "{\"user\":{\"bio\":\"bio 19\"}}",
+      "auth": "t19"
+     },
+     {
+      "req": "GET /api/articles/article-of-19",
+      "auth": "t19"
+     }
+    ]
+   ]
+  },
+  {
+   "req": "GET /api/articles/article-of-00",
+   "auth": "t19",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w00",
+   "auth": "t19"
+  },
+  {
+   "req": "GET /api/articles/article-of-01",
+   "auth": "t0",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w01",
+   "auth": "t0"
+  },
+  {
+   "req": "GET /api/articles/article-of-02",
+   "auth": "t1",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w02",
+   "auth": "t1"
+  },
+  {
+   "req": "GET /api/articles/article-of-03",
+   "auth": "t2",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w03",
+   "auth": "t2"
+  },
+  {
+   "req": "GET /api/articles/article-of-04",
+   "auth": "t3",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w04",
+   "auth": "t3"
+  },
+  {
+   "req": "GET /api/articles/article-of-05",
+   "auth": "t4",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w05",
+   "auth": "t4"
+  },
+  {
+   "req": "GET /api/articles/article-of-06",
+   "auth": "t5",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w06",
+   "auth": "t5"
+  },
+  {
+   "req": "GET /api/articles/article-of-07",
+   "auth": "t6",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w07",
+   "auth": "t6"
+  },
+  {
+   "req": "GET /api/articles/article-of-08",
+   "auth": "t7",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w08",
+   "auth": "t7"
+  },
+  {
+   "req": "GET /api/articles/article-of-09",
+   "auth": "t8",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w09",
+   "auth": "t8"
+  },
+  {
+   "req": "GET /api/articles/article-of-10",
+   "auth": "t9",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w10",
+   "auth": "t9"
+  },
+  {
+   "req": "GET /api/articles/article-of-11",
+   "auth": "t10",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w11",
+   "auth": "t10"
+  },
+  {
+   "req": "GET /api/articles/article-of-12",
+   "auth": "t11",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w12",
+   "auth": "t11"
+  },
+  {
+   "req": "GET /api/articles/article-of-13",
+   "auth": "t12",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w13",
+   "auth": "t12"
+  },
+  {
+   "req": "GET /api/articles/article-of-14",
+   "auth": "t13",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w14",
+   "auth": "t13"
+  },
+  {
+   "req": "GET /api/articles/article-of-15",
+   "auth": "t14",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w15",
+   "auth": "t14"
+  },
+  {
+   "req": "GET /api/articles/article-of-16",
+   "auth": "t15",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w16",
+   "auth": "t15"
+  },
+  {
+   "req": "GET /api/articles/article-of-17",
+   "auth": "t16",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w17",
+   "auth": "t16"
+  },
+  {
+   "req": "GET /api/articles/article-of-18",
+   "auth": "t17",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w18",
+   "auth": "t17"
+  },
+  {
+   "req": "GET /api/articles/article-of-19",
+   "auth": "t18",
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w19",
+   "auth": "t18"
+  },
+  {
+   "req": "GET /api/articles?limit=100",
+   "sort": true
+  },
+  {
+   "req": "GET /api/articles?tag=group1",
+   "sort": true
+  },
+  {
+   "req": "GET /api/tags"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "t3",
+   "sort": true
+  }
+ ],
+ "dump": "names"
+}

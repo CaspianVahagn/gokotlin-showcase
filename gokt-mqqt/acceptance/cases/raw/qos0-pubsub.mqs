@@ -1,0 +1,13 @@
+# QoS 0 end to end; [MQTT-3.3.1-9]: retain is 0 on a live delivery
+open sub
+send sub 10 [ s"MQTT" 04 02 003c s"sub" ]
+expect sub 20 02 00 00
+send sub 82 [ 0001 s"q/+" 00 ]
+expect sub 90 03 0001 00
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 30 [ s"q/0" "hello" ]
+expect sub 30 [ s"q/0" "hello" ]
+send pub 31 [ s"q/r" "retained flag on a live message" ]
+expect sub 30 [ s"q/r" "retained flag on a live message" ]

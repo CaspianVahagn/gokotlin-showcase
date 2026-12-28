@@ -1,0 +1,8 @@
+@profile limits
+a> CONNECT {"verbose":false}
+a> SUB p 1
+a> PUB p 64
+a> \{64:x}
+a?
+a> PUB p 65
+a.

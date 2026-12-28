@@ -1,0 +1,8 @@
+# invalid SUB subjects without pedantic
+a> CONNECT {"verbose":true}
+a> SUB foo..bar 1
+a> SUB .foo 2
+a> SUB foo. 3
+a> SUB foo.>.bar 4
+a> SUB fo*o 5
+a?

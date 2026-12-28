@@ -1,0 +1,12 @@
+# [MQTT-3.3.2-6] the message expiry interval is forwarded (the remaining seconds)
+open sub
+send sub 10 [ s"MQTT" 05 02 003c 00 s"sub" ]
+connack sub 0 00
+send sub 82 [ 0001 00 s"e" 01 ]
+expect sub 90 04 0001 00 01
+open pub
+send pub 10 [ s"MQTT" 05 02 003c 00 s"pub" ]
+connack pub 0 00
+send pub 32 [ s"e" 0001 [ 02 00000e10 ] "lasts an hour" ]
+expect pub 40 02 0001
+expect sub 32 [ s"e" 0001 [ 02 00000e10 ] "lasts an hour" ]

@@ -1,0 +1,639 @@
+{
+ "about": "Unknown paths, odd paths and every method on every route, without a token.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Mine\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/users/",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/user/",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/articles/a/b",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/articles//comments",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET //api/tags",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api//tags",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/./tags",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/x/../tags",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /API/tags",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/tags/",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/profiles/",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/profiles/a/b",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /health/",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /health",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /openapi.yaml",
+   "ignore": false,
+   "hash": true
+  },
+  {
+   "req": "GET /openapi.json",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /debug",
+   "ignore": true,
+   "hash": false
+  },
+  {
+   "req": "GET /favicon.ico",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /api/%74ags",
+   "ignore": false,
+   "hash": false
+  },
+  {
+   "req": "GET /health",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/users",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/user",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "GET /api/nothing",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /health",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/users",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/user",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "HEAD /api/nothing",
+   "nopause": true
+  },
+  {
+   "req": "POST /health",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/users",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/user",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "POST /api/nothing",
+   "nopause": true
+  },
+  {
+   "req": "PUT /health",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/users",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/user",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "PUT /api/nothing",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /health",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/users",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/user",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "PATCH /api/nothing",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /health",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/users",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/user",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/nothing",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /health",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/users",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/user",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "OPTIONS /api/nothing",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /health",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/users",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/user",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "TRACE /api/nothing",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /health",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/users",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/users/login",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/user",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/profiles/bob",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/profiles/bob/follow",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/tags",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/articles",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/articles/feed",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/articles/mine",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/articles/mine/comments",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/articles/mine/comments/1",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/articles/mine/favorite",
+   "nopause": true
+  },
+  {
+   "req": "PROPFIND /api/nothing",
+   "nopause": true
+  }
+ ],
+ "dump": "ids"
+}

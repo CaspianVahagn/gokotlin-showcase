@@ -1,0 +1,89 @@
+{
+ "about": "Every route that needs a user, called without one.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Mine\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"c\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/user"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":\"x\"}}"
+  },
+  {
+   "req": "POST /api/profiles/alice/follow"
+  },
+  {
+   "req": "DELETE /api/profiles/alice/follow"
+  },
+  {
+   "req": "GET /api/articles/feed"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T\",\"description\":\"d\",\"body\":\"b\"}}"
+  },
+  {
+   "req": "PUT /api/articles/mine",
+   "body": "{\"article\":{\"body\":\"x\"}}"
+  },
+  {
+   "req": "DELETE /api/articles/mine"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"x\"}}"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/abc"
+  },
+  {
+   "req": "POST /api/articles/mine/favorite"
+  },
+  {
+   "req": "DELETE /api/articles/mine/favorite"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{"
+  },
+  {
+   "req": "PUT /api/articles/mine",
+   "body": "{"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{"
+  }
+ ],
+ "dump": "ids"
+}

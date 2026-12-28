@@ -1,0 +1,3 @@
+Paris;10.0
+Lyon;-3.5
+Paris;20.5

@@ -1,0 +1,72 @@
+<h1 id="tide-table">Tide Table</h1>
+<p><img src="https://img.example.org/build.svg" alt="build"> <a href="https://docs.example.org"><img src="https://img.example.org/docs.svg" alt="docs" title="Documentation"></a></p>
+<p>A small command line program that prints <strong>tide tables</strong> for a harbour. It is <em>fast</em>, needs no network and
+keeps its data in one file.</p>
+<h2 id="contents">Contents</h2>
+<ul>
+<li><a href="#install">Install</a></li>
+<li><a href="#usage">Usage</a>
+<ul>
+<li><a href="#options">Options</a></li>
+</ul>
+</li>
+<li><a href="#licence">Licence</a></li>
+</ul>
+<h2 id="install">Install</h2>
+<pre><code class="language-bash">curl -sSL https://example.org/install.sh | sh   # or build it yourself
+make &amp;&amp; sudo make install
+</code></pre>
+<h2 id="usage">Usage</h2>
+<p>Run <code>tides --port Husum</code> to print today's table:</p>
+<pre><code>TIME   HEIGHT
+04:12  3.41 m
+10:47  0.52 m
+</code></pre>
+<h3 id="options">Options</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Option</th>
+<th style="text-align:center">Default</th>
+<th style="text-align:right">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>--port</code></td>
+<td style="text-align:center">none</td>
+<td style="text-align:right">name of the harbour</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--days</code></td>
+<td style="text-align:center">1</td>
+<td style="text-align:right">number of days, at most 31</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--unit</code></td>
+<td style="text-align:center">m</td>
+<td style="text-align:right"><code>m</code> | <code>ft</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note</strong>
+Heights are <em>predictions</em>. Wind can change them by more than a metre.</p>
+<ol>
+<li>Check the forecast.</li>
+<li>Ask a local.</li>
+</ol>
+</blockquote>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> offline mode</li>
+<li><input disabled="" type="checkbox"> graphical output</li>
+<li><input disabled="" type="checkbox"> <del>teletext</del></li>
+</ul>
+<p>See <a href="http://www.example.org">www.example.org</a>, <a href="https://example.org/a_(b)?q=1&amp;r=2">https://example.org/a_(b)?q=1&amp;r=2</a> or write to <a href="mailto:harbour@example.org">harbour@example.org</a>.</p>
+<h2 id="licence">Licence</h2>
+<p>MIT[^1]. &quot;Fair winds&quot; -- the authors... 'til next time.</p>
+<p>[^1]: See the file LICENSE.</p>
+<p>Harbour
+: A sheltered place for ships.
+: Also a verb.</p>
+<!-- raw HTML omitted -->

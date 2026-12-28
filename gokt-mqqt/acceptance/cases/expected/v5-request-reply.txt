@@ -1,0 +1,18 @@
+suback [1]
+suback [1]
+publish "rr/service/echo": reason 0x00
+publish "rr/inbox/caller": reason 0x00
+caller received 1
+  topic="rr/inbox/caller" qos=1 "re: ping 0" correlation="corr-0"
+publish "rr/service/echo": reason 0x00
+publish "rr/inbox/caller": reason 0x00
+caller received 1
+  topic="rr/inbox/caller" qos=1 "re: ping 1" correlation="corr-1"
+publish "rr/service/echo": reason 0x00
+publish "rr/inbox/caller": reason 0x00
+caller received 1
+  topic="rr/inbox/caller" qos=1 "re: ping 2" correlation="corr-2"
+a request nobody serves:
+publish "rr/nobody/here": reason 0x00
+publish "rr/nobody/here": reason 0x00
+caller received 0

@@ -1,0 +1,5 @@
+a> CONNECT {"verbose":false}
+a?
+a>- PUB foo 3\r\nabcXY
+a~
+health

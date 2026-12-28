@@ -1,0 +1,5 @@
+# SUBSCRIBE with the filter "$share/g+/x" beside a valid one
+mqtt c
+send c 82 [ 0001 s"$share/g+/x" 01 s"ok/1" 01 ]
+drain c 300ms
+health

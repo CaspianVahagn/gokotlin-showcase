@@ -1,0 +1,5 @@
+# a connected client sends a broken SUBSCRIBE or UNSUBSCRIBE
+mqtt c7
+send c7 a2 [ 0000 s"a" ]
+closed c7
+health

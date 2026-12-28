@@ -1,0 +1,7 @@
+a>- PUB foo 100\r\nshort
+ax
+b>- SUB fo
+bx
+c>- CONNECT {"verbose
+cx
+health

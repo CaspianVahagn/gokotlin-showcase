@@ -1,0 +1,11 @@
+# pedantic: invalid publish subject keeps the connection, invalid SUB subject.
+# The PUB goes in one write with its payload: nats-server repeats the pedantic -ERR when the payload arrives in a later read
+# (it parses the arguments again), which made this session flaky against the reference (README, known differences).
+a> CONNECT {"pedantic":true,"verbose":false}
+a>- PUB foo.* 1\r\nx\r\n
+a> SUB foo..bar 1
+a> SUB foo.>.bar 2
+a?
+a> PUB foo 1
+a> y
+a?

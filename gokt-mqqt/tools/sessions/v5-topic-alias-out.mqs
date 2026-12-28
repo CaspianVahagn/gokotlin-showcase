@@ -1,0 +1,17 @@
+# topic aliases to a client with Topic Alias Maximum 2: assigned in order, then the alias alone, none left for a third topic
+open sub
+send sub 10 [ s"MQTT" 05 02 003c [ 22 0002 ] s"sub" ]
+connack sub 0 00
+send sub 82 [ 0001 00 s"#" 00 ]
+expect sub 90 04 0001 00 00
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 30 [ s"a" "1" ]
+expect sub 30 [ s"a" [ 23 0001 ] "1" ]
+send pub 30 [ s"a" "2" ]
+expect sub 30 [ s"" [ 23 0001 ] "2" ]
+send pub 30 [ s"b" "3" ]
+expect sub 30 [ s"b" [ 23 0002 ] "3" ]
+send pub 30 [ s"c" "4" ]
+expect sub 30 [ s"c" 00 "4" ]

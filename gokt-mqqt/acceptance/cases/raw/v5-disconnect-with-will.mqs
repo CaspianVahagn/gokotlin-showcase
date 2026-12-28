@@ -1,0 +1,12 @@
+# [MQTT-3.14.4-3] DISCONNECT with reason 0x04 keeps the will
+open w
+send w 10 [ s"MQTT" 04 02 003c s"w" ]
+expect w 20 02 00 00
+send w 82 [ 0001 s"will/#" 00 ]
+expect w 90 03 0001 00
+open d
+send d 10 [ s"MQTT" 05 06 003c 00 s"d" 00 s"will/d" s"gone" ]
+connack d 0 00
+send d e0 02 04 00
+closed d
+expect w 30 [ s"will/d" "gone" ]

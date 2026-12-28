@@ -1,0 +1,3 @@
+qos 0: received 750 of 750, order per publisher kept: true
+qos 1: received 750 of 750, order per publisher kept: true
+qos 2: received 750 of 750, order per publisher kept: true

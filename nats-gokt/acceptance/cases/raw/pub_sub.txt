@@ -1,0 +1,11 @@
+# pub/sub between two connections, reply subject, empty payload
+a> CONNECT {"verbose":false}
+a> SUB foo 1
+a?
+b> CONNECT {"verbose":false}
+b> PUB foo 5
+b> hello
+b> PUB foo bar 0
+b>
+b?
+a?

@@ -1,0 +1,6 @@
+# without authorization the server accepts commands before CONNECT
+a> SUB early 1
+a> PUB early 2
+a> hi
+a> PING
+a~

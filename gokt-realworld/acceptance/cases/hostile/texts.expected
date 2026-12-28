@@ -1,0 +1,254 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 4 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 5 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 6 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 7 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 8 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["description is required"]}}
+=== 9 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 10 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required"]}}
+=== 11 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 910274 sha256 614d1a71f3817c6a2891d1bcf1b89ca02dc54a1ca1671411a49c4d56d41da6d4
+starts "{\"article\":{\"slug\":\"long-one\",\"title\":\"Long one\",\"description\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+(updatedAt against createdAt: =)
+=== 12 GET /api/articles/long-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 910274 sha256 614d1a71f3817c6a2891d1bcf1b89ca02dc54a1ca1671411a49c4d56d41da6d4
+starts "{\"article\":{\"slug\":\"long-one\",\"title\":\"Long one\",\"description\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+(updatedAt against createdAt: =)
+=== 13 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 2097427 sha256 550990bfb9f4bbaaffb181b2a24d0f7445b4385c7587ea94520d7cc1deeaef12
+starts "{\"article\":{\"slug\":\"huge-one\",\"title\":\"Huge one\",\"description\":\"d\",\"body\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abc"
+(updatedAt against createdAt: =)
+=== 14 GET /api/articles/huge-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 2097427 sha256 550990bfb9f4bbaaffb181b2a24d0f7445b4385c7587ea94520d7cc1deeaef12
+starts "{\"article\":{\"slug\":\"huge-one\",\"title\":\"Huge one\",\"description\":\"d\",\"body\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abc"
+(updatedAt against createdAt: =)
+=== 15 GET /api/articles?limit=1
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"huge-one","title":"Huge one","description":"d","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":2}
+(updatedAt against createdAt: =)
+=== 16 POST /api/articles/long-one/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 40167 sha256 1d34a294dd8100c5256510f405040960be4eb8c1c3183a58316705c8c46193ab
+starts "{\"comment\":{\"id\":1,\"createdAt\":\"DDDD-DD-DDTDD:DD:DDZ\",\"updatedAt\":\"DDDD-DD-DDTDD:DD:DDZ\",\"body\":\"comment comment comment comment comment comment comment comment comment comment comment comment comment"
+(updatedAt against createdAt: =)
+=== 17 GET /api/articles/long-one/comments
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 40170 sha256 0aefe74e754b1681c1b92ae349414d38fd25ce414f6d0f9305fece77c269fbe7
+starts "{\"comments\":[{\"id\":1,\"createdAt\":\"DDDD-DD-DDTDD:DD:DDZ\",\"updatedAt\":\"DDDD-DD-DDTDD:DD:DDZ\",\"body\":\"comment comment comment comment comment comment comment comment comment comment comment comment comme"
+(updatedAt against createdAt: =)
+=== 18 POST /api/articles/long-one/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 19 POST /api/articles/long-one/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":2,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":" ","author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 20 POST /api/articles/long-one/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":3,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"nul\u0000 ctrl\u0001\u001f del sep\u2028\u2029 bom﻿ \u003cscript\u003ealert(1)\u003c/script\u003e","author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 21 POST /api/articles/long-one/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":4,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"bad utf8 � lone","author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 22 POST /api/articles/long-one/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 23 POST /api/articles/long-one/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 24 POST /api/articles/long-one/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go struct field commentPostRequestBody.comment.body of type string
+=== 25 PUT /api/articles/long-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+length 274 sha256 c6918452da5e4a7581770639c6b283531bfdee801c1d8a04a4f7117313c0a964
+starts "{\"article\":{\"slug\":\"long-one\",\"title\":\"Long one\",\"description\":\"\",\"body\":\"\",\"tagList\":[],\"createdAt\":\"DDDD-DD-DDTDD:DD:DD.DDDZ\",\"updatedAt\":\"DDDD-DD-DDTDD:DD:DD.DDDZ\",\"favorited\":false,\"favoritesCount"
+(updatedAt against createdAt: =)
+=== 26 GET /api/articles/long-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"long-one","title":"Long one","description":"","body":"","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 27 PUT /api/articles/long-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"long-one","title":"Long one","description":"","body":"","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 28 PUT /api/articles/long-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"long-one","title":"Long one","description":"","body":"","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 29 PUT /api/articles/long-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"long-one","title":"Long one","description":"","body":"","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 30 GET /api/articles/long-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"long-one","title":"Long one","description":"","body":"","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":48}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":910274}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/long-one","query":"","ip":"<ip>","status":200,"bytes":910274}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":2097427}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/huge-one","query":"","ip":"<ip>","status":200,"bytes":2097427}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=1","ip":"<ip>","status":200,"bytes":286}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":201,"bytes":40167}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":200,"bytes":40170}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":201,"bytes":168}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":201,"bytes":267}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":201,"bytes":184}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/long-one/comments","query":"","ip":"<ip>","status":400,"bytes":101}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/long-one","query":"","ip":"<ip>","status":200,"bytes":274}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/long-one","query":"","ip":"<ip>","status":200,"bytes":274}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/long-one","query":"","ip":"<ip>","status":200,"bytes":274}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/long-one","query":"","ip":"<ip>","status":200,"bytes":274}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/long-one","query":"","ip":"<ip>","status":200,"bytes":274}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/long-one","query":"","ip":"<ip>","status":200,"bytes":274}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+
+length 2097299 sha256 91b92e50077945b74cc90a59a86b1d942e4e4783f4f218144a9ab2d3c2ab5756
+starts "article|1|text 8 'long-one'|text 8 'Long one'|text 0 ''|text 0 ''|1|1\narticle|2|text 8 'huge-one'|text 8 'Huge one'|text 1 'd'|text 2097152 '0123456789abcdef0123456789abcdef0123456789abcdef0123456789a"
+
+length 40123 sha256 87139a9d3d76c84770b4ec30c05b9e5a4655c2a61a894766cc6010d85140e1ab
+starts "comment|1|text 40000 'comment comment comment comment comment comment comment comment comment comment comment comment comment comment comment comment comment comment comment comment comment comment co"

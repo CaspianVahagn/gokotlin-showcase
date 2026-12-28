@@ -1,0 +1,6 @@
+a open
+a < CONNACK present=0 reason=00
+b open
+b < CONNACK present=0 reason=00
+a < e0158e131f001073657373696f6e2074616b656f766572
+a < closed

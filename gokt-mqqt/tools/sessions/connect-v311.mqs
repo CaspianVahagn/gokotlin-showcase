@@ -1,0 +1,8 @@
+# [MQTT-3.1.4-5] [MQTT-3.2.2-1]: a valid 3.1.1 CONNECT with clean session gets CONNACK 0, session present 0
+open c1
+send c1 10 [ s"MQTT" 04 02 003c s"c1" ]
+expect c1 20 02 00 00
+send c1 c0 00                                  # PINGREQ
+expect c1 d0 00
+send c1 e0 00                                  # DISCONNECT
+closed c1

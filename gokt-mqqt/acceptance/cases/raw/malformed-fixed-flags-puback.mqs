@@ -1,0 +1,5 @@
+# a connected client sends a packet with wrong fixed header flags or length
+mqtt c4
+send c4 41 02 0001
+closed c4
+health

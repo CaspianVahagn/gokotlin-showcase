@@ -1,0 +1,8 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=64 port=* proto=1 server_id=* version=*}
+a< "+OK"
+a< "+OK"
+a< "+OK"
+a< "-ERR 'maximum subscriptions exceeded'"
+a< "+OK"
+a< "+OK"
+a< "MSG a 1 1" "x\r\n"

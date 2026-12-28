@@ -1,0 +1,23 @@
+exit 2
+invalid boolean value "maybe" for -unsafe: parse error
+Usage of PROGRAM:
+  -attribute
+    	custom attributes {#id .class key=value}
+  -autoheadingid
+    	automatic heading ids
+  -bench int
+    	convert the input N times in-process and print the statistics line
+  -deflist
+    	definition list extension
+  -footnote
+    	footnote extension
+  -gfm
+    	GitHub Flavored Markdown: table, strikethrough, linkify, task list
+  -hardwraps
+    	render soft line breaks as <br>
+  -typographer
+    	typographer extension
+  -unsafe
+    	render raw HTML and dangerous URLs
+  -xhtml
+    	render <br /> and <hr /> (XHTML) instead of <br> and <hr>

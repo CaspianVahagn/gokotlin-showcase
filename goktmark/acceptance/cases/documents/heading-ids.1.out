@@ -1,0 +1,33 @@
+<h1 id="title">Title</h1>
+<h1 id="title-1">Title</h1>
+<h1 id="title-2">Title</h1>
+<h2 id="title-1-1">Title-1</h2>
+<h1 id="title-3">title</h1>
+<h1 id="zrich-und-ngstrm">Zürich und Ångström</h1>
+<h1 id="heading">日本語の見出し</h1>
+<h1 id="-party-">😀 Party 🎉</h1>
+<h1 id="heading-1">!!!</h1>
+<h1 id="heading-2">???</h1>
+<h1 id="heading-3"></h1>
+<h2 id="heading-4"></h2>
+<h1 id="123">123</h1>
+<h1 id="spaced---out">spaced   out</h1>
+<h1 id="code-and-linkx-and-em"><code>code</code> and <a href="/x">link</a> and <em>em</em></h1>
+<h1 id="my-id" class="cls" data-x="1">Explicit</h1>
+<h1 id="my-id">Explicit again</h1>
+<h1 id="my-id-1">my id</h1>
+<h1 id="set" class="a b">Setext</h1>
+<h2 id="setext-heading">Multi line<br />
+setext heading</h2>
+<blockquote>
+<h1 id="quoted-heading">Quoted heading</h1>
+</blockquote>
+<ul>
+<li>
+<h1 id="listed-heading">Listed heading</h1>
+</li>
+</ul>
+<h1 id="heading-5">heading</h1>
+<h1 id="ber-uns-20-neu">Über-uns_2.0 (neu)</h1>
+<h1 id="trailing-hashes">trailing hashes</h1>
+<h1 id="not-closing">not closing#</h1>

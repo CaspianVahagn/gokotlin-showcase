@@ -1,0 +1,6 @@
+client with three matching filters received 1
+  topic="o/x" qos=2 "three filters"
+after unsubscribe of the exact one received 1
+  topic="o/x" qos=1 "two filters"
+after resubscribe at qos 0 received 1
+  topic="o/x" qos=0 "one filter at qos 0"

@@ -1,0 +1,4 @@
+c1 open
+c1 < CONNACK present=0 reason=00
+c1 < 900400010000
+c1 < b0050002000011

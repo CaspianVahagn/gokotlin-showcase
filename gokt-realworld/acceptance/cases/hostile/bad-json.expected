@@ -1,0 +1,1441 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 4 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 5 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 6 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 7 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 8 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 9 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 10 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 11 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 12 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 13 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 14 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 15 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+EOF
+=== 16 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 17 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 18 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 19 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 20 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 21 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 22 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 23 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 24 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 25 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 26 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 27 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 28 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 29 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 30 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 31 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 32 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 33 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 34 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.userPostRequestBody
+=== 35 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.userLoginRequestBody
+=== 36 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.userPutRequestBody
+=== 37 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.articlePostRequestBody
+=== 38 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.articlePutRequestBody
+=== 39 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.commentPostRequestBody
+=== 40 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.userPostRequestBody
+=== 41 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.userLoginRequestBody
+=== 42 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.userPutRequestBody
+=== 43 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.articlePostRequestBody
+=== 44 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.articlePutRequestBody
+=== 45 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go value of type main.commentPostRequestBody
+=== 46 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go value of type main.userPostRequestBody
+=== 47 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go value of type main.userLoginRequestBody
+=== 48 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go value of type main.userPutRequestBody
+=== 49 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go value of type main.articlePostRequestBody
+=== 50 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go value of type main.articlePutRequestBody
+=== 51 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go value of type main.commentPostRequestBody
+=== 52 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go value of type main.userPostRequestBody
+=== 53 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go value of type main.userLoginRequestBody
+=== 54 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go value of type main.userPutRequestBody
+=== 55 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go value of type main.articlePostRequestBody
+=== 56 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go value of type main.articlePutRequestBody
+=== 57 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go value of type main.commentPostRequestBody
+=== 58 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go value of type main.userPostRequestBody
+=== 59 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go value of type main.userLoginRequestBody
+=== 60 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go value of type main.userPutRequestBody
+=== 61 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go value of type main.articlePostRequestBody
+=== 62 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go value of type main.articlePutRequestBody
+=== 63 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go value of type main.commentPostRequestBody
+=== 64 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 65 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 66 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 67 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 68 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 69 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 70 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character 'o' in literal null (expecting 'u')
+=== 71 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character 'o' in literal null (expecting 'u')
+=== 72 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character 'o' in literal null (expecting 'u')
+=== 73 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character 'o' in literal null (expecting 'u')
+=== 74 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character 'o' in literal null (expecting 'u')
+=== 75 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character 'o' in literal null (expecting 'u')
+=== 76 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 77 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 78 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 79 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 80 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 81 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 82 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 83 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 84 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 85 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 86 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 87 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of value
+=== 88 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of object key string
+=== 89 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of object key string
+=== 90 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of object key string
+=== 91 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of object key string
+=== 92 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of object key string
+=== 93 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '}' looking for beginning of object key string
+=== 94 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\'' looking for beginning of object key string
+=== 95 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\'' looking for beginning of object key string
+=== 96 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\'' looking for beginning of object key string
+=== 97 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\'' looking for beginning of object key string
+=== 98 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\'' looking for beginning of object key string
+=== 99 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\'' looking for beginning of object key string
+=== 100 POST /api/users
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required","username is required"]}}
+=== 101 POST /api/users/login
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required"]}}
+=== 102 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 103 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 104 PUT /api/articles/mine
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 105 POST /api/articles/mine/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 106 POST /api/users
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required","username is required"]}}
+=== 107 POST /api/users/login
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required"]}}
+=== 108 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 109 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 110 PUT /api/articles/mine
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 111 POST /api/articles/mine/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 112 POST /api/users
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required","username is required"]}}
+=== 113 POST /api/users/login
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required"]}}
+=== 114 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 115 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 116 PUT /api/articles/mine
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 117 POST /api/articles/mine/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 118 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\ufeff' looking for beginning of value
+=== 119 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\ufeff' looking for beginning of value
+=== 120 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\ufeff' looking for beginning of value
+=== 121 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\ufeff' looking for beginning of value
+=== 122 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\ufeff' looking for beginning of value
+=== 123 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\ufeff' looking for beginning of value
+=== 124 POST /api/users
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required","username is required"]}}
+=== 125 POST /api/users/login
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required"]}}
+=== 126 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 127 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 128 PUT /api/articles/mine
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 129 POST /api/articles/mine/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 130 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field userPostRequestBody.user.username of type string
+=== 131 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field userLoginRequestBody.user.email of type string
+=== 132 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field userPutRequestBody.user.username of type string
+=== 133 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field articlePostRequestBody.article.title of type string
+=== 134 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field articlePutRequestBody.article.title of type string
+=== 135 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field commentPostRequestBody.comment.body of type string
+=== 136 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go struct field userPostRequestBody.user.username of type string
+=== 137 POST /api/users/login
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required"]}}
+=== 138 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal bool into Go struct field userPutRequestBody.user.username of type string
+=== 139 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal object into Go struct field articlePostRequestBody.article.title of type string
+=== 140 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal object into Go struct field articlePutRequestBody.article.title of type string
+=== 141 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal object into Go struct field commentPostRequestBody.comment.body of type string
+=== 142 POST /api/users
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required","username is required"]}}
+=== 143 POST /api/users/login
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required"]}}
+=== 144 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go struct field userPutRequestBody.user.bio of type string
+=== 145 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go struct field articlePostRequestBody.article.body of type string
+=== 146 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal array into Go struct field articlePutRequestBody.article.body of type string
+=== 147 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field commentPostRequestBody.comment.body of type string
+=== 148 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\q` in string
+=== 149 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\q` in string
+=== 150 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\q` in string
+=== 151 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\q` in string
+=== 152 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\q` in string
+=== 153 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\q` in string
+=== 154 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\t' in string
+=== 155 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\t' in string
+=== 156 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\t' in string
+=== 157 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\t' in string
+=== 158 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\t' in string
+=== 159 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid character '\t' in string
+=== 160 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\u12"}` in string
+=== 161 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\u12"}` in string
+=== 162 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\u12"}` in string
+=== 163 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\u12"}` in string
+=== 164 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\u12"}` in string
+=== 165 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+invalid escape sequence `\u12"}` in string
+=== 166 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+exceeded max depth
+=== 167 POST /api/users/login
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+exceeded max depth
+=== 168 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+exceeded max depth
+=== 169 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+exceeded max depth
+=== 170 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+exceeded max depth
+=== 171 POST /api/articles/mine/comments
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+exceeded max depth
+=== 172 POST /api/users
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required","username is required"]}}
+=== 173 POST /api/users/login
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required"]}}
+=== 174 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 175 POST /api/articles
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["title is required","description is required","body is required"]}}
+=== 176 PUT /api/articles/mine
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 177 POST /api/articles/mine/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== 178 POST /api/users
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field userPostRequestBody.user.username of type string
+=== 179 POST /api/users/login
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["email is required","password is required"]}}
+=== 180 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field userPutRequestBody.user.username of type string
+=== 181 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field articlePostRequestBody.article.title of type string
+=== 182 PUT /api/articles/mine
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field articlePutRequestBody.article.title of type string
+=== 183 POST /api/articles/mine/comments
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["body is required"]}}
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":4}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":76}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":77}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":75}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":79}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":78}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":79}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":76}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":77}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":75}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":79}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":78}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":79}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":77}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":78}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":76}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":80}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":79}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":80}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":77}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":78}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":76}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":80}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":79}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":80}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":75}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":76}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":74}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":78}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":77}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":78}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":54}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":54}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":54}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":54}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":54}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":54}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":66}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":66}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":66}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":66}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":66}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":66}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":422,"bytes":88}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":422,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":200,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":422,"bytes":88}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":422,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":200,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":422,"bytes":88}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":422,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":200,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":58}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":58}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":58}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":58}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":58}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":58}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":422,"bytes":88}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":422,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":200,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":100}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":98}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":99}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":103}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":102}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":102}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":98}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":422,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":97}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":103}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":102}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":102}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":422,"bytes":88}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":422,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":93}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":101}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":100}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":102}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":39}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":39}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":39}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":39}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":39}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":39}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":33}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":33}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":33}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":33}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":33}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":33}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":400,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":400,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":422,"bytes":88}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":422,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":422,"bytes":87}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":200,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":400,"bytes":100}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":422,"bytes":65}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":99}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":103}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/mine","query":"","ip":"<ip>","status":400,"bytes":102}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":422,"bytes":41}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+article|1|text 4 'mine'|text 4 'Mine'|text 1 'd'|text 1 'b'|1|1

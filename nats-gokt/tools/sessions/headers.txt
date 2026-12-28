@@ -1,0 +1,11 @@
+# HPUB -> HMSG, headers with and without payload
+a> CONNECT {"headers":true}
+a> SUB foo 1
+a?
+b> CONNECT {"headers":true}
+b> HPUB foo 12 14
+b> NATS/1.0\r\n\r\nhi
+b> HPUB foo reply 12 12
+b> NATS/1.0\r\n\r\n
+b?
+a?

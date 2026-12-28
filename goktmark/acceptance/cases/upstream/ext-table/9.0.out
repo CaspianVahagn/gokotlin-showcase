@@ -1,0 +1,14 @@
+<table>
+<thead>
+<tr>
+<th>Foo</th>
+<th>Bar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Yoyo</code></td>
+<td>Dyne</td>
+</tr>
+</tbody>
+</table>

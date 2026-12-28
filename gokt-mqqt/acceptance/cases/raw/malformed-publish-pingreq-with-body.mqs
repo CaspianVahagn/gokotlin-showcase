@@ -1,0 +1,5 @@
+# a connected client sends a broken PUBLISH or acknowledgement
+mqtt c9
+send c9 c0 01 00
+closed c9
+health

@@ -1,0 +1,11 @@
+# shared subscription: each message goes to one member of the group
+open w1
+send w1 10 [ s"MQTT" 04 02 003c s"w1" ]
+expect w1 20 02 00 00
+send w1 82 [ 0001 s"$share/g/jobs" 00 ]
+expect w1 90 03 0001 00
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 30 [ s"jobs" "only member" ]
+expect w1 30 [ s"jobs" "only member" ]

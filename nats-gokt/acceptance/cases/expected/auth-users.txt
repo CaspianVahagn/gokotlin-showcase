@@ -1,0 +1,16 @@
+alice: allowed
+bob: allowed
+wrong password: refused: nats: Authorization Violation
+unknown user: refused: nats: Authorization Violation
+no credentials: refused: nats: Authorization Violation
+token instead: refused: nats: Authorization Violation
+alice: nats: permissions violation: Permissions Violation for Subscription to "orders.secret"
+alice: nats: permissions violation: Permissions Violation for Subscription to "other.x"
+alice: nats: permissions violation: Permissions Violation for Publish to "orders.secret"
+alice: nats: permissions violation: Permissions Violation for Publish to "payments.new"
+bob received 1 (as a set)
+  subject="orders.new" "allowed"
+alice orders.* received 2 (as a set)
+  subject="orders.new" "allowed"
+  subject="orders.public" "public from bob"
+request of alice: "answer" <nil>

@@ -1,0 +1,12 @@
+# [MQTT-3.1.2-10]: DISCONNECT deletes the will
+open w
+send w 10 [ s"MQTT" 04 02 003c s"w" ]
+expect w 20 02 00 00
+send w 82 [ 0001 s"will/#" 00 ]
+expect w 90 03 0001 00
+open d
+send d 10 [ s"MQTT" 04 06 003c s"d" s"will/d" s"gone" ]
+expect d 20 02 00 00
+send d e0 00
+closed d
+silent w 300ms

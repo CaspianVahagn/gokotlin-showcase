@@ -1,0 +1,10 @@
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+data/
+reference/
+results/raw/
+*.prof
+*.test

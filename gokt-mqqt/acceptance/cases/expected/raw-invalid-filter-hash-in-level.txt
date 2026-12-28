@@ -1,0 +1,5 @@
+c open
+c < 20020000
+c drain 1 packets (sorted)
+c < 900400010101
+health ok

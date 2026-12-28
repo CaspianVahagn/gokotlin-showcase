@@ -1,0 +1,4 @@
+level9 open
+level9 < 20020001
+level9 < closed
+health ok

@@ -1,0 +1,828 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w00@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="w00" lifetime=604800 issuedNow=true signature=ok>","username":"w00","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w01@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="w01" lifetime=604800 issuedNow=true signature=ok>","username":"w01","bio":"","image":""}
+=== 3 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w02@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=3 username="w02" lifetime=604800 issuedNow=true signature=ok>","username":"w02","bio":"","image":""}
+=== 4 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w03@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=4 username="w03" lifetime=604800 issuedNow=true signature=ok>","username":"w03","bio":"","image":""}
+=== 5 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w04@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=5 username="w04" lifetime=604800 issuedNow=true signature=ok>","username":"w04","bio":"","image":""}
+=== 6 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w05@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=6 username="w05" lifetime=604800 issuedNow=true signature=ok>","username":"w05","bio":"","image":""}
+=== 7 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w06@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=7 username="w06" lifetime=604800 issuedNow=true signature=ok>","username":"w06","bio":"","image":""}
+=== 8 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w07@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=8 username="w07" lifetime=604800 issuedNow=true signature=ok>","username":"w07","bio":"","image":""}
+=== 9 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w08@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=9 username="w08" lifetime=604800 issuedNow=true signature=ok>","username":"w08","bio":"","image":""}
+=== 10 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w09@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=10 username="w09" lifetime=604800 issuedNow=true signature=ok>","username":"w09","bio":"","image":""}
+=== 11 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w10@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=11 username="w10" lifetime=604800 issuedNow=true signature=ok>","username":"w10","bio":"","image":""}
+=== 12 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w11@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=12 username="w11" lifetime=604800 issuedNow=true signature=ok>","username":"w11","bio":"","image":""}
+=== 13 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w12@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=13 username="w12" lifetime=604800 issuedNow=true signature=ok>","username":"w12","bio":"","image":""}
+=== 14 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w13@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=14 username="w13" lifetime=604800 issuedNow=true signature=ok>","username":"w13","bio":"","image":""}
+=== 15 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w14@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=15 username="w14" lifetime=604800 issuedNow=true signature=ok>","username":"w14","bio":"","image":""}
+=== 16 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w15@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=16 username="w15" lifetime=604800 issuedNow=true signature=ok>","username":"w15","bio":"","image":""}
+=== 17 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w16@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=17 username="w16" lifetime=604800 issuedNow=true signature=ok>","username":"w16","bio":"","image":""}
+=== 18 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w17@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=18 username="w17" lifetime=604800 issuedNow=true signature=ok>","username":"w17","bio":"","image":""}
+=== 19 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w18@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=19 username="w18" lifetime=604800 issuedNow=true signature=ok>","username":"w18","bio":"","image":""}
+=== 20 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w19@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=20 username="w19" lifetime=604800 issuedNow=true signature=ok>","username":"w19","bio":"","image":""}
+=== 21 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"target","title":"Target","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"w00","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 22 parallel, 20 clients
+--- client 1
+> POST /api/profiles/w00/follow
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["cannot follow yourself"]}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 00","author":{"username":"w00","bio":"","image":"","following":false}}}
+--- client 2
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 01","author":{"username":"w01","bio":"","image":"","following":false}}}
+--- client 3
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 02","author":{"username":"w02","bio":"","image":"","following":false}}}
+--- client 4
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 03","author":{"username":"w03","bio":"","image":"","following":false}}}
+--- client 5
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 04","author":{"username":"w04","bio":"","image":"","following":false}}}
+--- client 6
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 05","author":{"username":"w05","bio":"","image":"","following":false}}}
+--- client 7
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 06","author":{"username":"w06","bio":"","image":"","following":false}}}
+--- client 8
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 07","author":{"username":"w07","bio":"","image":"","following":false}}}
+--- client 9
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 08","author":{"username":"w08","bio":"","image":"","following":false}}}
+--- client 10
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 09","author":{"username":"w09","bio":"","image":"","following":false}}}
+--- client 11
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 10","author":{"username":"w10","bio":"","image":"","following":false}}}
+--- client 12
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 11","author":{"username":"w11","bio":"","image":"","following":false}}}
+--- client 13
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 12","author":{"username":"w12","bio":"","image":"","following":false}}}
+--- client 14
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 13","author":{"username":"w13","bio":"","image":"","following":false}}}
+--- client 15
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 14","author":{"username":"w14","bio":"","image":"","following":false}}}
+--- client 16
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 15","author":{"username":"w15","bio":"","image":"","following":false}}}
+--- client 17
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 16","author":{"username":"w16","bio":"","image":"","following":false}}}
+--- client 18
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 17","author":{"username":"w17","bio":"","image":"","following":false}}}
+--- client 19
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 18","author":{"username":"w18","bio":"","image":"","following":false}}}
+--- client 20
+> POST /api/profiles/w00/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+> POST /api/articles/target/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 19","author":{"username":"w19","bio":"","image":"","following":false}}}
+=== 23 parallel, 20 clients
+--- client 1
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 2
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 3
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 4
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 5
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 6
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 7
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 8
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 9
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 10
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 11
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 12
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 13
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 14
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 15
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 16
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 17
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 18
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 19
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+--- client 20
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles/target/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+=== 24 GET /api/articles/target
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"target","title":"Target","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":20,"author":{"username":"w00","bio":"","image":"","following":true}}}
+(updatedAt against createdAt: =)
+=== 25 GET /api/articles/target/comments
+> GET /api/articles/target/comments
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"comments":[{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 00","author":{"username":"w00","bio":"","image":"","following":true}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 01","author":{"username":"w01","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 02","author":{"username":"w02","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 03","author":{"username":"w03","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 04","author":{"username":"w04","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 05","author":{"username":"w05","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 06","author":{"username":"w06","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 07","author":{"username":"w07","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 08","author":{"username":"w08","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 09","author":{"username":"w09","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 10","author":{"username":"w10","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 11","author":{"username":"w11","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 12","author":{"username":"w12","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 13","author":{"username":"w13","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 14","author":{"username":"w14","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 15","author":{"username":"w15","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 16","author":{"username":"w16","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 17","author":{"username":"w17","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 18","author":{"username":"w18","bio":"","image":"","following":false}},{"id":0,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"comment by 19","author":{"username":"w19","bio":"","image":"","following":false}}]}
+=== 26 GET /api/profiles/w00
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"w00","bio":"","image":"","following":true}}
+=== 27 GET /api/articles?favorited=w05
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"target","title":"Target","description":"d","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":20,"author":{"username":"w00","bio":"","image":"","following":false}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"favorited=w05","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/target","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/w00","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/comments","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/target/favorite","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/w00/follow","query":"","ip":"<ip>","status":422,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|w00|w00@example.com|pw-w00|NULL|NULL
+user|w01|w01@example.com|pw-w01|NULL|NULL
+user|w02|w02@example.com|pw-w02|NULL|NULL
+user|w03|w03@example.com|pw-w03|NULL|NULL
+user|w04|w04@example.com|pw-w04|NULL|NULL
+user|w05|w05@example.com|pw-w05|NULL|NULL
+user|w06|w06@example.com|pw-w06|NULL|NULL
+user|w07|w07@example.com|pw-w07|NULL|NULL
+user|w08|w08@example.com|pw-w08|NULL|NULL
+user|w09|w09@example.com|pw-w09|NULL|NULL
+user|w10|w10@example.com|pw-w10|NULL|NULL
+user|w11|w11@example.com|pw-w11|NULL|NULL
+user|w12|w12@example.com|pw-w12|NULL|NULL
+user|w13|w13@example.com|pw-w13|NULL|NULL
+user|w14|w14@example.com|pw-w14|NULL|NULL
+user|w15|w15@example.com|pw-w15|NULL|NULL
+user|w16|w16@example.com|pw-w16|NULL|NULL
+user|w17|w17@example.com|pw-w17|NULL|NULL
+user|w18|w18@example.com|pw-w18|NULL|NULL
+user|w19|w19@example.com|pw-w19|NULL|NULL
+follow|w01|w00
+follow|w02|w00
+follow|w03|w00
+follow|w04|w00
+follow|w05|w00
+follow|w06|w00
+follow|w07|w00
+follow|w08|w00
+follow|w09|w00
+follow|w10|w00
+follow|w11|w00
+follow|w12|w00
+follow|w13|w00
+follow|w14|w00
+follow|w15|w00
+follow|w16|w00
+follow|w17|w00
+follow|w18|w00
+follow|w19|w00
+article|target|Target|d|b|w00
+favorite|w00|target
+favorite|w01|target
+favorite|w02|target
+favorite|w03|target
+favorite|w04|target
+favorite|w05|target
+favorite|w06|target
+favorite|w07|target
+favorite|w08|target
+favorite|w09|target
+favorite|w10|target
+favorite|w11|target
+favorite|w12|target
+favorite|w13|target
+favorite|w14|target
+favorite|w15|target
+favorite|w16|target
+favorite|w17|target
+favorite|w18|target
+favorite|w19|target
+comment|target|w00|comment by 00
+comment|target|w01|comment by 01
+comment|target|w02|comment by 02
+comment|target|w03|comment by 03
+comment|target|w04|comment by 04
+comment|target|w05|comment by 05
+comment|target|w06|comment by 06
+comment|target|w07|comment by 07
+comment|target|w08|comment by 08
+comment|target|w09|comment by 09
+comment|target|w10|comment by 10
+comment|target|w11|comment by 11
+comment|target|w12|comment by 12
+comment|target|w13|comment by 13
+comment|target|w14|comment by 14
+comment|target|w15|comment by 15
+comment|target|w16|comment by 16
+comment|target|w17|comment by 17
+comment|target|w18|comment by 18
+comment|target|w19|comment by 19

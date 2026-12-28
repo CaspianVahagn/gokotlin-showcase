@@ -1,0 +1,6 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "MSG straße.日本.東京 3 6" "東京\r\n"
+a< "MSG straße.日本.東京 1 6" "東京\r\n"
+a< "MSG emoji.😀 2 4" "😀\r\n"
+a< "MSG straße.日本 3 0" "\r\n"

@@ -1,0 +1,6 @@
+# the PUBACK of a QoS 1 PUBLISH with a user property (3.4.2: PUBACK reason codes 0x00, 0x10, 0x80..; 0x01 is none of them)
+open pub
+send pub 10 [ s"MQTT" 05 02 003c 00 s"pub" ]
+connack pub 0 00
+send pub 32 [ s"t" 0004 [ 26 s"k" s"v" ] "x" ]
+recv pub

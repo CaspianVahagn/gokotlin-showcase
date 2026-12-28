@@ -1,0 +1,7 @@
+sub open
+sub < CONNACK present=0 reason=00
+sub < 900400010001
+pub open
+pub < CONNACK present=0 reason=00
+pub < 40020001
+sub < 32180001650001050200000e106c6173747320616e20686f7572

@@ -1,0 +1,5 @@
+a> CONNECT {"verbose":false}
+a?
+a> SUB \{5000:x} 1
+a~
+health

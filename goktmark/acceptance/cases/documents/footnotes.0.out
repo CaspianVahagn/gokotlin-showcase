@@ -1,0 +1,18 @@
+<p>A<a href="First.">^1</a> B[^two] C<a href="First.">^1</a> D[^missing] E[^Two] F[^ spaced] G[^long note].</p>
+<p>[^two]: Second, defined first, with a nested[^three] one.</p>
+<pre><code>With a second paragraph.
+
+- and a list
+</code></pre>
+<p>[^three]: Third refers back[^two].
+[^unused]: Never referenced.
+<a href="First.">^1</a>: Duplicate definition.
+[^empty]:
+[^long note]: spaces in the label.</p>
+<blockquote>
+<p>quoted[^q]</p>
+<p>[^q]: inside a quote.</p>
+</blockquote>
+<p>| t<a href="First.">^1</a> |
+|---|</p>
+<h1>Heading<a href="First.">^1</a></h1>

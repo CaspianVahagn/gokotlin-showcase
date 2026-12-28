@@ -1,0 +1,5 @@
+a> CONNECT {"verbose":false}
+a?
+a> CONNECT {"verbose":false,"nope":[1,2,{"a":null}]}
+a~
+health

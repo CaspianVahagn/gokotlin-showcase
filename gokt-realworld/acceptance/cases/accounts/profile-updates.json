@@ -1,0 +1,170 @@
+{
+ "about": "PUT /api/user with every field, empty values, a name or address of another user.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":\"I write\",\"image\":\"https://img.example/a.png\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"email\":\"alice.new@example.com\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":\"\",\"image\":\"\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":null}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "null",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":null,\"email\":null}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/user",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"alice.new@example.com\",\"password\":\"pw-alice\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"password\":\"changed\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"alice.new@example.com\",\"password\":\"pw-alice\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"alice.new@example.com\",\"password\":\"changed\"}}"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"username\":\"alice the second\"}}",
+   "auth": "alice",
+   "save": {
+    "renamed": "token"
+   }
+  },
+  {
+   "req": "GET /api/user",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/user",
+   "auth": "renamed"
+  },
+  {
+   "req": "GET /api/profiles/alice"
+  },
+  {
+   "req": "GET /api/profiles/alice%20the%20second",
+   "auth": "bob"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"username\":\"bob\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/profiles/bob"
+  },
+  {
+   "req": "POST /api/profiles/bob/follow",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"email\":\"bob@example.com\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"bob@example.com\",\"password\":\"changed\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"email\":\"all@example.com\",\"username\":\"all\",\"password\":\"all\",\"bio\":\"all\",\"image\":\"all\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":\"{{repeat:long bio :2000}}\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":\"nul\\u0000byte\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":\"ä  \\\"\\\\/<>&\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/profiles/all"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":\"x\"}}"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "[1",
+   "auth": "bob"
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":5}}",
+   "auth": "bob"
+  }
+ ],
+ "dump": "ids"
+}

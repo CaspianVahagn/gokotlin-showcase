@@ -1,0 +1,7 @@
+open u
+send u 10 [ s"MQTT" 04 02 003c s"Gerät-日本-😀" ]
+recv u
+open long
+send long 10 [ s"MQTT" 04 02 003c rep(1,0400) rep(1024,69) ]
+recv long
+health

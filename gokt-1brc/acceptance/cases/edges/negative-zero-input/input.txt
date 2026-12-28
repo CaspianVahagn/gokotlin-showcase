@@ -1,0 +1,5 @@
+Minus;-0.0
+Minus;-0.0
+Mixed;-0.0
+Mixed;0.0
+Mixed;1.0

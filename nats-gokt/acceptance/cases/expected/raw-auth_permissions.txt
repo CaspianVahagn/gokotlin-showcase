@@ -1,0 +1,12 @@
+a< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "+OK"
+a< "+OK"
+a< "-ERR 'Permissions Violation for Subscription to \"orders.>\"'"
+a< "+OK"
+a< "-ERR 'Permissions Violation for Subscription to \"billing\"'"
+a< "-ERR 'Permissions Violation for Subscription to \"orders.secret\"'"
+a< "+OK"
+a< "MSG orders.new 1 2" "hi\r\n"
+a< "MSG orders.new 3 2" "hi\r\n"
+a< "-ERR 'Permissions Violation for Publish to \"orders.secret\"'"
+a< "-ERR 'Permissions Violation for Publish to \"billing\"'"

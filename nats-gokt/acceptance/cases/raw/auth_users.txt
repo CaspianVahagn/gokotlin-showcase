@@ -1,0 +1,9 @@
+# users: a wrong password, an op before CONNECT, the right one
+@profile auth
+a> CONNECT {"verbose":false,"user":"alice","pass":"wrong"}
+a.
+b> PING
+b.
+c> CONNECT {"verbose":true,"user":"bob","pass":"pw"}
+c> SUB anything 1
+c?

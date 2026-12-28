@@ -1,0 +1,19 @@
+# * and > wildcards, literal, no match
+a> CONNECT {}
+a> SUB foo.* 1
+a> SUB foo.> 2
+a> SUB foo.bar 3
+a> SUB > 4
+a> SUB *.bar.* 5
+a?
+b> CONNECT {}
+b> PUB foo.bar 1
+b> x
+b> PUB foo.bar.baz 1
+b> y
+b> PUB foo 1
+b> z
+b> PUB bar 1
+b> w
+b?
+a?

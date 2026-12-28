@@ -1,0 +1,2 @@
+exit 1
+error: open {dir}/no/such/cpu.prof: no such file or directory

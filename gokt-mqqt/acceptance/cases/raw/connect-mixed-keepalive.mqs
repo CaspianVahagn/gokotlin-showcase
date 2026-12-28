@@ -1,0 +1,17 @@
+# keep alive 0: no time limit; keep alive 1 s with pings stays
+open zero
+send zero 10 [ s"MQTT" 04 02 0000 s"zero" ]
+recv zero
+open one
+send one 10 [ s"MQTT" 04 02 0001 s"one" ]
+recv one
+sleep 700ms
+send one c000
+recv one
+sleep 700ms
+send one c000
+recv one
+sleep 2000ms
+closed one
+send zero c000
+recv zero

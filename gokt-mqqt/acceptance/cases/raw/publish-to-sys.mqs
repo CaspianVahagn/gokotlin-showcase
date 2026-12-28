@@ -1,0 +1,9 @@
+mqtt sub
+send sub 82 [ 0001 s"$SYS/own/#" 00 ]
+recv sub
+mqtt pub
+send pub 30 [ s"$SYS/own/x" "injected" ]
+send pub c000
+recv pub
+silent sub 300ms
+health

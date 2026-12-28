@@ -1,0 +1,4 @@
+name open
+name < 20020001
+name < closed
+health ok

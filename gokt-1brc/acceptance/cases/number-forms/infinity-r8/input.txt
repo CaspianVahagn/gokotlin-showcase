@@ -1,0 +1,2 @@
+a;-Infinity
+b;1.0

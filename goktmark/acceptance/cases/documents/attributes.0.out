@@ -1,0 +1,12 @@
+<h1>H {#a .b .c key=val key2=&quot;v 2&quot; key3='v3' n=1 b=true f=1.5 arr=[1,2,&quot;x&quot;] o={k=v}}</h1>
+<h2>H {bad}</h2>
+<h2>H {#x} trailing</h2>
+<h2>H {class=&quot;one two&quot; .three}</h2>
+<h2>H { #spaced  .x }</h2>
+<h2>H {onclick=&quot;alert(1)&quot; style=&quot;a:b&quot;}</h2>
+<h2>H {#&quot;}</h2>
+<h2>H {}</h2>
+<h2>Setext {.s}</h2>
+<p>paragraph {.p}</p>
+<pre><code class="language-go">x := 1
+</code></pre>

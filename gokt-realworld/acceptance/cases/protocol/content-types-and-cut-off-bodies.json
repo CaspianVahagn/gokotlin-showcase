@@ -1,0 +1,174 @@
+{
+ "about": "Other content types, bodies that are cut off or chunked, and malformed HTTP.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"u0\",\"email\":\"u0@x\",\"password\":\"p\"}}",
+   "headers": {
+    "Content-Type": "text/plain"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"u1\",\"email\":\"u1@x\",\"password\":\"p\"}}",
+   "headers": {
+    "Content-Type": "application/xml"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"u2\",\"email\":\"u2@x\",\"password\":\"p\"}}",
+   "headers": {
+    "Content-Type": "application/x-www-form-urlencoded"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"u3\",\"email\":\"u3@x\",\"password\":\"p\"}}",
+   "headers": {
+    "Content-Type": "multipart/form-data; boundary=x"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"u4\",\"email\":\"u4@x\",\"password\":\"p\"}}",
+   "headers": {
+    "Content-Type": ""
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "user[username]=a&user[email]=b",
+   "headers": {
+    "Content-Type": "application/x-www-form-urlencoded"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "GET /api/user",
+   "auth": "alice",
+   "headers": {
+    "Accept": "application/xml"
+   }
+  },
+  {
+   "req": "GET /api/tags",
+   "headers": {
+    "Accept-Encoding": "gzip"
+   }
+  },
+  {
+   "req": "GET /api/tags",
+   "body": "{\"ignored\":true}"
+  },
+  {
+   "req": "POST /api/articles/x/favorite",
+   "body": "garbage",
+   "auth": "alice"
+  },
+  {
+   "req": "cut-off body, register",
+   "raw": "POST /api/users HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 54\r\n\r\n{\"user\":{\"username\":\"r\",\"",
+   "cut": true
+  },
+  {
+   "req": "cut-off after a whole value",
+   "raw": "POST /api/users HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nContent-Length: 74\r\n\r\n{\"user\":{\"username\":\"r\",\"email\":\"r@x\",\"password\":\"p\"}}",
+   "cut": true
+  },
+  {
+   "req": "announced body never sent",
+   "raw": "POST /api/users/login HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nContent-Length: 50\r\n\r\n",
+   "cut": true
+  },
+  {
+   "req": "longer than announced",
+   "raw": "POST /api/users HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nContent-Length: 10\r\n\r\n{\"user\":{\"username\":\"r\",\"email\":\"r@x\",\"password\":\"p\"}}"
+  },
+  {
+   "req": "no content length",
+   "raw": "POST /api/users HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n{\"user\":{\"username\":\"r\",\"email\":\"r@x\",\"password\":\"p\"}}"
+  },
+  {
+   "req": "cut-off body with token",
+   "raw": "POST /api/articles HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nAuthorization: Token {{alice}}\r\nContent-Length: 500\r\n\r\n{\"article\":{\"title\":\"cut",
+   "cut": true
+  },
+  {
+   "req": "cut-off update",
+   "raw": "PUT /api/user HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nAuthorization: Token {{alice}}\r\nContent-Length: 500\r\n\r\n{\"user\":{\"bio\":\"cut",
+   "cut": true
+  },
+  {
+   "req": "chunked body",
+   "raw": "POST /api/users HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n36\r\n{\"user\":{\"username\":\"r\",\"email\":\"c@x\",\"password\":\"p\"}}\r\n0\r\n\r\n"
+  },
+  {
+   "req": "broken chunk",
+   "raw": "POST /api/users HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n{}\r\n0\r\n\r\n"
+  },
+  {
+   "req": "cut-off chunk",
+   "raw": "POST /api/users HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nff\r\n{\"user\":",
+   "cut": true
+  },
+  {
+   "req": "bad content length",
+   "raw": "POST /api/users HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nContent-Length: abc\r\n\r\n{\"user\":{\"username\":\"r\",\"email\":\"r@x\",\"password\":\"p\"}}"
+  },
+  {
+   "req": "two authorization headers",
+   "raw": "GET /api/user HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nAuthorization: Token {{alice}}\r\nAuthorization: Token nope\r\n\r\n"
+  },
+  {
+   "req": "huge header",
+   "raw": "GET /api/tags HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nX-Big: {{repeat:a:1100000}}\r\n\r\n"
+  },
+  {
+   "req": "expect continue",
+   "raw": "POST /api/users/login HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\n{}"
+  },
+  {
+   "req": "not http",
+   "raw": "hello\r\n\r\n"
+  },
+  {
+   "req": "bad version",
+   "raw": "GET /api/tags HTTP/9.9\r\nHost: x\r\n\r\n"
+  },
+  {
+   "req": "no host",
+   "raw": "GET /api/tags HTTP/1.1\r\n\r\n"
+  },
+  {
+   "req": "http 1.0",
+   "raw": "GET /api/tags HTTP/1.0\r\n\r\n"
+  },
+  {
+   "req": "bad escape",
+   "raw": "GET /api/profiles/%zz HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+  },
+  {
+   "req": "absolute target",
+   "raw": "GET http://other/api/tags HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+  },
+  {
+   "req": "star options",
+   "raw": "OPTIONS * HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+  },
+  {
+   "req": "pipelined",
+   "raw": "GET /api/tags HTTP/1.1\r\nHost: x\r\n\r\nGET /api/tags HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+  },
+  {
+   "req": "GET /api/tags"
+  }
+ ],
+ "dump": "ids"
+}

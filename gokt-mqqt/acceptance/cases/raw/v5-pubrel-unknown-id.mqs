@@ -1,0 +1,4 @@
+mqtt5 a
+send a 62 02 0033
+recv a
+health

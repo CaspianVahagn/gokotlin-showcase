@@ -1,0 +1,32 @@
+<dl>
+<dt>Term</dt>
+<dd>Definition</dd>
+<dt>Term two</dt>
+<dt>Term three</dt>
+<dd>
+<p>Loose definition</p>
+<p>with two paragraphs</p>
+</dd>
+<dd>
+<blockquote>
+<p>quoted</p>
+</blockquote>
+</dd>
+<dd><ul>
+<li>list</li>
+</ul>
+</dd>
+<dt>Code term <code>x</code></dt>
+<dd>indented code?</dd>
+<dd>
+<p>no term</p>
+</dd>
+</dl>
+<p>Term<br />
+~ tilde is not a marker</p>
+<blockquote>
+<dl>
+<dt>Quoted term</dt>
+<dd>quoted definition</dd>
+</dl>
+</blockquote>

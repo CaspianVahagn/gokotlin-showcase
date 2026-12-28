@@ -1,0 +1,25 @@
+# gokt api marks v1: <internal|protected> <package directory> <Go name>; read by gokt api-dump / api-check
+internal mqqt/broker Connection.Commits
+internal mqqt/broker Connection.Matches
+protected mqqt/codec InitAck
+protected mqqt/codec InitPacket
+internal mqqt/codec Malformed
+internal mqqt/codec ProtocolError
+protected mqqt/codec SetAckSelf
+protected mqqt/codec SetPacketSelf
+internal mqqt/config AclBuilder.Rules
+internal mqqt/config BrokerBuilder.AclBuilder
+internal mqqt/config BrokerBuilder.AuthBuilder
+internal mqqt/config BrokerBuilder.HooksBuilder
+internal mqqt/config BrokerBuilder.LimitsBuilder
+internal mqqt/config BrokerBuilder.ProtocolBuilder
+internal mqqt/config BrokerBuilder.RetainedBuilder
+internal mqqt/config BrokerBuilder.StoreBuilder
+protected mqqt/config InitListener
+protected mqqt/config InitStoreKind
+protected mqqt/config SetListenerSelf
+protected mqqt/config SetStoreKindSelf
+internal mqqt/session Session.Lock
+internal mqqt/session Session.SubscriptionTotal
+internal mqqt/session Session.Subscriptions
+internal mqqt/store NewSqliteStore

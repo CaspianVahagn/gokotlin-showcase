@@ -1,0 +1,797 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"carol@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=3 username="carol" lifetime=604800 issuedNow=true signature=ok>","username":"carol","bio":"","image":""}
+=== 4 POST /api/profiles/alice/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":true}}
+=== 5 POST /api/profiles/bob/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"bob","bio":"","image":"","following":true}}
+=== 6 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-0","title":"Post number 0","description":"desc 0","body":"body 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 7 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-1","title":"Post number 1","description":"desc 1","body":"body 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 8 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-2","title":"Post number 2","description":"desc 2","body":"body 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 9 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-3","title":"Post number 3","description":"desc 3","body":"body 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 10 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-4","title":"Post number 4","description":"desc 4","body":"body 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 11 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-5","title":"Post number 5","description":"desc 5","body":"body 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 12 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-6","title":"Post number 6","description":"desc 6","body":"body 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 13 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-7","title":"Post number 7","description":"desc 7","body":"body 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 14 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-8","title":"Post number 8","description":"desc 8","body":"body 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 15 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-9","title":"Post number 9","description":"desc 9","body":"body 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 16 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-10","title":"Post number 10","description":"desc 10","body":"body 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 17 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-11","title":"Post number 11","description":"desc 11","body":"body 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"carol","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 18 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-12","title":"Post number 12","description":"desc 12","body":"body 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"carol","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 19 POST /api/articles/post-number-0/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-0","title":"Post number 0","description":"desc 0","body":"body 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 20 POST /api/articles/post-number-0/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-0","title":"Post number 0","description":"desc 0","body":"body 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 21 POST /api/articles/post-number-1/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-1","title":"Post number 1","description":"desc 1","body":"body 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 22 POST /api/articles/post-number-1/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-1","title":"Post number 1","description":"desc 1","body":"body 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}}}
+(updatedAt against createdAt: =)
+=== 23 POST /api/articles/post-number-2/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-2","title":"Post number 2","description":"desc 2","body":"body 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 24 POST /api/articles/post-number-2/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-2","title":"Post number 2","description":"desc 2","body":"body 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}}}
+(updatedAt against createdAt: =)
+=== 25 POST /api/articles/post-number-3/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-3","title":"Post number 3","description":"desc 3","body":"body 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 26 POST /api/articles/post-number-3/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-3","title":"Post number 3","description":"desc 3","body":"body 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}}}
+(updatedAt against createdAt: =)
+=== 27 POST /api/articles/post-number-4/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-4","title":"Post number 4","description":"desc 4","body":"body 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}}}
+(updatedAt against createdAt: =)
+=== 28 POST /api/articles/post-number-5/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-5","title":"Post number 5","description":"desc 5","body":"body 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 29 POST /api/articles/post-number-6/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-6","title":"Post number 6","description":"desc 6","body":"body 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 30 POST /api/articles/post-number-7/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-7","title":"Post number 7","description":"desc 7","body":"body 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 31 POST /api/articles/post-number-7/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-7","title":"Post number 7","description":"desc 7","body":"body 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}}}
+(updatedAt against createdAt: =)
+=== 32 POST /api/articles/post-number-8/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-8","title":"Post number 8","description":"desc 8","body":"body 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 33 POST /api/articles/post-number-8/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-8","title":"Post number 8","description":"desc 8","body":"body 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 34 POST /api/articles/post-number-8/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-8","title":"Post number 8","description":"desc 8","body":"body 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":true}}}
+(updatedAt against createdAt: =)
+=== 35 POST /api/articles/post-number-9/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-9","title":"Post number 9","description":"desc 9","body":"body 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 36 POST /api/articles/post-number-10/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-10","title":"Post number 10","description":"desc 10","body":"body 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 37 POST /api/articles/post-number-11/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-11","title":"Post number 11","description":"desc 11","body":"body 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 38 POST /api/articles/post-number-11/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-11","title":"Post number 11","description":"desc 11","body":"body 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"carol","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 39 POST /api/articles/post-number-11/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-11","title":"Post number 11","description":"desc 11","body":"body 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 40 POST /api/articles/post-number-12/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"post-number-12","title":"Post number 12","description":"desc 12","body":"body 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 41 GET /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =============)
+=== 42 GET /api/articles?limit=5
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =====)
+=== 43 GET /api/articles?limit=5&offset=5
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =====)
+=== 44 GET /api/articles?limit=5&offset=10
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: ===)
+=== 45 GET /api/articles?limit=5&offset=12
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =)
+=== 46 GET /api/articles?limit=5&offset=13
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":13}
+=== 47 GET /api/articles?offset=12
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =)
+=== 48 GET /api/articles?limit=1&offset=0
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =)
+=== 49 GET /api/articles?limit=13
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =============)
+=== 50 GET /api/articles?limit=14
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =============)
+=== 51 GET /api/articles?limit=100000
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =============)
+=== 52 GET /api/articles?limit=9223372036854775807
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =============)
+=== 53 GET /api/articles?offset=9223372036854775807
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":13}
+=== 54 GET /api/articles?tag=go
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":9}
+(updatedAt against createdAt: =========)
+=== 55 GET /api/articles?tag=go&limit=2&offset=2
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}}],"articlesCount":9}
+(updatedAt against createdAt: ==)
+=== 56 GET /api/articles?tag=kotlin&author=bob
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}}],"articlesCount":2}
+(updatedAt against createdAt: ==)
+=== 57 GET /api/articles?tag=sql&favorited=carol
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":3}
+(updatedAt against createdAt: ===)
+=== 58 GET /api/articles?author=alice&favorited=bob
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":4}
+(updatedAt against createdAt: ====)
+=== 59 GET /api/articles?tag=web&author=alice&favorited=bob&limit=1&offset=1
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":4}
+(updatedAt against createdAt: =)
+=== 60 GET /api/articles?author=carol
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}}],"articlesCount":2}
+(updatedAt against createdAt: ==)
+=== 61 GET /api/articles?author=nobody
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 62 GET /api/articles?favorited=nobody
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 63 GET /api/articles?tag=GO
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 64 GET /api/articles?author=Alice
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 65 GET /api/articles?tag=go&tag=sql
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":9}
+(updatedAt against createdAt: =========)
+=== 66 GET /api/articles?limit=2&limit=9
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: ==)
+=== 67 GET /api/articles?author=alice&limit=3&offset=4
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":6}
+(updatedAt against createdAt: ==)
+=== 68 GET /api/articles?favorited=carol&limit=4
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}}],"articlesCount":8}
+(updatedAt against createdAt: ====)
+=== 69 GET /api/articles?tag=%25
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 70 GET /api/articles?tag=g_
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 71 GET /api/articles?author=alice%27%20OR%20%271%27%3D%271
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 72 GET /api/articles?tag=go%27%3B%20DROP%20TABLE%20articles%3B--
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 73 GET /api/articles?favorited=%22
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 74 GET /api/articles?TAG=go
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =============)
+=== 75 GET /api/articles?tag=go;limit=1
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: =============)
+=== 76 GET /api/articles?limit=3;offset=1&offset=1
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: ============)
+=== 77 GET /api/articles?tag=%zz&limit=2
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: ==)
+=== 78 GET /api/articles?tag=+go
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 79 GET /api/articles?unknown=1&limit=2
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: ==)
+=== 80 GET /api/articles/feed
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}}],"articlesCount":11}
+(updatedAt against createdAt: ===========)
+=== 81 GET /api/articles/feed?limit=4
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}}],"articlesCount":11}
+(updatedAt against createdAt: ====)
+=== 82 GET /api/articles/feed?limit=4&offset=4
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}}],"articlesCount":11}
+(updatedAt against createdAt: ====)
+=== 83 GET /api/articles/feed?limit=4&offset=12
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":11}
+=== 84 GET /api/articles/feed?offset=13
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":11}
+=== 85 GET /api/articles/feed?limit=0
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}}],"articlesCount":11}
+(updatedAt against createdAt: ===========)
+=== 86 GET /api/articles/feed?offset=-1
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}}],"articlesCount":11}
+(updatedAt against createdAt: ===========)
+=== 87 GET /api/articles/feed?tag=go&limit=20
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-8","title":"Post number 8","description":"desc 8","tagList":["kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-7","title":"Post number 7","description":"desc 7","tagList":["go","kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-6","title":"Post number 6","description":"desc 6","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-5","title":"Post number 5","description":"desc 5","tagList":["go","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-4","title":"Post number 4","description":"desc 4","tagList":["kotlin","sql"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-3","title":"Post number 3","description":"desc 3","tagList":["go","kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-2","title":"Post number 2","description":"desc 2","tagList":["kotlin"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}},{"slug":"post-number-1","title":"Post number 1","description":"desc 1","tagList":["go"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":2,"author":{"username":"bob","bio":"","image":"","following":true}},{"slug":"post-number-0","title":"Post number 0","description":"desc 0","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":2,"author":{"username":"alice","bio":"","image":"","following":true}}],"articlesCount":11}
+(updatedAt against createdAt: ===========)
+=== 88 GET /api/articles?limit=3
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-10","title":"Post number 10","description":"desc 10","tagList":["kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":13}
+(updatedAt against createdAt: ===)
+=== 89 GET /api/articles?tag=go&limit=3
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"post-number-12","title":"Post number 12","description":"desc 12","tagList":["go","kotlin","sql","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-11","title":"Post number 11","description":"desc 11","tagList":["go","kotlin","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":3,"author":{"username":"carol","bio":"","image":"","following":false}},{"slug":"post-number-9","title":"Post number 9","description":"desc 9","tagList":["go","web"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":1,"author":{"username":"bob","bio":"","image":"","following":true}}],"articlesCount":9}
+(updatedAt against createdAt: ===)
+=== 90 GET /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"tags":["go","kotlin","sql","web"]}
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/alice/follow","query":"","ip":"<ip>","status":200,"bytes":70}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":200,"bytes":68}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":321}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":298}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":304}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":307}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":310}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":304}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":321}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":313}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":310}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":304}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":320}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":319}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":325}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-0/favorite","query":"","ip":"<ip>","status":200,"bytes":320}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-0/favorite","query":"","ip":"<ip>","status":200,"bytes":320}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-1/favorite","query":"","ip":"<ip>","status":200,"bytes":297}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-1/favorite","query":"","ip":"<ip>","status":200,"bytes":296}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-2/favorite","query":"","ip":"<ip>","status":200,"bytes":303}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-2/favorite","query":"","ip":"<ip>","status":200,"bytes":302}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-3/favorite","query":"","ip":"<ip>","status":200,"bytes":306}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-3/favorite","query":"","ip":"<ip>","status":200,"bytes":305}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-4/favorite","query":"","ip":"<ip>","status":200,"bytes":308}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-5/favorite","query":"","ip":"<ip>","status":200,"bytes":303}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-6/favorite","query":"","ip":"<ip>","status":200,"bytes":320}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-7/favorite","query":"","ip":"<ip>","status":200,"bytes":312}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-7/favorite","query":"","ip":"<ip>","status":200,"bytes":311}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-8/favorite","query":"","ip":"<ip>","status":200,"bytes":309}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-8/favorite","query":"","ip":"<ip>","status":200,"bytes":309}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-8/favorite","query":"","ip":"<ip>","status":200,"bytes":308}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-9/favorite","query":"","ip":"<ip>","status":200,"bytes":303}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-10/favorite","query":"","ip":"<ip>","status":200,"bytes":319}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-11/favorite","query":"","ip":"<ip>","status":200,"bytes":318}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-11/favorite","query":"","ip":"<ip>","status":200,"bytes":318}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-11/favorite","query":"","ip":"<ip>","status":200,"bytes":318}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/post-number-12/favorite","query":"","ip":"<ip>","status":200,"bytes":324}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":3723}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=5","ip":"<ip>","status":200,"bytes":1469}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=5&offset=5","ip":"<ip>","status":200,"bytes":1449}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=5&offset=10","ip":"<ip>","status":200,"bytes":873}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=5&offset=12","ip":"<ip>","status":200,"bytes":327}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=5&offset=13","ip":"<ip>","status":200,"bytes":35}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"offset=12","ip":"<ip>","status":200,"bytes":327}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=1&offset=0","ip":"<ip>","status":200,"bytes":330}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=13","ip":"<ip>","status":200,"bytes":3723}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=14","ip":"<ip>","status":200,"bytes":3723}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=100000","ip":"<ip>","status":200,"bytes":3723}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=9223372036854775807","ip":"<ip>","status":200,"bytes":3723}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"offset=9223372036854775807","ip":"<ip>","status":200,"bytes":35}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=go","ip":"<ip>","status":200,"bytes":2591}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=go&limit=2&offset=2","ip":"<ip>","status":200,"bytes":594}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=kotlin&author=bob","ip":"<ip>","status":200,"bytes":597}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=sql&favorited=carol","ip":"<ip>","status":200,"bytes":896}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"author=alice&favorited=bob","ip":"<ip>","status":200,"bytes":1192}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=web&author=alice&favorited=bob&limit=1&offset=1","ip":"<ip>","status":200,"bytes":315}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"author=carol","ip":"<ip>","status":200,"bytes":619}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"author=nobody","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"favorited=nobody","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=GO","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"author=Alice","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=go&tag=sql","ip":"<ip>","status":200,"bytes":2591}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=2&limit=9","ip":"<ip>","status":200,"bytes":620}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"author=alice&limit=3&offset=4","ip":"<ip>","status":200,"bytes":602}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"favorited=carol&limit=4","ip":"<ip>","status":200,"bytes":1186}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=%25","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=g_","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"author=alice%27%20OR%20%271%27%3D%271","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=go%27%3B%20DROP%20TABLE%20articles%3B--","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"favorited=%22","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"TAG=go","ip":"<ip>","status":200,"bytes":3723}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=go;limit=1","ip":"<ip>","status":200,"bytes":3723}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=3;offset=1&offset=1","ip":"<ip>","status":200,"bytes":3427}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=%zz&limit=2","ip":"<ip>","status":200,"bytes":620}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=+go","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"unknown=1&limit=2","ip":"<ip>","status":200,"bytes":620}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"","ip":"<ip>","status":200,"bytes":3120}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"limit=4","ip":"<ip>","status":200,"bytes":1162}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"limit=4&offset=4","ip":"<ip>","status":200,"bytes":1158}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"limit=4&offset=12","ip":"<ip>","status":200,"bytes":35}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"offset=13","ip":"<ip>","status":200,"bytes":35}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"limit=0","ip":"<ip>","status":200,"bytes":3120}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"offset=-1","ip":"<ip>","status":200,"bytes":3120}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"tag=go&limit=20","ip":"<ip>","status":200,"bytes":3120}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=3","ip":"<ip>","status":200,"bytes":909}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=go&limit=3","ip":"<ip>","status":200,"bytes":892}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":37}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+user|3|text 5 'carol'|text 17 'carol@example.com'|text 8 'pw-carol'|null 0 NULL|null 0 NULL
+follow|3|1
+follow|3|2
+tag|1|text 2 'go'
+tag|2|text 6 'kotlin'
+tag|3|text 3 'sql'
+tag|4|text 3 'web'
+article|1|text 13 'post-number-0'|text 13 'Post number 0'|text 6 'desc 0'|text 6 'body 0'|1|0
+article|2|text 13 'post-number-1'|text 13 'Post number 1'|text 6 'desc 1'|text 6 'body 1'|2|0
+article|3|text 13 'post-number-2'|text 13 'Post number 2'|text 6 'desc 2'|text 6 'body 2'|1|0
+article|4|text 13 'post-number-3'|text 13 'Post number 3'|text 6 'desc 3'|text 6 'body 3'|2|0
+article|5|text 13 'post-number-4'|text 13 'Post number 4'|text 6 'desc 4'|text 6 'body 4'|1|0
+article|6|text 13 'post-number-5'|text 13 'Post number 5'|text 6 'desc 5'|text 6 'body 5'|2|0
+article|7|text 13 'post-number-6'|text 13 'Post number 6'|text 6 'desc 6'|text 6 'body 6'|1|0
+article|8|text 13 'post-number-7'|text 13 'Post number 7'|text 6 'desc 7'|text 6 'body 7'|2|0
+article|9|text 13 'post-number-8'|text 13 'Post number 8'|text 6 'desc 8'|text 6 'body 8'|1|0
+article|10|text 13 'post-number-9'|text 13 'Post number 9'|text 6 'desc 9'|text 6 'body 9'|2|0
+article|11|text 14 'post-number-10'|text 14 'Post number 10'|text 7 'desc 10'|text 7 'body 10'|1|0
+article|12|text 14 'post-number-11'|text 14 'Post number 11'|text 7 'desc 11'|text 7 'body 11'|3|0
+article|13|text 14 'post-number-12'|text 14 'Post number 12'|text 7 'desc 12'|text 7 'body 12'|3|0
+article_tag|1|1
+article_tag|1|2
+article_tag|1|3
+article_tag|1|4
+article_tag|2|1
+article_tag|3|2
+article_tag|4|1
+article_tag|4|2
+article_tag|5|2
+article_tag|5|3
+article_tag|6|1
+article_tag|6|3
+article_tag|7|1
+article_tag|7|2
+article_tag|7|3
+article_tag|7|4
+article_tag|8|1
+article_tag|8|2
+article_tag|8|3
+article_tag|9|2
+article_tag|9|4
+article_tag|10|1
+article_tag|10|4
+article_tag|11|2
+article_tag|11|3
+article_tag|11|4
+article_tag|12|1
+article_tag|12|2
+article_tag|12|4
+article_tag|13|1
+article_tag|13|2
+article_tag|13|3
+article_tag|13|4
+favorite|1|1
+favorite|1|2
+favorite|1|3
+favorite|1|6
+favorite|1|8
+favorite|1|9
+favorite|1|12
+favorite|2|1
+favorite|2|4
+favorite|2|7
+favorite|2|9
+favorite|2|10
+favorite|2|11
+favorite|2|12
+favorite|3|2
+favorite|3|3
+favorite|3|4
+favorite|3|5
+favorite|3|8
+favorite|3|9
+favorite|3|12
+favorite|3|13

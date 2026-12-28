@@ -1,0 +1,116 @@
+=== start -h
+stayed up: false
+exit code 0
+Usage of <program>:
+  -db string
+    	database connection string (empty for in-memory)
+  -jwt-secret string
+    	JWT signing secret (default "default-secret")
+  -port uint
+    	port for HTTP API (default 8080)
+=== start --help
+stayed up: false
+exit code 0
+Usage of <program>:
+  -db string
+    	database connection string (empty for in-memory)
+  -jwt-secret string
+    	JWT signing secret (default "default-secret")
+  -port uint
+    	port for HTTP API (default 8080)
+=== start -nope
+stayed up: false
+exit code 2
+flag provided but not defined: -nope
+Usage of <program>:
+  -db string
+    	database connection string (empty for in-memory)
+  -jwt-secret string
+    	JWT signing secret (default "default-secret")
+  -port uint
+    	port for HTTP API (default 8080)
+=== start -port
+stayed up: false
+exit code 2
+flag needs an argument: -port
+Usage of <program>:
+  -db string
+    	database connection string (empty for in-memory)
+  -jwt-secret string
+    	JWT signing secret (default "default-secret")
+  -port uint
+    	port for HTTP API (default 8080)
+=== start -port abc
+stayed up: false
+exit code 2
+invalid value "abc" for flag -port: parse error
+Usage of <program>:
+  -db string
+    	database connection string (empty for in-memory)
+  -jwt-secret string
+    	JWT signing secret (default "default-secret")
+  -port uint
+    	port for HTTP API (default 8080)
+=== start -port -1
+stayed up: false
+exit code 2
+invalid value "-1" for flag -port: parse error
+Usage of <program>:
+  -db string
+    	database connection string (empty for in-memory)
+  -jwt-secret string
+    	JWT signing secret (default "default-secret")
+  -port uint
+    	port for HTTP API (default 8080)
+=== start -port 99999
+stayed up: false
+exit code 1
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+listen tcp: address 99999: invalid port
+=== start -port {busy}
+stayed up: false
+exit code 1
+{"time":"<t>","level":"INFO","msg":"server started","port":{busy},"version":""}
+listen tcp :{busy}: bind: address already in use
+=== start -port {port}
+stayed up: true
+exit code 0
+{"time":"<t>","level":"INFO","msg":"server started","port":{port},"version":""}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== start --port={port} --jwt-secret=x
+stayed up: true
+exit code 0
+{"time":"<t>","level":"INFO","msg":"server started","port":{port},"version":""}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== start -port {port} extra -nope
+stayed up: true
+exit code 0
+{"time":"<t>","level":"INFO","msg":"server started","port":{port},"version":""}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== start -port {port} -db {dir}/a.db
+stayed up: true
+exit code 0
+{"time":"<t>","level":"INFO","msg":"server started","port":{port},"version":""}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== start -port {port} -db {dir}/a.db
+stayed up: false
+exit code 1
+SQL logic error: table users already exists (1)
+=== start -port {port} -db {dir}/no/such/dir/a.db
+stayed up: false
+exit code 1
+unable to open database file: out of memory (14)
+=== start -port {port} -db {dir}
+stayed up: false
+exit code 1
+unable to open database file: out of memory (14)
+=== start -port {port} -db :memory:
+stayed up: true
+exit code 0
+{"time":"<t>","level":"INFO","msg":"server started","port":{port},"version":""}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== start -port 0x10000
+stayed up: false
+exit code 1
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+listen tcp: address 65536: invalid port

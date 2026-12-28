@@ -1,0 +1,5 @@
+# one broken CONNECT
+open nul
+send nul 10 [ s"MQTT" 04 02 003c 0003 61 00 62 ]
+closed nul
+health

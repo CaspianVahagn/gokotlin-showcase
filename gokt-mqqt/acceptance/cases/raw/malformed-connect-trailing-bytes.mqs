@@ -1,0 +1,5 @@
+# one broken CONNECT
+open trailing
+send trailing 10 [ s"MQTT" 04 02 003c s"c" "extra" ]
+closed trailing
+health

@@ -1,0 +1,5 @@
+# a payload that is longer than its size
+a> CONNECT {}
+a> PUB foo 2
+a> abc
+a.

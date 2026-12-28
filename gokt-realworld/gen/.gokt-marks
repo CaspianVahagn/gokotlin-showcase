@@ -1,0 +1,2 @@
+# gokt api marks v1: <internal|protected> <package directory> <Go name>; read by gokt api-dump / api-check
+internal cmd/goktrealworld ResponseRecorder

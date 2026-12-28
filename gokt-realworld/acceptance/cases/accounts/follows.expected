@@ -1,0 +1,227 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"carol@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=3 username="carol" lifetime=604800 issuedNow=true signature=ok>","username":"carol","bio":"","image":""}
+=== 4 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"by-alice","title":"By alice","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 5 GET /api/profiles/alice
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":false}}
+=== 6 GET /api/profiles/alice
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":false}}
+=== 7 GET /api/profiles/nobody
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["profile not found"]}}
+=== 8 GET /api/profiles/nobody
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["profile not found"]}}
+=== 9 POST /api/profiles/alice/follow
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 10 POST /api/profiles/nobody/follow
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["profile not found"]}}
+=== 11 POST /api/profiles/bob/follow
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["cannot follow yourself"]}}
+=== 12 POST /api/profiles/alice/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":true}}
+=== 13 POST /api/profiles/alice/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":true}}
+=== 14 GET /api/profiles/alice
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":true}}
+=== 15 GET /api/profiles/alice
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":false}}
+=== 16 GET /api/profiles/bob
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"bob","bio":"","image":"","following":false}}
+=== 17 GET /api/articles/by-alice
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"by-alice","title":"By alice","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":true}}}
+(updatedAt against createdAt: =)
+=== 18 GET /api/articles/by-alice
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"by-alice","title":"By alice","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 19 GET /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"by-alice","title":"By alice","description":"d","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":true}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== 20 GET /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"by-alice","title":"By alice","description":"d","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== 21 GET /api/articles/feed
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"by-alice","title":"By alice","description":"d","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":true}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== 22 GET /api/articles/feed
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 23 DELETE /api/profiles/alice/follow
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 24 DELETE /api/profiles/nobody/follow
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["profile not found"]}}
+=== 25 DELETE /api/profiles/bob/follow
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["cannot unfollow yourself"]}}
+=== 26 DELETE /api/profiles/alice/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":false}}
+=== 27 DELETE /api/profiles/alice/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":false}}
+=== 28 DELETE /api/profiles/alice/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice","bio":"","image":"","following":false}}
+=== 29 GET /api/articles/feed
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 30 POST /api/profiles/carol/follow
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"carol","bio":"","image":"","following":true}}
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":276}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/alice","query":"","ip":"<ip>","status":200,"bytes":71}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/alice","query":"","ip":"<ip>","status":200,"bytes":71}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/nobody","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/nobody","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/alice/follow","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/nobody/follow","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":422,"bytes":47}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/alice/follow","query":"","ip":"<ip>","status":200,"bytes":70}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/alice/follow","query":"","ip":"<ip>","status":200,"bytes":70}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/alice","query":"","ip":"<ip>","status":200,"bytes":70}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/alice","query":"","ip":"<ip>","status":200,"bytes":71}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/bob","query":"","ip":"<ip>","status":200,"bytes":69}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/by-alice","query":"","ip":"<ip>","status":200,"bytes":275}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/by-alice","query":"","ip":"<ip>","status":200,"bytes":276}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":286}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/profiles/alice/follow","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/profiles/nobody/follow","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":422,"bytes":49}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/profiles/alice/follow","query":"","ip":"<ip>","status":200,"bytes":71}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/profiles/alice/follow","query":"","ip":"<ip>","status":200,"bytes":71}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/profiles/alice/follow","query":"","ip":"<ip>","status":200,"bytes":71}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/carol/follow","query":"","ip":"<ip>","status":200,"bytes":70}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+user|3|text 5 'carol'|text 17 'carol@example.com'|text 8 'pw-carol'|null 0 NULL|null 0 NULL
+follow|2|3
+article|1|text 8 'by-alice'|text 8 'By alice'|text 1 'd'|text 1 'b'|1|0

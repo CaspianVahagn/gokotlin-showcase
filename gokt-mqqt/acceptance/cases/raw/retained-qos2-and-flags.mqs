@@ -1,0 +1,15 @@
+mqtt pub
+send pub 35 [ s"rq/x" 0001 "two" ]
+recv pub
+send pub 62 02 0001
+recv pub
+mqtt sub
+send sub 82 [ 0001 s"rq/x" 02 ]
+recv sub
+recv sub
+send sub 50 02 0001
+recv sub
+send sub 70 02 0001
+silent sub 200ms
+send pub 31 [ s"rq/x" ]
+recv sub

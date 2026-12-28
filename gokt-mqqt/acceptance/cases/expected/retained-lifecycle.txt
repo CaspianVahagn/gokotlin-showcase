@@ -1,0 +1,25 @@
+subscriber that was there before received 3 (as a set)
+  topic="ret/a" qos=0 "first a, qos 0"
+  topic="ret/b" qos=1 "first b, qos 1"
+  topic="ret/c/d" qos=2 len=5000 sha256=f65471586512df04128c9dffead75865b396c34a454312461949f004ab3ce584
+new subscriber after set received 3 (as a set)
+  topic="ret/a" qos=0 "first a, qos 0" retained
+  topic="ret/b" qos=1 "first b, qos 1" retained
+  topic="ret/c/d" qos=2 len=5000 sha256=f65471586512df04128c9dffead75865b396c34a454312461949f004ab3ce584 retained
+subscriber that was there before received 2 (as a set)
+  topic="ret/a" qos=1 "second a"
+  topic="ret/b" qos=1 "not retained, b stays"
+new subscriber after replace received 3 (as a set)
+  topic="ret/a" qos=1 "second a" retained
+  topic="ret/b" qos=1 "first b, qos 1" retained
+  topic="ret/c/d" qos=2 len=5000 sha256=f65471586512df04128c9dffead75865b396c34a454312461949f004ab3ce584 retained
+subscriber that was there before received 2 (as a set)
+  topic="ret/a" qos=0 ""
+  topic="ret/c/d" qos=1 ""
+new subscriber after clear received 1 (as a set)
+  topic="ret/b" qos=1 "first b, qos 1" retained
+subscriber at qos 0 received 1
+  topic="ret/b" qos=0 "first b, qos 1" retained
+same subscription again received 1
+  topic="ret/b" qos=1 "first b, qos 1" retained
+new subscriber after clear all received 0 (as a set)

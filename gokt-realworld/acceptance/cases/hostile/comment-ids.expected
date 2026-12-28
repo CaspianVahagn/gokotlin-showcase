@@ -1,0 +1,581 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"mine","title":"Mine","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 4 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":1,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 5 DELETE /api/articles/mine/comments/1
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 6 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":2,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 7 DELETE /api/articles/mine/comments/01
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 8 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":3,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 9 DELETE /api/articles/mine/comments/+1
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 10 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":4,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 11 DELETE /api/articles/mine/comments/%201
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 12 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":5,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 13 DELETE /api/articles/mine/comments/1%20
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 14 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":6,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 15 DELETE /api/articles/mine/comments/%0A1
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 16 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":7,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 17 DELETE /api/articles/mine/comments/1abc
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 18 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":8,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 19 DELETE /api/articles/mine/comments/abc1
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 20 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":9,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 21 DELETE /api/articles/mine/comments/0x1
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 22 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":10,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 23 DELETE /api/articles/mine/comments/1_0
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 24 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":11,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 25 DELETE /api/articles/mine/comments/1.5
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 26 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":12,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 27 DELETE /api/articles/mine/comments/-1
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 28 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":13,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 29 DELETE /api/articles/mine/comments/0
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 30 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":14,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 31 DELETE /api/articles/mine/comments/99999999999999999999
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 32 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":15,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 33 DELETE /api/articles/mine/comments/9223372036854775807
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 34 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":16,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 35 DELETE /api/articles/mine/comments/-9223372036854775808
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 36 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":17,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 37 DELETE /api/articles/mine/comments/%EF%BC%91
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 38 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":18,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 39 DELETE /api/articles/mine/comments/%2B
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 40 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":19,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 41 DELETE /api/articles/mine/comments/-
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 42 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":20,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 43 DELETE /api/articles/mine/comments/_1
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 44 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":21,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 45 DELETE /api/articles/mine/comments/1__1
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 46 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":22,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 47 DELETE /api/articles/mine/comments/%091
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 48 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":23,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 49 DELETE /api/articles/mine/comments/1%2F2
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 50 POST /api/articles/mine/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":24,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"target","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 51 DELETE /api/articles/mine/comments/1%20OR%201=1
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 52 DELETE /api/articles/mine/comments/1
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 53 DELETE /api/articles/mine/comments/01
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 54 DELETE /api/articles/mine/comments/+1
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 55 DELETE /api/articles/mine/comments/%201
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 56 DELETE /api/articles/mine/comments/1%20
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 57 DELETE /api/articles/mine/comments/%0A1
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 58 DELETE /api/articles/mine/comments/1abc
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 59 DELETE /api/articles/mine/comments/abc1
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 60 DELETE /api/articles/mine/comments/0x1
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 61 DELETE /api/articles/mine/comments/1_0
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 62 DELETE /api/articles/mine/comments/1.5
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 63 DELETE /api/articles/mine/comments/-1
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 64 DELETE /api/articles/mine/comments/0
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 65 DELETE /api/articles/mine/comments/99999999999999999999
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 66 DELETE /api/articles/mine/comments/9223372036854775807
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 67 DELETE /api/articles/mine/comments/-9223372036854775808
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 68 DELETE /api/articles/mine/comments/%EF%BC%91
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 69 DELETE /api/articles/mine/comments/%2B
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 70 DELETE /api/articles/mine/comments/-
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 71 DELETE /api/articles/mine/comments/_1
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid comment ID"]}}
+=== 72 DELETE /api/articles/mine/comments/1__1
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 73 DELETE /api/articles/mine/comments/%091
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 74 DELETE /api/articles/mine/comments/1%2F2
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 75 DELETE /api/articles/mine/comments/1%20OR%201=1
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/01","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/+1","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/ 1","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1 ","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/\n1","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1abc","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/abc1","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/0x1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1_0","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1.5","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/-1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/0","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/99999999999999999999","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/9223372036854775807","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/-9223372036854775808","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/１","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/+","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/-","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/_1","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1__1","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/\t1","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1/2","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/mine/comments","query":"","ip":"<ip>","status":201,"bytes":176}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1 OR 1=1","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1","query":"","ip":"<ip>","status":204,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/01","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/+1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/ 1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1 ","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/\n1","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1abc","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/abc1","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/0x1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1_0","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1.5","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/-1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/0","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/99999999999999999999","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/9223372036854775807","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/-9223372036854775808","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/１","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/+","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/-","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/_1","query":"","ip":"<ip>","status":400,"bytes":43}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1__1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/\t1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1/2","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/mine/comments/1 OR 1=1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+article|1|text 4 'mine'|text 4 'Mine'|text 1 'd'|text 1 'b'|1|0
+comment|2|text 6 'target'|1|1
+comment|3|text 6 'target'|1|1
+comment|4|text 6 'target'|1|1
+comment|5|text 6 'target'|1|1
+comment|6|text 6 'target'|1|1
+comment|7|text 6 'target'|1|1
+comment|8|text 6 'target'|1|1
+comment|9|text 6 'target'|1|1
+comment|10|text 6 'target'|1|1
+comment|11|text 6 'target'|1|1
+comment|12|text 6 'target'|1|1
+comment|13|text 6 'target'|1|1
+comment|14|text 6 'target'|1|1
+comment|15|text 6 'target'|1|1
+comment|16|text 6 'target'|1|1
+comment|17|text 6 'target'|1|1
+comment|18|text 6 'target'|1|1
+comment|19|text 6 'target'|1|1
+comment|20|text 6 'target'|1|1
+comment|21|text 6 'target'|1|1
+comment|22|text 6 'target'|1|1
+comment|23|text 6 'target'|1|1
+comment|24|text 6 'target'|1|1

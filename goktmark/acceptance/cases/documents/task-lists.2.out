@@ -1,0 +1,25 @@
+<ul>
+<li><input disabled="" type="checkbox"> open</li>
+<li><input checked="" disabled="" type="checkbox"> done</li>
+<li><input checked="" disabled="" type="checkbox"> done too</li>
+<li>[  ] two spaces</li>
+<li>[] none</li>
+<li><input checked="" disabled="" type="checkbox"> no space</li>
+<li><input disabled="" type="checkbox"> </li>
+</ul>
+<ol>
+<li><input checked="" disabled="" type="checkbox"> ordered
+<ul>
+<li><input disabled="" type="checkbox"> nested</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> quoted
+[x] not in a list</li>
+</ul>
+</blockquote>
+<ul>
+<li>text [x] in the middle</li>
+</ul>

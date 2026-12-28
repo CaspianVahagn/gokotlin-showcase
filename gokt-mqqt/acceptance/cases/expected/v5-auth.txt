@@ -1,0 +1,4 @@
+right password: reason 0x00 error false
+wrong password: reason 0x86 error true
+unknown user: reason 0x86 error true
+no user name: reason 0x86 error true

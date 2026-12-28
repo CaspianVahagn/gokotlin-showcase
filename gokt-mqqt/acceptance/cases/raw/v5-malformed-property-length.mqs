@@ -1,0 +1,5 @@
+# a 5.0 packet that breaks the rules
+mqtt5 e
+send e 30 [ s"t" 7f "property length past the end" ]
+closed e
+health

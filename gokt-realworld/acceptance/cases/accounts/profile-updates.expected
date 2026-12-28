@@ -1,0 +1,257 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 4 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 5 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 6 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 7 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 8 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 9 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 10 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 11 GET /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 12 POST /api/users/login
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 13 POST /api/users/login
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid credentials"]}}
+=== 14 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 15 POST /api/users/login
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid credentials"]}}
+=== 16 POST /api/users/login
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"I write","image":"https://img.example/a.png"}
+=== 17 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice the second" lifetime=604800 issuedNow=true signature=ok>","username":"alice the second","bio":"I write","image":"https://img.example/a.png"}
+=== 18 GET /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice the second" lifetime=604800 issuedNow=true signature=ok>","username":"alice the second","bio":"I write","image":"https://img.example/a.png"}
+=== 19 GET /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice the second" lifetime=604800 issuedNow=true signature=ok>","username":"alice the second","bio":"I write","image":"https://img.example/a.png"}
+=== 20 GET /api/profiles/alice
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["profile not found"]}}
+=== 21 GET /api/profiles/alice%20the%20second
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"alice the second","bio":"I write","image":"https://img.example/a.png","following":false}}
+=== 22 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice.new@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"I write","image":"https://img.example/a.png"}
+=== 23 GET /api/profiles/bob
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"bob","bio":"I write","image":"https://img.example/a.png","following":false}}
+=== 24 POST /api/profiles/bob/follow
+HTTP/1.1 422 Unprocessable Entity
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["cannot follow yourself"]}}
+=== 25 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"I write","image":"https://img.example/a.png"}
+=== 26 POST /api/users/login
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"I write","image":"https://img.example/a.png"}
+=== 27 POST /api/users/login
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["invalid credentials"]}}
+=== 28 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"all@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="all" lifetime=604800 issuedNow=true signature=ok>","username":"all","bio":"all","image":"all"}
+=== 29 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 18222 sha256 fddfd3ff4224de3fe11380951293f0bd2514338e530747954859017c20829cd7
+starts "{\"email\":\"all@example.com\",\"token\":\"<jwt header={\"alg\":\"HS256\",\"typ\":\"JWT\"} claims=[exp iat user_id username] user_id=2 username=\"all\" lifetime=604800 issuedNow=true signature=ok>\",\"username\":\"all\",\"b"
+=== 30 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"all@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="all" lifetime=604800 issuedNow=true signature=ok>","username":"all","bio":"nul\u0000byte","image":"all"}
+=== 31 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"all@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="all" lifetime=604800 issuedNow=true signature=ok>","username":"all","bio":"ä\u2028\u2029\"\\/\u003c\u003e\u0026","image":"all"}
+=== 32 GET /api/profiles/all
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"all","bio":"ä\u2028\u2029\"\\/\u003c\u003e\u0026","image":"all","following":false}}
+=== 33 PUT /api/user
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 34 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+unexpected EOF
+=== 35 PUT /api/user
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into Go struct field userPutRequestBody.user.bio of type string
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":281}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":401,"bytes":44}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":401,"bytes":44}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":311}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":311}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":311}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/alice","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/alice the second","query":"","ip":"<ip>","status":200,"bytes":114}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":281}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/bob","query":"","ip":"<ip>","status":200,"bytes":101}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/profiles/bob/follow","query":"","ip":"<ip>","status":422,"bytes":47}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":275}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":200,"bytes":275}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":401,"bytes":44}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":18246}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":259}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":283}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/all","query":"","ip":"<ip>","status":200,"bytes":109}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":15}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":400,"bytes":94}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 3 'bob'|text 15 'bob@example.com'|text 7 'changed'|text 7 'I write'|text 25 'https://img.example/a.png'
+user|2|text 3 'all'|text 15 'all@example.com'|text 3 'all'|text 14 'ä  "\/<>&'|text 3 'all'

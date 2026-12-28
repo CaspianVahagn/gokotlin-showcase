@@ -1,0 +1,11 @@
+# max_subscriptions 2: the third SUB is refused, the connection stays
+@profile limits
+a> CONNECT {"verbose":true}
+a> SUB a 1
+a> SUB b 2
+a> SUB c 3
+a> PUB c 1
+a> x
+a> PUB a 1
+a> x
+a?

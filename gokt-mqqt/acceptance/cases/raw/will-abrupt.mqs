@@ -1,0 +1,12 @@
+# [MQTT-3.1.2-8]: the will is published when the network connection closes without DISCONNECT
+open w
+send w 10 [ s"MQTT" 04 02 003c s"w" ]
+expect w 20 02 00 00
+send w 82 [ 0001 s"will/#" 01 ]
+expect w 90 03 0001 01
+open d
+send d 10 [ s"MQTT" 04 0e 003c s"d" s"will/d" s"gone" ]   # clean + will, will QoS 1
+expect d 20 02 00 00
+close d
+expect w 32 [ s"will/d" 0001 "gone" ]
+send w 40 02 0001

@@ -1,0 +1,5 @@
+# a comment line
+Alpha;1.0
+
+not a measurement
+Beta;2.0

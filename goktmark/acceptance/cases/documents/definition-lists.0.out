@@ -1,0 +1,17 @@
+<p>Term
+: Definition</p>
+<p>Term two
+Term three</p>
+<p>: Loose definition</p>
+<p>with two paragraphs</p>
+<p>: &gt; quoted
+: - list</p>
+<p>Code term <code>x</code>
+:    indented code?</p>
+<p>: no term</p>
+<p>Term
+~ tilde is not a marker</p>
+<blockquote>
+<p>Quoted term
+: quoted definition</p>
+</blockquote>

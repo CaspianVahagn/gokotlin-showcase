@@ -1,0 +1,5 @@
+# one broken CONNECT
+open willretain-without-will
+send willretain-without-will 10 [ s"MQTT" 04 22 003c s"c" ]
+closed willretain-without-will
+health

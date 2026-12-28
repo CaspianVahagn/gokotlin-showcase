@@ -1,0 +1,8 @@
+watch open
+watch < 20020000
+watch < 9003000100
+e open
+e < 20020000
+e close
+watch drain 1 packets (sorted)
+watch < 300c000a77696c6c2f656d707479

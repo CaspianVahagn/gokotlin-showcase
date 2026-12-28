@@ -1,0 +1,21 @@
+> received 11
+  "räume.küche.°C to 17"
+  "日本.東京 to 13"
+  "emoji.😀 to 10"
+  "Case.Sensitive to 14"
+  "nfc.é to 6"
+  "dash-and_under.1 to 16"
+  "$dollar.x to 9"
+  "sys.$x to 6"
+  len=2013 sha256=49f69fc550ad2db85749ccda5d57d659951eb3dc358a8b626cf4b6274b3b79bb
+  "case.sensitive lower"
+  "nfc.é decomposed"
+subscription 0 received 1
+subscription 1 received 1
+subscription 2 received 1
+subscription 3 received 1
+subscription 4 received 1
+subscription 5 received 1
+subscription 6 received 1
+subscription 7 received 1
+subscription 8 received 1

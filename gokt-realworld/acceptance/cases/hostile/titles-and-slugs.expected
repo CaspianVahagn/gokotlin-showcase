@@ -1,0 +1,296 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"hello-world","title":"Hello, World!","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 4 POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 5 POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 6 POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 7 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"quoted-title-back","title":"\"Quoted\" 'title' \\ back","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 8 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"robert-drop-table-articles","title":"Robert'); DROP TABLE articles;--","description":"' OR 1=1","body":"-- body","tagList":["\"","%","'; --","\\"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 9 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"ncode-ttle-ok","title":"Ünïcode Tïtle 日本語 ok","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 10 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"istanbul-kelvin-k","title":"İSTANBUL ǅ KELVIN K","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 11 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"tabsandnewlines","title":"tabs\tand\nnewlines","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 12 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"abcde","title":"a/b?c#d%e","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 13 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"","title":"日本語","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 14 POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 15 POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 16 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"feed","title":"feed","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 17 GET /api/articles/feed
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["missing authorization header"]}}
+=== 18 GET /api/articles/feed
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== 19 GET /api/articles/tabsandnewlines
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"tabsandnewlines","title":"tabs\tand\nnewlines","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 20 GET /api/articles/ab-cde
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 21 GET /api/articles/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 22 GET /api/articles/istanbul-kelvin-k
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"istanbul-kelvin-k","title":"İSTANBUL ǅ KELVIN K","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 23 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 13059 sha256 4cb2fc53d451784c2c840750a479c43abd4999450f6822c03ece0d1181ca31bc
+starts "{\"article\":{\"slug\":\"very-long-title-very-long-title-very-long-title-very-long-title-very-long-title-very-long-title-very-long-title-very-long-title-very-long-title-very-long-title-very-long-title-very"
+(updatedAt against createdAt: =)
+=== 24 POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 25 POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 26 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"xy","title":"x\u0000y","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 27 GET /api/articles/xy
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"xy","title":"x\u0000y","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 28 PUT /api/articles/hello-world
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 29 PUT /api/articles/quoted-title-back
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"ab-cde","title":"ab cde","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 30 PUT /api/articles/robert-drop-table-articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"robert-drop-table-articles","title":"Robert drop table articles","description":"' OR 1=1","body":"-- body","tagList":["\"","%","'; --","\\"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 31 PUT /api/articles/robert-drop-table-articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"robert-drop-table-articles","title":"ROBERT drop-table ARTICLES!","description":"' OR 1=1","body":"-- body","tagList":["\"","%","'; --","\\"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 32 PUT /api/articles/ab-cde
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: articles.slug (2067)"]}}
+=== 33 GET /api/articles/ab-cde
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"ab-cde","title":"ab cde","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: <)
+=== 34 GET /api/articles/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 35 GET /api/articles?limit=50
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 15712 sha256 79c2778cbae91448b9b60d30aa9e11431b65939acd48ad085a98ea23055e1b04
+starts "{\"articles\":[{\"slug\":\"xy\",\"title\":\"x\\u0000y\",\"description\":\"d\",\"tagList\":[],\"createdAt\":\"DDDD-DD-DDTDD:DD:DD.DDDZ\",\"updatedAt\":\"DDDD-DD-DDTDD:DD:DD.DDDZ\",\"favorited\":false,\"favoritesCount\":0,\"author\":"
+(updatedAt against createdAt: ========<<=)
+=== 36 GET /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"tags":["\"","%","'; --","\\"]}
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":284}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":303}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":352}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":302}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":298}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":294}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":274}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":269}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"","ip":"<ip>","status":401,"bytes":53}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/feed","query":"","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/tabsandnewlines","query":"","ip":"<ip>","status":200,"bytes":294}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/ab-cde","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/istanbul-kelvin-k","query":"","ip":"<ip>","status":200,"bytes":298}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":13059}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":270}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/xy","query":"","ip":"<ip>","status":200,"bytes":270}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/hello-world","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/quoted-title-back","query":"","ip":"<ip>","status":200,"bytes":272}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/robert-drop-table-articles","query":"","ip":"<ip>","status":200,"bytes":346}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/robert-drop-table-articles","query":"","ip":"<ip>","status":200,"bytes":347}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/ab-cde","query":"","ip":"<ip>","status":500,"bytes":90}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/ab-cde","query":"","ip":"<ip>","status":200,"bytes":272}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/","query":"","ip":"<ip>","status":404,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"limit=50","ip":"<ip>","status":200,"bytes":15712}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":33}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+tag|1|text 5 '''; --'
+tag|2|text 1 '"'
+tag|3|text 1 '\'
+tag|4|text 1 '%'
+
+length 13682 sha256 e72346248942b7ce32d77af334f70c1acb34889f636a193039ed9d4f24f3bd4c
+starts "article|1|text 11 'hello-world'|text 13 'Hello, World!'|text 1 'd'|text 1 'b'|1|0\narticle|2|text 6 'ab-cde'|text 6 'ab cde'|text 1 'd'|text 1 'b'|1|1\narticle|3|text 26 'robert-drop-table-articles'|tex"
+article_tag|3|1
+article_tag|3|2
+article_tag|3|3
+article_tag|3|4

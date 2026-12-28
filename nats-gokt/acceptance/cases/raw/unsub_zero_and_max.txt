@@ -1,0 +1,13 @@
+a> CONNECT {"verbose":false}
+a> SUB m 1
+a> UNSUB 1 1
+a> SUB m 2
+a> UNSUB 2 0
+a?
+b> CONNECT {"verbose":false}
+b> PUB m 1
+b> 1
+b> PUB m 1
+b> 2
+b?
+a?

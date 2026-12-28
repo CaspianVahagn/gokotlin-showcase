@@ -1,0 +1,6 @@
+# the payload has not arrived yet when the server can already refuse
+a> CONNECT {"verbose":false}
+a?
+a> HPUB foo 12 12
+a~
+health

@@ -1,0 +1,5 @@
+<p>~one~ ~~two~~ ~~~three~~~ ~~a ~b~ c~~ ~~unclosed
+a<strong>b</strong>c a__b__c <em>a <strong>b</strong> c</em> <em><strong>all</strong></em> <strong>a*b</strong>c* <em>a_b</em> *$<em>alpha. <em>£<em>bravo. <em>€<em>charlie.
+foo</em>&quot;bar&quot;</em> a * b * <em>a  <em>a**b</em> <strong>a</strong>b</em></em> 5</em>6</em>7 <strong>init</strong> snake_case_name
+<em>emph
+over lines</em> <strong>strong <code>code*</code> still</strong></p>

@@ -1,0 +1,104 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"a@x","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="a" lifetime=604800 issuedNow=true signature=ok>","username":"a","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"b@x","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="b" lifetime=604800 issuedNow=true signature=ok>","username":"b","bio":"","image":""}
+=== 3 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"c@x","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=3 username="d" lifetime=604800 issuedNow=true signature=ok>","username":"d","bio":"","image":""}
+=== 4 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"e@x","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=4 username="e" lifetime=604800 issuedNow=true signature=ok>","username":"e","bio":"","image":""}
+=== 5 POST /api/users/login
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"b@x","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="b" lifetime=604800 issuedNow=true signature=ok>","username":"b","bio":"","image":""}
+=== 6 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"two","title":"Two","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"a","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 7 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"three","title":"Three","description":"d","body":"b","tagList":["x"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"a","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 8 PUT /api/articles/two
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"two","title":"Two","description":"d","body":"changed","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"a","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 9 POST /api/articles/two/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":1,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"x","author":{"username":"b","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 10 PUT /api/user
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"a@x","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="a" lifetime=604800 issuedNow=true signature=ok>","username":"a","bio":"upper","image":""}
+=== 11 GET /api/profiles/d
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"profile":{"username":"d","bio":"","image":"","following":false}}
+=== 12 GET /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"three","title":"Three","description":"d","tagList":["x"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"a","bio":"upper","image":"","following":false}},{"slug":"two","title":"Two","description":"d","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"a","bio":"upper","image":"","following":false}}],"articlesCount":2}
+(updatedAt against createdAt: =<)
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":226}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":226}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":226}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":226}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":200,"bytes":226}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":262}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":269}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/two","query":"","ip":"<ip>","status":200,"bytes":268}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/two/comments","query":"","ip":"<ip>","status":201,"bytes":166}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/user","query":"","ip":"<ip>","status":200,"bytes":231}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/profiles/d","query":"","ip":"<ip>","status":200,"bytes":67}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":528}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 1 'a'|text 3 'a@x'|text 1 'p'|text 5 'upper'|null 0 NULL
+user|2|text 1 'b'|text 3 'b@x'|text 1 'p'|null 0 NULL|null 0 NULL
+user|3|text 1 'd'|text 3 'c@x'|text 1 'p'|null 0 NULL|null 0 NULL
+user|4|text 1 'e'|text 3 'e@x'|text 1 'p'|null 0 NULL|null 0 NULL
+tag|1|text 1 'x'
+article|1|text 3 'two'|text 3 'Two'|text 1 'd'|text 7 'changed'|1|1
+article|2|text 5 'three'|text 5 'Three'|text 1 'd'|text 1 'b'|1|0
+article_tag|2|1
+comment|1|text 1 'x'|1|2

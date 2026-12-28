@@ -1,0 +1,31 @@
+# packets cut off by the client, or arriving in pieces
+open a
+send a 10
+close a
+open b
+send b 10 0c 0004 "MQ"
+close b
+open c
+send c 10 ff ff
+close c
+mqtt d
+send d 30 0a 0003 "a"
+close d
+mqtt e
+send e 82 ff 01 0001
+close e
+health
+# a CONNECT that arrives byte group by byte group is still a CONNECT
+open slow
+send slow 10
+sleep 50ms
+send slow 0e
+sleep 50ms
+send slow 0004 "MQ"
+sleep 50ms
+send slow "TT" 04 02 003c 0002 "sl"
+recv slow
+# two packets in one write
+send slow c000 c000
+recv slow
+recv slow

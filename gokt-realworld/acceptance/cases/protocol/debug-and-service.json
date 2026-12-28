@@ -1,0 +1,56 @@
+{
+ "about": "Health, the API description and the debug pages (status and headers only for the latter).",
+ "steps": [
+  {
+   "req": "GET /health"
+  },
+  {
+   "req": "GET /health?x=1",
+   "headers": {
+    "Origin": "http://example.com"
+   }
+  },
+  {
+   "req": "GET /openapi.yaml",
+   "hash": true
+  },
+  {
+   "req": "OPTIONS /api/articles",
+   "headers": {
+    "Origin": "http://example.com",
+    "Access-Control-Request-Method": "POST"
+   }
+  },
+  {
+   "req": "GET /debug/vars",
+   "ignore": true
+  },
+  {
+   "req": "GET /debug/pprof/",
+   "ignore": true
+  },
+  {
+   "req": "GET /debug/pprof/cmdline",
+   "ignore": true
+  },
+  {
+   "req": "GET /debug/pprof/symbol",
+   "ignore": true
+  },
+  {
+   "req": "GET /debug/pprof",
+   "ignore": false
+  },
+  {
+   "req": "GET /debug/",
+   "ignore": false
+  },
+  {
+   "req": "GET /debug/nothing"
+  },
+  {
+   "req": "GET /debug/pprof/nothing",
+   "ignore": true
+  }
+ ]
+}

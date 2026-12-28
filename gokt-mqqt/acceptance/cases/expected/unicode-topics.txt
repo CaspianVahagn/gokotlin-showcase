@@ -1,0 +1,21 @@
+subscribe "räume/küche/+": 1
+subscribe "日本/#": 1
+subscribe "emoji/😀": 1
+subscribe "with space/a b": 1
+subscribe "a//b": 1
+subscribe "/lead": 1
+subscribe "trail/": 1
+subscribe "Case/Sensitive": 1
+subscribe "nfc/é": 1
+subscriber received 10
+  topic="räume/küche/°C" qos=1 "payload of 17"
+  topic="日本/東京" qos=1 "payload of 13"
+  topic="日本" qos=1 "payload of 6"
+  topic="emoji/😀" qos=1 "payload of 10"
+  topic="with space/a b" qos=1 "payload of 14"
+  topic="a//b" qos=1 "payload of 4"
+  topic="/lead" qos=1 "payload of 5"
+  topic="trail/" qos=1 "payload of 6"
+  topic="Case/Sensitive" qos=1 "payload of 14"
+  topic="nfc/é" qos=1 "payload of 6"
+topic of 60005 bytes: delivered 1, same true

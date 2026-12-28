@@ -1,0 +1,17 @@
+@profile auth
+# commands before CONNECT with authorization, wrong and empty credentials
+a> SUB orders.x 1
+a.
+b> PING
+b.
+c> CONNECT {"verbose":false,"user":"alice","pass":""}
+c.
+d> CONNECT {"verbose":false,"user":"Alice","pass":"secret"}
+d.
+e> CONNECT {"verbose":false,"user":"alice","pass":"secretx"}
+e.
+f> CONNECT {"verbose":false,"auth_token":"secret"}
+f.
+g> PUB orders.x 1
+g> x
+g.

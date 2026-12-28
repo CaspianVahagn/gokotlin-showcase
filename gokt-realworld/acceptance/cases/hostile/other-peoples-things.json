@@ -1,0 +1,185 @@
+{
+ "about": "Acting on the articles and comments of somebody else, and unknown slugs and ids.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"carol\",\"email\":\"carol@example.com\",\"password\":\"pw-carol\"}}",
+   "save": {
+    "carol": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Alice one\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"a\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Bob one\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"b\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/alice-one/comments",
+   "body": "{\"comment\":{\"body\":\"mine\"}}",
+   "auth": "alice",
+   "save": {
+    "c1": "comment.id"
+   }
+  },
+  {
+   "req": "POST /api/articles/alice-one/comments",
+   "body": "{\"comment\":{\"body\":\"bobs\"}}",
+   "auth": "bob",
+   "save": {
+    "c2": "comment.id"
+   }
+  },
+  {
+   "req": "POST /api/articles/bob-one/comments",
+   "body": "{\"comment\":{\"body\":\"on bob\"}}",
+   "auth": "alice",
+   "save": {
+    "c3": "comment.id"
+   }
+  },
+  {
+   "req": "PUT /api/articles/alice-one",
+   "body": "{\"article\":{\"body\":\"stolen\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "PUT /api/articles/alice-one",
+   "body": "{}",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one/comments/{{c1}}",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one/comments/{{c2}}",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one/comments/{{c3}}",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/bob-one/comments/{{c2}}",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one/comments/9999",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/nope/comments/{{c1}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/articles/nope",
+   "body": "{\"article\":{\"body\":\"x\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/nope",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/nope/comments",
+   "body": "{\"comment\":{\"body\":\"x\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/nope"
+  },
+  {
+   "req": "GET /api/articles/nope/comments"
+  },
+  {
+   "req": "POST /api/articles/nope/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/nope/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/Alice-One"
+  },
+  {
+   "req": "GET /api/articles/alice-one%20"
+  },
+  {
+   "req": "GET /api/articles/alice-one%27%20OR%20%271%27%3D%271"
+  },
+  {
+   "req": "POST /api/articles/alice-one/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/bob-one/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/alice-one/comments"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one/comments/{{c2}}",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one/comments/{{c2}}",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/alice-one",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/alice-one/comments"
+  },
+  {
+   "req": "POST /api/articles/alice-one/comments",
+   "body": "{\"comment\":{\"body\":\"late\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles"
+  },
+  {
+   "req": "GET /api/tags"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Alice one\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/alice-one/comments"
+  }
+ ],
+ "dump": "ids"
+}

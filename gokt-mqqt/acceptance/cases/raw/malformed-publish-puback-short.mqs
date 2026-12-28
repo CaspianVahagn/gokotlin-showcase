@@ -1,0 +1,5 @@
+# a connected client sends a broken PUBLISH or acknowledgement
+mqtt c8
+send c8 40 01 00
+closed c8
+health

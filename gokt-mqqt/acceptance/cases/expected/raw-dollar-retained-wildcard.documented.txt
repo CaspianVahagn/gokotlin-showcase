@@ -1,0 +1,11 @@
+pub open
+pub < 20020000
+named open
+named < 20020000
+named < 9003000100
+named drain 1 packets (sorted)
+named < 310c0006246170702f786b657074
+wild open
+wild < 20020000
+wild < 9003000100
+wild drain 0 packets (sorted)

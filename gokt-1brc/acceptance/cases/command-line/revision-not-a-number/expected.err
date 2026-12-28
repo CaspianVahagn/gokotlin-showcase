@@ -1,0 +1,11 @@
+exit 2
+invalid value "ten" for flag -revision: parse error
+Usage: PROGRAM [-cpuprofile=PROFILE] [-revision=N] INPUTFILE
+  -benchall
+    	benchmark all solutions
+  -cpuprofile string
+    	write CPU profile to file
+  -goroutines int
+    	num goroutines for parallel solutions (default NumCPU)
+  -revision int
+    	revision of solution to run (default 10)

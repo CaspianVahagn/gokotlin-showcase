@@ -1,0 +1,6 @@
+# PUB wants the blank
+a> CONNECT {"verbose":false}
+a> PUBfoo 0
+a?
+a.
+health

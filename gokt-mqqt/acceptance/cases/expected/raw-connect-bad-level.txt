@@ -1,0 +1,4 @@
+c1 open
+c1 < 20020082
+c1 line 4: unexpected: expected 20020001
+c1 < closed

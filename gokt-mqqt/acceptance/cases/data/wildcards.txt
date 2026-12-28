@@ -1,0 +1,47 @@
+# one line per filter or topic
+filter #
+filter +
+filter +/+
+filter /+
+filter +/
+filter a
+filter a/#
+filter a/+
+filter a/b
+filter a/+/c
+filter a/b/#
+filter +/b
+filter +/b/#
+filter +/+/c
+filter a//b
+filter a/+/b
+filter //
+filter sport/tennis/+
+filter sport/#
+filter sport/+/player1
+filter +/x
+filter ü/+
+filter space here/+
+filter a/b/c/d/e/f/g/+
+topic a
+topic a/b
+topic a/b/c
+topic a/c
+topic a/x/c
+topic b
+topic x/b
+topic x/b/y
+topic /
+topic /a
+topic a/
+topic a//b
+topic //
+topic sport
+topic sport/tennis
+topic sport/tennis/player1
+topic sport/tennis/player1/ranking
+topic sport/golf/player1
+topic ü/ö
+topic space here/now
+topic a/b/c/d/e/f/g/h
+topic A/B

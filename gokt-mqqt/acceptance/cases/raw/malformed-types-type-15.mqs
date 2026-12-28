@@ -1,0 +1,5 @@
+# a connected client sends a packet a client must not send
+mqtt c2
+send c2 f0 00
+closed c2
+health

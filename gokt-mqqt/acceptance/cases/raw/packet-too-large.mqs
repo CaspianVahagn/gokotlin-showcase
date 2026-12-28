@@ -1,0 +1,6 @@
+# a PUBLISH whose remaining length (300000) is above the maximum packet size of both brokers (256 KiB) closes the connection
+open c1
+send c1 10 [ s"MQTT" 04 02 003c s"c1" ]
+expect c1 20 02 00 00
+send c1 30 e0 a7 12 0001 "x"
+closed c1

@@ -1,0 +1,15 @@
+a< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "-ERR 'Permissions Violation for Subscription to \"orders.>\"'"
+a< "-ERR 'Permissions Violation for Subscription to \">\"'"
+a< "-ERR 'Permissions Violation for Subscription to \"*\"'"
+a< "-ERR 'Permissions Violation for Subscription to \"orders.secret\"'"
+b< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< "MSG orders.new 1 1" "n\r\n"
+b< "MSG orders.secret 1 1" "s\r\n"
+a< "MSG orders.new 1 1" "n\r\n"
+a< "-ERR 'Permissions Violation for Publish to \"orders\"'"
+a< "-ERR 'Permissions Violation for Publish to \"other\"'"
+a< "MSG orders.ok 1 other.reply 0" "\r\n"
+b< "MSG orders.a.b 1 0" "\r\n"
+b< "MSG orders.secret.x 1 0" "\r\n"
+b< "MSG orders.ok 1 other.reply 0" "\r\n"

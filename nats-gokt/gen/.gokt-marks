@@ -1,0 +1,20 @@
+# gokt api marks v1: <internal|protected> <package directory> <Go name>; read by gokt api-dump / api-check
+internal natsgokt/config LimitsBuilder.SlowConsumer
+internal natsgokt/config ServerOptionsBuilder.Auth
+internal natsgokt/config ServerOptionsBuilder.Limits
+internal natsgokt/protocol HPub.SetPayload
+internal natsgokt/protocol HPub.SetReply
+internal natsgokt/protocol HPub.SetSubject
+protected natsgokt/protocol InitClientOp
+protected natsgokt/protocol InitPublish
+internal natsgokt/protocol Pub.SetPayload
+internal natsgokt/protocol Pub.SetReply
+internal natsgokt/protocol Pub.SetSubject
+internal natsgokt/protocol Publish.SetPayload
+internal natsgokt/protocol Publish.SetReply
+internal natsgokt/protocol Publish.SetSubject
+protected natsgokt/protocol SetClientOpSelf
+protected natsgokt/protocol SetPublishSelf
+internal natsgokt/server NewClient
+internal natsgokt/server RunningServer.Done
+internal natsgokt/server RunningServer.Failure

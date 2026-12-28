@@ -1,0 +1,22 @@
+# the second SUB with a used sid is ignored
+a> CONNECT {"verbose":false}
+a> SUB first 1
+a> SUB second 1
+a> SUB third abc-def
+a?
+b> CONNECT {"verbose":false}
+b> PUB first 1
+b> 1
+b> PUB second 1
+b> 2
+b> PUB third 1
+b> 3
+b?
+a?
+a> UNSUB 1
+a> UNSUB abc-def
+a?
+b> PUB first 1
+b> 4
+b?
+a?

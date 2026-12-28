@@ -1,0 +1,7 @@
+# token auth; the auth timeout (0.5 s) closes a client that sends no CONNECT
+@profile token
+a> CONNECT {"verbose":false,"auth_token":"nope"}
+a.
+b> CONNECT {"verbose":true,"auth_token":"s3cr3t"}
+b?
+c.

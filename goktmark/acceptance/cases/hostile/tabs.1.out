@@ -1,0 +1,26 @@
+<pre><code>code
+	more
+</code></pre>
+<ul>
+<li>
+<p>item</p>
+<p>in item</p>
+</li>
+</ul>
+<blockquote>
+<pre><code>  quoted code
+</code></pre>
+</blockquote>
+<ol>
+<li>
+<pre><code> x
+</code></pre>
+<ul>
+<li>y</li>
+</ul>
+</li>
+</ol>
+<h1 id="heading">heading</h1>
+<pre><code>	tab	in fence
+</code></pre>
+<hr />

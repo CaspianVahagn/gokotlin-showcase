@@ -1,0 +1,17 @@
+pub open
+pub < closed
+sub open
+sub < closed
+ping open
+ping < closed
+ack open
+ack < closed
+disc open
+disc < closed
+text open
+text < closed
+zero open
+zero < closed
+ones open
+ones < closed
+health ok

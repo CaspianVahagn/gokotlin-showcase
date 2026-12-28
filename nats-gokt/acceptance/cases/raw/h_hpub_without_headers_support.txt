@@ -1,0 +1,8 @@
+a> CONNECT {"verbose":false}
+a?
+a> HPUB foo 12 12
+a> NATS/1.0
+a>
+a>
+a~
+health

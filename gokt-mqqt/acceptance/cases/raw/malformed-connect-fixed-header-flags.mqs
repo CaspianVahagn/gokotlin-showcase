@@ -1,0 +1,5 @@
+# one broken CONNECT
+open flags
+send flags 11 [ s"MQTT" 04 02 003c s"c" ]
+closed flags
+health

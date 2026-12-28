@@ -1,0 +1,3 @@
+nul open
+nul < closed
+health ok

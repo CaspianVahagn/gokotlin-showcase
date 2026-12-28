@@ -1,0 +1,6 @@
+red: 900 deliveries for 900 messages, each exactly once: true
+blue: 900 deliveries for 900 messages, each exactly once: true
+plain: 900 deliveries for 900 messages, each exactly once: true
+green (jobs.1 only): 300
+red after unsubscribe: 300 deliveries for 300 messages, each exactly once: true
+blue after unsubscribe: 300 deliveries for 300 messages, each exactly once: true

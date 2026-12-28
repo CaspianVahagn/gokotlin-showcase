@@ -1,0 +1,17 @@
+first connect: present=false err=false
+second connect: present=true err=false
+queued qos 1/2 messages: 10 (as a set):
+  topic="resume/q1" qos=1 "offline 0 at 1"
+  topic="resume/q1" qos=1 "offline 1 at 1"
+  topic="resume/q1" qos=1 "offline 2 at 1"
+  topic="resume/q1" qos=1 "offline 3 at 1"
+  topic="resume/q1" qos=1 "offline 4 at 1"
+  topic="resume/q2" qos=2 "offline 0 at 2"
+  topic="resume/q2" qos=2 "offline 1 at 2"
+  topic="resume/q2" qos=2 "offline 2 at 2"
+  topic="resume/q2" qos=2 "offline 3 at 2"
+  topic="resume/q2" qos=2 "offline 4 at 2"
+after resume received 1
+  topic="resume/q1" qos=1 "live again"
+third connect: present=true
+third received [topic="resume/q2" qos=2 "after a broken connection"]

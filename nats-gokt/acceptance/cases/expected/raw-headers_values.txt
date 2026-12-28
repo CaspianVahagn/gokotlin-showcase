@@ -1,0 +1,5 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "HMSG hd 1 44 46" "NATS/1.0\r\nA: 1\r\nA: 2\r\nü: 日本\r\nEmpty:\r\n\r\nhi\r\n"
+c< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+c< "MSG hd 1 2" "yo\r\n"

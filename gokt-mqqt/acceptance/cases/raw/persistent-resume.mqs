@@ -1,0 +1,18 @@
+# a persistent session (clean 0) keeps its subscription and the QoS 1 messages that arrive while it is offline
+open p
+send p 10 [ s"MQTT" 04 00 003c s"p" ]
+expect p 20 02 00 00
+send p 82 [ 0001 s"news" 01 ]
+expect p 90 03 0001 01
+send p e0 00
+closed p
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 32 [ s"news" 0001 "while away" ]
+expect pub 40 02 0001
+open p2
+send p2 10 [ s"MQTT" 04 00 003c s"p" ]
+expect p2 20 02 01 00
+expect p2 32 [ s"news" 0001 "while away" ]
+send p2 40 02 0001

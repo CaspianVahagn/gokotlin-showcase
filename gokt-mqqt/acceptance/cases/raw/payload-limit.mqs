@@ -1,0 +1,18 @@
+# the largest packet is 256 KiB; 262136 bytes of remaining length + 4 bytes of header = 262140 bytes
+mqtt sub
+send sub 82 [ 0001 s"big" 00 ]
+recv sub
+mqtt ok
+send ok 30 [ s"big" rep(262000,61) ]
+recv sub
+send ok c000
+recv ok
+# clearly above the limit: the publisher is closed
+mqtt over
+send over 30 [ s"big" rep(262200,62) ]
+closed over
+mqtt huge
+send huge 30 ff ff ff 7f
+closed huge
+silent sub 300ms
+health

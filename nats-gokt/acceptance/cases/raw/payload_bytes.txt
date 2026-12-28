@@ -1,0 +1,14 @@
+# payloads with NUL, CR LF, protocol words and invalid UTF-8
+a> CONNECT {"verbose":false}
+a> SUB bin 1
+a?
+b> CONNECT {"verbose":false}
+b> PUB bin 8
+b>- \x00\x01\xff\xfe\r\n\r\n\r\n
+b> PUB bin 6
+b> PING\r\n
+b> PUB bin reply.to 0
+b>
+b>- PUB bin 65536\r\n\{65536:z}\r\n
+b?
+a?

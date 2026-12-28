@@ -1,0 +1,5 @@
+# ops before CONNECT (no auth)
+a> SUB foo 1
+a> PUB foo 1
+a> x
+a?

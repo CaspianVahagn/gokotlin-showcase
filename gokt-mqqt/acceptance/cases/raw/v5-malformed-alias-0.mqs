@@ -1,0 +1,5 @@
+# a 5.0 packet that breaks the rules
+mqtt5 a
+send a 30 [ s"t" [ 23 0000 ] "alias 0" ]
+closed a
+health

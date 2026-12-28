@@ -1,0 +1,10 @@
+right password: allowed
+  own message received 1
+  topic="auth/t" qos=1 "as alice"
+wrong password: refused, not Authorized
+password with a suffix: refused, not Authorized
+password prefix: refused, not Authorized
+empty password: refused, not Authorized
+unknown user: refused, not Authorized
+user in another case: refused, not Authorized
+no user name: refused, not Authorized

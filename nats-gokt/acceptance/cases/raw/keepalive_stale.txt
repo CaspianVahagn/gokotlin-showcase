@@ -1,0 +1,4 @@
+# ping_interval 300ms, ping_max 2: a client that never answers is closed as stale
+@profile keepalive
+a> CONNECT {"verbose":false}
+a.

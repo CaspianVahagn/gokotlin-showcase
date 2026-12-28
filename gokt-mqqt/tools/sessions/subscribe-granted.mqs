@@ -1,0 +1,6 @@
+# [MQTT-3.9.3-1] SUBACK grants the requested QoS per filter; an invalid filter gets 0x80
+open c1
+send c1 10 [ s"MQTT" 04 02 003c s"c1" ]
+expect c1 20 02 00 00
+send c1 82 [ 0005 s"a" 00 s"b/+" 01 s"c/#" 02 s"d/#/e" 01 ]
+expect c1 90 06 0005 00 01 02 80

@@ -1,0 +1,1500 @@
+Zürich;-19.6
+São Paulo;-5.1
+İzmir;-11.5
+Łódź;10.6
+Ürümqi;6.2
+Αθήνα;-0.3
+Москва;-3.7
+東京;-2.5
+北京市;-1.6
+서울;15.8
+القاهرة;12.6
+Reykjavík;13.5
+N'Djamena;36.4
+Washington, D.C.;32.6
+St. John's;-6.2
+A=B/C;7.6
+{braces};1.9
+percent %s %d;-19.1
+tab	here;-10.3
+ leading;-13.4
+trailing ;15.2
+😀 town;11.0
+éclair;22.4
+éclair;16.5
+Z;13.5
+z;29.9
+a;35.7
+A;35.6
+percent %s %d;-0.8
+Łódź;-7.3
+A=B/C;-29.3
+Αθήνα;-10.6
+Z;15.1
+Ürümqi;11.5
+Zürich;-7.2
+Łódź;2.2
+z;18.0
+percent %s %d;-2.9
+Ürümqi;2.4
+percent %s %d;10.9
+Reykjavík;33.8
+St. John's;-45.6
+Z;7.4
+N'Djamena;30.7
+İzmir;-1.9
+A=B/C;-19.0
+N'Djamena;31.0
+Москва;5.1
+N'Djamena;32.7
+éclair;7.7
+a;31.5
+A;22.9
+percent %s %d;10.0
+서울;21.6
+percent %s %d;-0.1
+trailing ;28.5
+tab	here;0.7
+서울;22.0
+trailing ;8.0
+A;24.2
+서울;-3.9
+N'Djamena;32.2
+Αθήνα;-7.4
+éclair;18.6
+北京市;1.2
+Αθήνα;36.1
+{braces};-14.6
+A;40.6
+Łódź;22.2
+São Paulo;-18.3
+Zürich;-5.0
+A;43.3
+trailing ;20.3
+Z;23.5
+São Paulo;-1.0
+القاهرة;8.6
+St. John's;-17.8
+ leading;-3.8
+éclair;16.5
+éclair;24.9
+trailing ;10.7
+Москва;28.2
+😀 town;16.3
+Αθήνα;-1.3
+percent %s %d;-3.2
+Łódź;-13.5
+Москва;-4.4
+😀 town;15.5
+Reykjavík;23.8
+Z;28.8
+Z;24.1
+İzmir;-3.6
+서울;21.8
+Łódź;-18.5
+東京;-1.3
+St. John's;-10.2
+Ürümqi;9.3
+éclair;21.9
+N'Djamena;38.3
+Ürümqi;0.3
+z;27.4
+a;24.2
+A=B/C;-25.7
+北京市;9.5
+N'Djamena;40.2
+A;39.7
+z;33.4
+القاهرة;17.1
+N'Djamena;12.8
+A=B/C;-13.4
+Reykjavík;11.9
+{braces};-17.1
+éclair;23.5
+N'Djamena;35.4
+trailing ;8.5
+{braces};-10.0
+Reykjavík;16.3
+İzmir;-1.7
+percent %s %d;10.2
+A=B/C;-3.2
+Łódź;9.1
+القاهرة;17.3
+z;32.8
+St. John's;-16.3
+Zürich;-29.8
+Zürich;-19.4
+北京市;10.0
+São Paulo;-18.7
+percent %s %d;-16.3
+St. John's;-0.2
+서울;4.6
+Łódź;-9.3
+St. John's;-20.9
+東京;2.0
+서울;22.1
+tab	here;-12.0
+z;27.5
+İzmir;0.8
+éclair;14.7
+東京;10.0
+trailing ;16.0
+A=B/C;-14.7
+Αθήνα;-7.2
+Москва;13.4
+Łódź;-6.1
+Αθήνα;17.0
+N'Djamena;35.5
+北京市;20.3
+N'Djamena;26.5
+trailing ;15.8
+Reykjavík;36.8
+Łódź;14.4
+東京;13.6
+Ürümqi;-7.8
+Ürümqi;0.0
+東京;20.6
+A;34.8
+서울;11.7
+A=B/C;-11.6
+東京;12.5
+percent %s %d;-10.2
+tab	here;-10.9
+Z;18.5
+a;32.9
+Αθήνα;-2.1
+Zürich;-17.6
+{braces};-8.1
+A;27.2
+😀 town;23.0
+Reykjavík;15.2
+😀 town;17.6
+tab	here;0.5
+São Paulo;-8.9
+Łódź;-15.1
+Zürich;-14.6
+北京市;-0.6
+القاهرة;3.5
+İzmir;-1.9
+ leading;-7.1
+Reykjavík;20.3
+percent %s %d;-14.0
+서울;11.5
+A;34.3
+Reykjavík;29.2
+éclair;11.4
+Z;24.4
+éclair;11.6
+Washington, D.C.;43.0
+z;31.7
+{braces};-7.2
+😀 town;24.6
+Ürümqi;6.6
+Αθήνα;17.8
+ leading;16.7
+Zürich;-2.0
+trailing ;7.9
+{braces};-6.1
+ leading;-4.0
+ leading;17.4
+😀 town;-3.7
+Reykjavík;36.1
+tab	here;-0.6
+Αθήνα;-3.6
+東京;17.8
+A=B/C;-17.7
+서울;35.6
+z;27.8
+São Paulo;-15.6
+éclair;36.9
+😀 town;7.5
+A;31.3
+éclair;15.0
+A=B/C;-31.1
+z;25.9
+A;22.3
+z;27.0
+A;43.3
+İzmir;-17.7
+St. John's;-3.0
+😀 town;6.7
+Reykjavík;23.3
+Zürich;-5.5
+A;26.9
+Reykjavík;0.9
+trailing ;11.3
+São Paulo;0.7
+東京;17.4
+a;48.7
+A;38.8
+Reykjavík;8.0
+Ürümqi;2.6
+Washington, D.C.;28.8
+trailing ;2.5
+القاهرة;31.5
+éclair;22.6
+tab	here;20.5
+北京市;27.6
+St. John's;-8.2
+percent %s %d;2.8
+Αθήνα;11.2
+Washington, D.C.;35.2
+éclair;11.3
+Washington, D.C.;50.0
+A;17.7
+São Paulo;-18.9
+Αθήνα;-0.6
+北京市;25.7
+Αθήνα;16.3
+北京市;10.2
+Москва;27.5
+東京;14.7
+A;36.9
+😀 town;3.1
+z;22.8
+éclair;17.4
+trailing ;27.0
+éclair;20.5
+北京市;13.6
+İzmir;-7.3
+Łódź;10.4
+Ürümqi;-6.6
+{braces};-2.7
+{braces};-17.7
+Москва;24.4
+北京市;17.6
+Ürümqi;14.2
+A;36.4
+tab	here;5.3
+東京;7.3
+éclair;12.9
+Αθήνα;9.7
+Москва;17.4
+😀 town;16.3
+éclair;36.5
+tab	here;-2.9
+éclair;14.2
+Αθήνα;-6.0
+trailing ;3.8
+éclair;35.6
+القاهرة;17.5
+percent %s %d;-14.4
+東京;23.6
+percent %s %d;8.1
+北京市;20.3
+서울;23.5
+{braces};-14.4
+Reykjavík;24.0
+Washington, D.C.;35.6
+Москва;6.6
+tab	here;15.9
+tab	here;0.8
+Łódź;-20.9
+percent %s %d;-10.7
+Łódź;-5.4
+Z;18.2
+A;32.4
+ leading;9.7
+Αθήνα;-3.0
+Reykjavík;28.2
+éclair;36.4
+القاهرة;13.8
+القاهرة;35.2
+Washington, D.C.;54.1
+Z;18.8
+éclair;23.9
+N'Djamena;18.5
+a;34.2
+éclair;16.5
+Αθήνα;-14.9
+القاهرة;26.5
+Washington, D.C.;22.0
+Ürümqi;0.2
+Zürich;-16.2
+São Paulo;-28.3
+Reykjavík;35.9
+{braces};-6.5
+N'Djamena;23.1
+北京市;22.0
+éclair;16.6
+Washington, D.C.;27.8
+N'Djamena;32.3
+z;43.9
+Łódź;7.2
+a;31.9
+St. John's;-0.9
+القاهرة;14.9
+Москва;5.0
+😀 town;11.9
+İzmir;-2.3
+a;27.9
+trailing ;-5.1
+北京市;22.9
+Łódź;4.5
+{braces};-2.2
+St. John's;-19.6
+Ürümqi;-7.7
+a;35.0
+東京;3.5
+tab	here;3.2
+القاهرة;15.6
+ leading;-3.3
+N'Djamena;39.7
+trailing ;15.6
+Z;15.7
+Łódź;-5.6
+東京;7.3
+percent %s %d;-17.5
+St. John's;-25.3
+İzmir;-11.7
+St. John's;-6.6
+N'Djamena;28.0
+İzmir;7.0
+A;58.3
+東京;16.4
+Ürümqi;-25.3
+N'Djamena;40.6
+東京;4.6
+z;24.9
+Washington, D.C.;42.5
+A;29.9
+tab	here;15.0
+percent %s %d;0.9
+Αθήνα;-11.8
+A;43.6
+ leading;6.9
+St. John's;-13.9
+a;24.2
+ leading;4.5
+Zürich;-8.9
+Washington, D.C.;37.4
+😀 town;17.7
+N'Djamena;29.0
+서울;22.4
+Ürümqi;-10.1
+St. John's;-1.7
+éclair;8.9
+東京;5.4
+서울;32.4
+éclair;25.2
+éclair;15.5
+Zürich;-8.3
+A;36.8
+Łódź;9.7
+A;57.6
+Αθήνα;-10.1
+A=B/C;-28.3
+A;43.0
+St. John's;7.0
+A;38.4
+Αθήνα;-8.5
+Zürich;-8.1
+a;24.7
+éclair;20.3
+percent %s %d;-11.1
+percent %s %d;5.7
+Αθήνα;-10.4
+éclair;21.5
+z;25.3
+N'Djamena;35.5
+😀 town;15.4
+a;20.0
+percent %s %d;2.5
+N'Djamena;43.7
+trailing ;7.5
+percent %s %d;3.0
+서울;11.5
+A=B/C;-6.0
+N'Djamena;31.9
+Z;26.4
+ leading;4.7
+Москва;17.0
+São Paulo;-17.4
+北京市;19.8
+東京;10.3
+서울;25.4
+北京市;9.8
+trailing ;-1.3
+trailing ;10.7
+Москва;3.3
+Zürich;-7.1
+東京;3.4
+A;35.8
+São Paulo;-11.8
+Ürümqi;1.0
+Zürich;-31.3
+Αθήνα;-9.7
+z;31.8
+éclair;16.4
+éclair;15.5
+Αθήνα;-7.2
+tab	here;-4.1
+القاهرة;11.1
+서울;18.4
+Ürümqi;-11.2
+percent %s %d;6.7
+z;18.9
+N'Djamena;27.6
+Ürümqi;-28.0
+東京;7.8
+percent %s %d;6.1
+tab	here;-9.8
+tab	here;-9.8
+percent %s %d;-3.6
+Москва;10.5
+Αθήνα;-4.1
+القاهرة;31.9
+서울;13.1
+Αθήνα;11.0
+{braces};-10.7
+ leading;12.7
+Z;23.6
+éclair;13.6
+Washington, D.C.;39.3
+Łódź;4.3
+Z;32.5
+N'Djamena;42.6
+Zürich;-11.9
+N'Djamena;49.3
+Ürümqi;-0.8
+{braces};3.9
+Z;33.8
+Москва;2.8
+Łódź;-10.7
+Reykjavík;7.4
+Z;24.1
+東京;22.9
+القاهرة;7.6
+{braces};-1.0
+東京;8.6
+{braces};-0.1
+Reykjavík;18.1
+Zürich;-2.4
+A;26.5
+N'Djamena;16.2
+Москва;5.9
+Москва;10.6
+N'Djamena;30.8
+القاهرة;15.9
+Reykjavík;18.6
+İzmir;2.3
+a;29.9
+éclair;-0.3
+Москва;16.1
+N'Djamena;1.9
+percent %s %d;-0.7
+東京;16.1
+a;13.6
+z;28.4
+A=B/C;17.9
+Москва;-12.0
+São Paulo;-18.5
+Ürümqi;21.0
+éclair;24.3
+東京;3.6
+서울;9.2
+tab	here;2.0
+St. John's;-17.3
+ leading;16.1
+Zürich;-23.1
+percent %s %d;-7.8
+éclair;23.7
+percent %s %d;3.8
+Łódź;-22.2
+trailing ;6.1
+😀 town;3.5
+Αθήνα;-5.0
+a;24.9
+a;47.4
+北京市;12.3
+N'Djamena;55.2
+A;46.5
+Αθήνα;10.5
+Łódź;3.0
+ leading;11.4
+éclair;23.6
+ leading;8.4
+Αθήνα;7.6
+القاهرة;15.7
+ leading;9.5
+ leading;-2.8
+trailing ;7.7
+éclair;16.7
+tab	here;6.3
+Z;33.4
+東京;-3.8
+éclair;38.1
+éclair;16.8
+Reykjavík;20.9
+a;32.0
+Washington, D.C.;21.7
+北京市;17.3
+A=B/C;-13.2
+{braces};-7.5
+São Paulo;1.9
+😀 town;17.0
+éclair;12.3
+z;24.3
+tab	here;-7.7
+Zürich;-2.0
+ leading;-10.8
+A;39.1
+percent %s %d;3.9
+서울;18.6
+percent %s %d;-8.7
+{braces};14.2
+Washington, D.C.;14.4
+İzmir;7.7
+z;-1.3
+trailing ;13.2
+trailing ;26.8
+Zürich;-17.8
+éclair;20.0
+Łódź;4.0
+z;22.9
+éclair;25.6
+Αθήνα;-1.9
+São Paulo;-35.8
+Αθήνα;27.7
+{braces};-3.6
+éclair;17.1
+Ürümqi;18.3
+Zürich;-28.9
+Washington, D.C.;31.4
+Zürich;-7.8
+Москва;6.2
+éclair;15.9
+N'Djamena;31.1
+İzmir;-8.8
+{braces};15.1
+z;18.1
+z;26.8
+北京市;12.9
+İzmir;-16.1
+Москва;3.7
+z;34.8
+A;39.8
+z;18.6
+percent %s %d;-20.5
+A;24.7
+Ürümqi;13.4
+St. John's;-17.1
+😀 town;33.5
+Αθήνα;-0.3
+{braces};-2.1
+Αθήνα;9.9
+Łódź;-10.9
+éclair;-3.9
+São Paulo;-10.6
+北京市;14.1
+Z;23.5
+Z;22.6
+ leading;-2.9
+percent %s %d;10.7
+القاهرة;32.4
+서울;6.2
+東京;7.5
+A;35.3
+ leading;5.1
+tab	here;3.7
+éclair;14.4
+percent %s %d;-3.0
+{braces};-25.9
+trailing ;11.7
+Москва;10.8
+N'Djamena;17.8
+😀 town;7.3
+Z;29.5
+😀 town;9.7
+St. John's;-26.2
+Reykjavík;23.2
+北京市;14.0
+Zürich;0.8
+서울;27.1
+Ürümqi;-5.0
+서울;6.7
+ leading;14.7
+trailing ;12.0
+北京市;21.1
+ leading;-5.2
+Москва;-16.0
+Washington, D.C.;41.9
+😀 town;23.7
+A=B/C;-8.2
+A;21.5
+éclair;6.6
+Z;11.3
+Z;23.9
+{braces};-10.2
+Zürich;-19.2
+القاهرة;14.5
+北京市;-3.4
+Москва;-3.9
+Москва;2.8
+Łódź;3.0
+tab	here;-10.5
+São Paulo;-27.8
+Reykjavík;19.1
+القاهرة;15.8
+{braces};-25.0
+{braces};-23.0
+Łódź;-2.8
+tab	here;-9.4
+Zürich;-13.5
+tab	here;-2.0
+Ürümqi;1.5
+İzmir;-18.4
+z;34.3
+tab	here;-11.4
+😀 town;19.1
+ leading;5.5
+서울;20.1
+trailing ;3.7
+東京;20.0
+tab	here;2.5
+percent %s %d;5.4
+a;32.3
+percent %s %d;-2.2
+trailing ;10.9
+ leading;11.5
+서울;10.3
+z;22.1
+Łódź;-10.9
+İzmir;-5.9
+A=B/C;2.4
+Zürich;-1.8
+trailing ;15.1
+İzmir;-6.5
+éclair;14.4
+éclair;13.0
+{braces};-20.9
+القاهرة;19.6
+{braces};2.4
+St. John's;-6.0
+東京;13.3
+éclair;16.4
+{braces};-5.3
+İzmir;-20.1
+القاهرة;26.2
+서울;15.4
+éclair;12.3
+{braces};-7.7
+القاهرة;6.7
+Washington, D.C.;27.2
+tab	here;10.9
+éclair;15.5
+a;27.9
+Ürümqi;-5.5
+Москва;2.2
+tab	here;5.1
+St. John's;8.2
+القاهرة;45.4
+St. John's;-11.3
+Washington, D.C.;43.5
+Washington, D.C.;43.7
+{braces};-9.6
+St. John's;-15.2
+éclair;9.3
+Αθήνα;18.0
+北京市;4.1
+Washington, D.C.;45.0
+ leading;2.8
+a;30.6
+N'Djamena;45.7
+São Paulo;4.7
+a;43.0
+{braces};-5.4
+tab	here;4.0
+東京;7.7
+N'Djamena;31.4
+Москва;6.3
+Zürich;-9.3
+İzmir;1.9
+A=B/C;-6.7
+{braces};1.7
+İzmir;-2.8
+{braces};-10.6
+Z;35.7
+Łódź;-23.0
+éclair;23.0
+A;33.9
+a;33.2
+a;46.9
+A=B/C;-3.9
+trailing ;-4.3
+Zürich;-13.2
+Zürich;-7.5
+A;27.0
+A=B/C;-25.7
+éclair;12.9
+z;4.5
+z;30.6
+{braces};-13.6
+Αθήνα;10.4
+{braces};-3.7
+tab	here;-8.1
+São Paulo;-15.9
+z;42.4
+{braces};-4.0
+ leading;1.6
+A=B/C;0.9
+Z;33.7
+서울;14.6
+Ürümqi;0.2
+北京市;7.7
+😀 town;15.3
+St. John's;-10.4
+z;39.8
+z;20.1
+A;22.7
+São Paulo;-5.6
+ leading;4.2
+北京市;17.0
+Washington, D.C.;34.8
+São Paulo;-14.6
+Z;50.9
+éclair;8.0
+éclair;2.0
+Ürümqi;3.4
+percent %s %d;9.3
+Москва;22.6
+trailing ;8.3
+trailing ;-4.1
+São Paulo;3.0
+éclair;-5.2
+ leading;-3.9
+Łódź;11.3
+São Paulo;2.2
+éclair;42.3
+a;7.6
+São Paulo;5.3
+éclair;24.5
+{braces};-17.6
+St. John's;-18.5
+Αθήνα;-14.4
+percent %s %d;2.9
+Z;27.9
+A;38.6
+éclair;20.4
+Ürümqi;3.3
+Ürümqi;18.1
+İzmir;15.0
+Zürich;-20.0
+éclair;40.4
+{braces};1.9
+Zürich;-23.8
+İzmir;-18.6
+percent %s %d;-11.5
+A=B/C;-13.8
+Z;31.7
+Москва;13.4
+z;36.5
+ leading;-1.2
+北京市;30.8
+Αθήνα;-12.1
+서울;20.7
+A=B/C;-9.9
+Αθήνα;6.0
+St. John's;-2.3
+a;50.8
+{braces};-23.0
+tab	here;3.8
+trailing ;36.1
+Reykjavík;10.1
+A;47.7
+tab	here;5.8
+東京;3.4
+A=B/C;-19.8
+St. John's;-14.8
+trailing ;27.7
+Reykjavík;13.9
+A=B/C;-7.8
+Z;28.6
+ leading;6.0
+{braces};3.2
+a;19.2
+北京市;11.6
+İzmir;-2.0
+القاهرة;32.1
+北京市;4.4
+éclair;20.2
+St. John's;-15.3
+tab	here;-9.4
+Αθήνα;3.3
+Αθήνα;18.5
+{braces};-16.3
+İzmir;-5.8
+éclair;25.6
+A=B/C;3.5
+trailing ;13.9
+北京市;7.0
+Αθήνα;-8.8
+東京;7.0
+Łódź;3.0
+z;12.8
+😀 town;18.6
+St. John's;-22.7
+São Paulo;-13.6
+Łódź;6.7
+İzmir;-4.7
+{braces};-14.1
+Z;27.9
+القاهرة;17.1
+Łódź;6.4
+percent %s %d;-17.9
+trailing ;-6.6
+{braces};8.7
+Zürich;-15.2
+éclair;26.3
+Zürich;-5.3
+São Paulo;-1.0
+Łódź;3.5
+trailing ;7.6
+A;46.5
+éclair;31.4
+São Paulo;-5.8
+a;24.9
+A=B/C;-3.6
+北京市;3.9
+éclair;7.8
+Reykjavík;40.5
+İzmir;5.4
+서울;41.9
+A;53.2
+Łódź;7.4
+ leading;-7.3
+éclair;24.8
+éclair;6.7
+القاهرة;9.1
+Zürich;-20.0
+São Paulo;-16.3
+Z;38.0
+😀 town;9.6
+서울;27.8
+São Paulo;6.9
+Reykjavík;34.3
+서울;14.8
+Łódź;-13.9
+Łódź;-10.7
+Łódź;6.1
+القاهرة;9.4
+percent %s %d;1.1
+{braces};-0.2
+東京;3.3
+éclair;28.3
+Washington, D.C.;48.9
+Ürümqi;13.8
+éclair;21.2
+A=B/C;-11.0
+z;29.3
+a;45.2
+éclair;37.2
+N'Djamena;34.2
+Z;7.0
+tab	here;15.9
+A;25.0
+Zürich;-14.6
+ leading;17.8
+{braces};-16.1
+{braces};7.1
+percent %s %d;-11.5
+A;41.1
+trailing ;0.2
+a;27.9
+القاهرة;11.7
+Łódź;-2.9
+éclair;18.6
+Reykjavík;21.6
+Z;24.7
+éclair;15.7
+éclair;34.7
+éclair;9.2
+Ürümqi;-5.1
+tab	here;12.1
+{braces};4.9
+A;45.2
+A=B/C;-20.7
+😀 town;6.7
+Z;36.8
+İzmir;-8.9
+Washington, D.C.;45.1
+A=B/C;-18.4
+İzmir;-23.8
+İzmir;-16.1
+Ürümqi;-0.4
+trailing ;14.2
+z;25.0
+ leading;-6.5
+Washington, D.C.;37.8
+a;28.2
+Москва;28.3
+Z;14.9
+😀 town;8.2
+Москва;26.5
+İzmir;6.9
+A;50.5
+서울;13.4
+القاهرة;34.7
+tab	here;0.4
+São Paulo;-14.1
+北京市;14.8
+{braces};5.8
+St. John's;-20.7
+{braces};-14.4
+z;30.8
+Łódź;-9.7
+São Paulo;-20.5
+N'Djamena;18.9
+Москва;4.0
+😀 town;-2.5
+서울;7.9
+😀 town;-1.2
+Москва;1.9
+Z;27.0
+Ürümqi;2.8
+القاهرة;19.6
+Washington, D.C.;24.1
+ leading;-8.8
+a;29.1
+{braces};-11.6
+St. John's;-6.3
+z;14.0
+Z;-2.0
+éclair;0.4
+😀 town;11.0
+A;31.9
+A=B/C;-20.8
+N'Djamena;37.7
+tab	here;0.1
+서울;17.6
+Reykjavík;30.1
+東京;27.0
+東京;1.8
+éclair;30.6
+Москва;21.7
+z;41.0
+z;23.2
+trailing ;12.7
+İzmir;-9.7
+N'Djamena;40.3
+Reykjavík;26.8
+İzmir;-20.2
+tab	here;-5.8
+東京;38.6
+القاهرة;24.4
+percent %s %d;-2.9
+tab	here;0.6
+Reykjavík;25.7
+Washington, D.C.;25.5
+éclair;9.1
+القاهرة;26.4
+percent %s %d;0.5
+Ürümqi;-10.6
+N'Djamena;38.3
+😀 town;17.1
+N'Djamena;35.0
+Zürich;1.4
+N'Djamena;24.8
+trailing ;8.5
+{braces};-5.8
+N'Djamena;34.5
+N'Djamena;36.9
+Москва;26.0
+trailing ;9.5
+percent %s %d;1.6
+éclair;26.6
+trailing ;12.6
+z;20.3
+Zürich;-2.7
+{braces};-1.8
+Z;33.8
+ leading;1.1
+서울;13.8
+A;40.2
+éclair;4.0
+A=B/C;-8.7
+tab	here;-4.9
+percent %s %d;-18.2
+A;45.4
+Ürümqi;-5.2
+éclair;27.0
+北京市;16.9
+Łódź;2.7
+{braces};-8.0
+percent %s %d;-13.8
+Москва;3.1
+Łódź;1.6
+İzmir;-30.0
+São Paulo;-5.3
+Αθήνα;-9.2
+القاهرة;11.7
+😀 town;-6.5
+İzmir;2.0
+Ürümqi;2.0
+éclair;11.2
+éclair;25.6
+القاهرة;34.5
+Reykjavík;32.6
+Москва;-1.7
+A=B/C;3.2
+São Paulo;6.6
+N'Djamena;29.0
+北京市;-4.7
+{braces};-10.2
+éclair;-8.3
+😀 town;4.1
+東京;11.1
+{braces};-18.4
+Zürich;-14.5
+A=B/C;-6.1
+Zürich;-14.7
+A=B/C;4.8
+😀 town;-8.8
+İzmir;11.5
+tab	here;0.6
+a;26.1
+São Paulo;-18.3
+القاهرة;30.5
+Zürich;-2.6
+東京;7.1
+東京;14.3
+éclair;14.7
+서울;31.2
+İzmir;-17.4
+tab	here;-11.2
+Łódź;-3.6
+éclair;20.9
+ leading;8.6
+éclair;3.7
+Zürich;-17.2
+ leading;-12.0
+Москва;-7.8
+İzmir;-7.1
+A;13.7
+éclair;15.6
+{braces};-10.8
+Washington, D.C.;6.7
+trailing ;4.7
+Z;22.3
+Zürich;-11.9
+A=B/C;-4.2
+😀 town;-7.9
+İzmir;-1.8
+z;33.5
+서울;27.6
+ leading;15.3
+São Paulo;-39.0
+z;26.2
+Αθήνα;-1.9
+서울;12.3
+서울;26.1
+trailing ;2.9
+القاهرة;22.0
+A=B/C;-12.1
+St. John's;-13.2
+서울;26.2
+Ürümqi;-1.9
+{braces};14.9
+서울;16.0
+Ürümqi;-2.0
+A=B/C;3.1
+trailing ;22.3
+İzmir;-12.8
+trailing ;9.2
+éclair;10.0
+東京;19.2
+{braces};-0.3
+{braces};-0.8
+😀 town;5.6
+Москва;4.4
+😀 town;18.7
+tab	here;-1.6
+Αθήνα;4.8
+東京;13.8
+N'Djamena;33.0
+Washington, D.C.;38.2
+Москва;13.2
+{braces};-12.3
+tab	here;-1.4
+ leading;1.4
+éclair;11.0
+São Paulo;-16.1
+東京;7.6
+القاهرة;10.0
+Łódź;-26.7
+Zürich;-31.9
+ leading;5.3
+N'Djamena;15.8
+Reykjavík;38.7
+ leading;1.1
+éclair;22.3
+ leading;6.2
+éclair;-8.8
+서울;12.1
+Москва;8.0
+Z;16.8
+北京市;15.3
+A=B/C;-20.0
+Ürümqi;0.5
+São Paulo;-21.2
+Zürich;-18.1
+tab	here;-5.3
+z;36.2
+Αθήνα;6.1
+Łódź;-10.6
+Москва;16.8
+St. John's;-11.7
+a;24.6
+القاهرة;34.3
+İzmir;-11.1
+東京;21.4
+Москва;4.5
+Zürich;-12.8
+😀 town;17.2
+éclair;31.9
+Reykjavík;30.7
+Zürich;-31.4
+Москва;-0.3
+Z;18.4
+tab	here;-16.1
+A;31.2
+Αθήνα;-16.9
+percent %s %d;11.8
+São Paulo;-16.1
+tab	here;-10.1
+Αθήνα;10.1
+São Paulo;11.8
+Ürümqi;3.2
+Łódź;-9.0
+Washington, D.C.;33.4
+{braces};-10.1
+Washington, D.C.;43.1
+{braces};1.5
+Z;19.4
+A;27.2
+São Paulo;-15.9
+😀 town;13.5
+Αθήνα;-9.5
+São Paulo;-4.7
+😀 town;12.2
+St. John's;-24.3
+Москва;19.5
+北京市;18.4
+서울;26.2
+北京市;17.5
+Ürümqi;-0.4
+tab	here;-9.8
+Zürich;-30.3
+Москва;18.8
+القاهرة;2.4
+서울;16.0
+Washington, D.C.;36.8
+ leading;21.5
+서울;20.6
+N'Djamena;19.9
+القاهرة;25.5
+São Paulo;-7.6
+trailing ;14.2
+Ürümqi;-21.3
+éclair;19.6
+서울;7.1
+tab	here;14.5
+trailing ;10.9
+Washington, D.C.;20.0
+A;44.6
+İzmir;-6.0
+trailing ;17.1
+St. John's;-19.6
+Z;16.1
+Αθήνα;22.7
+N'Djamena;15.0
+Reykjavík;23.2
+Zürich;-19.9
+İzmir;-12.6
+trailing ;6.2
+Zürich;-7.6
+İzmir;1.7
+القاهرة;14.1
+Αθήνα;22.5
+A=B/C;-18.2
+Αθήνα;3.0
+Αθήνα;-4.8
+a;43.1
+a;37.2
+éclair;30.6
+İzmir;-15.0
+a;36.5
+İzmir;-13.8
+서울;-0.3
+z;23.1
+tab	here;11.1
+İzmir;22.3
+tab	here;4.5
+Z;33.2
+القاهرة;29.9
+a;14.6
+ leading;0.2
+N'Djamena;39.5
+{braces};-11.9
+北京市;27.7
+Washington, D.C.;41.1
+{braces};-4.2
+A;29.5
+trailing ;5.9
+{braces};7.8
+St. John's;-16.4
+Washington, D.C.;35.9
+a;35.2
+Z;20.7
+Москва;10.9
+Z;35.6
+éclair;25.2
+İzmir;-20.2
+İzmir;3.0
+São Paulo;-15.8
+Москва;8.9
+서울;22.9
+Αθήνα;4.7
+A=B/C;2.4
+Reykjavík;21.6
+A=B/C;-4.0
+tab	here;-5.3
+z;9.8
+Reykjavík;27.4
+percent %s %d;-6.9
+Αθήνα;1.7
+Zürich;-22.9
+Москва;-2.6
+Zürich;-29.4
+北京市;10.9
+{braces};-11.6
+St. John's;4.4
+A;39.0
+a;48.7
+St. John's;-6.7
+N'Djamena;31.1
+São Paulo;-5.5
+a;20.3
+z;28.1
+a;32.3
+Ürümqi;-3.8
+Reykjavík;46.4
+A;42.2
+N'Djamena;22.2
+St. John's;-13.4
+A;17.4
+N'Djamena;39.1
+éclair;32.1
+trailing ;12.8
+Москва;-9.0
+İzmir;-18.8
+Αθήνα;-1.9
+Zürich;-14.1
+서울;24.5
+{braces};-12.8
+St. John's;-3.1
+tab	here;2.0
+percent %s %d;3.5
+Αθήνα;5.9
+St. John's;-16.5
+N'Djamena;31.5
+Zürich;-6.3
+東京;22.5
+A=B/C;-20.9
+N'Djamena;21.7
+서울;43.2
+tab	here;14.9
+Łódź;-6.6
+éclair;10.9
+trailing ;-4.2
+Αθήνα;-6.8
+éclair;20.4
+Reykjavík;21.0
+😀 town;35.0
+trailing ;24.9
+z;19.1
+😀 town;18.0
+éclair;20.0
+éclair;28.3
+東京;-5.4
+😀 town;9.9
+Zürich;-2.3
+éclair;5.2
+éclair;17.9
+北京市;19.1
+Ürümqi;-9.5
+St. John's;-17.1
+tab	here;1.9
+éclair;17.5
+São Paulo;-8.1
+Łódź;-14.3
+São Paulo;-20.5
+éclair;31.0
+Reykjavík;23.1
+Łódź;8.8
+trailing ;15.1
+z;17.9
+percent %s %d;-22.9
+北京市;24.4
+北京市;20.5
+A=B/C;-13.9
+😀 town;5.8
+Washington, D.C.;25.4
+éclair;13.2
+éclair;21.8
+ leading;6.6
+N'Djamena;32.5
+東京;15.5
+percent %s %d;-9.2
+Zürich;-5.4
+東京;-3.2
+ leading;6.3
+東京;26.5
+a;23.3
+São Paulo;-17.7
+İzmir;-19.6
+{braces};2.1
+Reykjavík;32.9
+東京;6.8
+São Paulo;-14.8
+São Paulo;-15.2
+Αθήνα;-4.5
+Washington, D.C.;29.4
+Z;30.6
+trailing ;-9.7
+z;55.6
+z;42.7
+東京;1.8
+Москва;1.8
+ leading;-8.7
+서울;32.0
+😀 town;-0.1
+서울;-1.1
+percent %s %d;5.1
+Washington, D.C.;23.9
+tab	here;1.5
+percent %s %d;-2.8
+القاهرة;13.4
+trailing ;-4.5
+北京市;13.2
+北京市;21.8
+éclair;22.8
+Αθήνα;13.6
+trailing ;6.3
+percent %s %d;0.6
+São Paulo;-3.9
+éclair;34.4
+서울;21.2
+Москва;4.9
+서울;11.1
+北京市;19.6
+İzmir;-3.7
+percent %s %d;-25.6
+ leading;6.3
+São Paulo;-2.6
+St. John's;-24.5
+北京市;13.3
+Reykjavík;35.1
+percent %s %d;-8.2
+trailing ;15.6
+z;42.0
+éclair;16.9
+A;24.2
+{braces};6.9
+N'Djamena;15.6
+St. John's;-3.2
+ leading;0.1
+éclair;4.9
+trailing ;8.8
+ leading;23.2
+Washington, D.C.;23.1
+Москва;2.1
+Washington, D.C.;11.3
+Москва;12.9
+Reykjavík;26.0
+İzmir;-13.0
+東京;6.4
+ leading;-0.5
+Łódź;-10.6
+A;46.8
+北京市;9.2
+😀 town;21.4
+😀 town;11.7
+北京市;29.2
+A;28.2
+Zürich;-20.2
+İzmir;-10.2
+İzmir;4.1
+éclair;25.5
+Москва;3.2
+A;37.0
+İzmir;-15.6
+percent %s %d;-7.6
+A=B/C;-9.0
+{braces};-15.0
+北京市;14.6
+Zürich;-3.4
+Москва;2.6
+éclair;-2.0
+北京市;-6.7
+a;38.8
+서울;17.2
+北京市;25.3
+z;21.8
+😀 town;6.3
+Z;18.3
+Zürich;-14.9
+N'Djamena;34.3
+Reykjavík;38.0
+a;49.2
+Łódź;-4.2
+a;40.4
+trailing ;13.8
+A;40.9
+İzmir;-24.2
+A;32.0
+{braces};-13.1
+tab	here;16.0
+z;27.2
+Αθήνα;4.1
+ leading;-4.3
+éclair;6.4
+éclair;23.9
+z;27.8
+trailing ;6.8
+北京市;4.8
+N'Djamena;31.5
+Ürümqi;-7.9
+N'Djamena;21.0
+東京;-4.9
+Łódź;-0.4
+St. John's;-7.5
+éclair;16.1
+北京市;22.6
+Москва;8.5
+İzmir;-2.8
+Ürümqi;-12.4
+Łódź;-2.1
+São Paulo;-13.8
+{braces};-13.9
+a;43.0
+trailing ;8.9
+percent %s %d;7.7
+😀 town;11.5
+tab	here;8.3
+Łódź;-12.7
+Zürich;-5.9
+z;24.5
+tab	here;16.2
+N'Djamena;25.4
+北京市;9.0
+tab	here;7.0
+東京;2.7
+percent %s %d;1.5
+İzmir;-6.5
+percent %s %d;5.6
+Ürümqi;-7.5
+tab	here;2.2
+Ürümqi;0.9
+Αθήνα;5.5
+z;13.4

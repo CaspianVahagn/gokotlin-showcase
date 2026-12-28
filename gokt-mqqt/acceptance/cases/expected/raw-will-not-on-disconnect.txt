@@ -1,0 +1,7 @@
+w open
+w < 20020000
+w < 9003000100
+d open
+d < 20020000
+d < closed
+w silent

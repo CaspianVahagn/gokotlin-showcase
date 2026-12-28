@@ -1,0 +1,8 @@
+sub open
+sub < 20020000
+sub < 9003000100
+pub open
+pub < 20020000
+pub < d000
+sub silent
+health ok

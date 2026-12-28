@@ -1,0 +1,14 @@
+a open
+a < closed
+b open
+b < 20020000
+b < closed
+c open
+c < 20020000
+c < closed
+d open
+d < 20020000
+d < closed
+e open
+e < closed
+health ok

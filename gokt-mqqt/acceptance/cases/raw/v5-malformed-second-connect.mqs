@@ -1,0 +1,5 @@
+# a 5.0 packet that breaks the rules
+mqtt5 h
+send h 10 [ s"MQTT" 05 02 003c 00 s"h" ]
+closed h
+health

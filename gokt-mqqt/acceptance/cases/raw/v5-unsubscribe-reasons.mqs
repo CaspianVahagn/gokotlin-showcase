@@ -1,0 +1,8 @@
+# [MQTT-3.11.3-1] UNSUBACK reason codes: success, no subscription existed (0x11)
+open c1
+send c1 10 [ s"MQTT" 05 02 003c 00 s"c1" ]
+connack c1 0 00
+send c1 82 [ 0001 00 s"a" 00 ]
+expect c1 90 04 0001 00 00
+send c1 a2 [ 0002 00 s"a" s"b" ]
+expect c1 b0 05 0002 00 00 11

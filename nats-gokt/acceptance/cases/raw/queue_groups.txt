@@ -1,0 +1,12 @@
+# a queue group of one member gets every message; a plain sub next to it too
+a> CONNECT {}
+a> SUB foo workers 1
+a> SUB foo 2
+a?
+b> CONNECT {}
+b> PUB foo 1
+b> 1
+b> PUB foo 1
+b> 2
+b?
+a?

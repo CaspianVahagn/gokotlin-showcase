@@ -1,0 +1,5 @@
+# one broken CONNECT
+open missing-payload
+send missing-payload 10 [ s"MQTT" 04 02 003c ]
+closed missing-payload
+health

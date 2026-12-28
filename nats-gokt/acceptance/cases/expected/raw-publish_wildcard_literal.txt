@@ -1,0 +1,8 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< "-ERR 'Invalid Publish Subject'"
+b< "-ERR 'Invalid Publish Subject'"
+a< "MSG w.* 1 1" "x\r\n"
+a< "MSG w.* 2 1" "x\r\n"
+a< "MSG w.> 1 1" "y\r\n"
+a< "MSG w.> 2 1" "y\r\n"

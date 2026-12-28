@@ -1,0 +1,11 @@
+# a retained message on a topic that starts with $, and new subscribers: by name and by a filter that starts with a wildcard
+mqtt pub
+send pub 31 [ s"$app/x" "kept" ]
+mqtt named
+send named 82 [ 0001 s"$app/+" 00 ]
+recv named
+drain named 500ms
+mqtt wild
+send wild 82 [ 0001 s"#" 00 ]
+recv wild
+drain wild 500ms

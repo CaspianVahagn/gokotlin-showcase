@@ -1,0 +1,405 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w00@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="w00" lifetime=604800 issuedNow=true signature=ok>","username":"w00","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w01@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="w01" lifetime=604800 issuedNow=true signature=ok>","username":"w01","bio":"","image":""}
+=== 3 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w02@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=3 username="w02" lifetime=604800 issuedNow=true signature=ok>","username":"w02","bio":"","image":""}
+=== 4 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w03@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=4 username="w03" lifetime=604800 issuedNow=true signature=ok>","username":"w03","bio":"","image":""}
+=== 5 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w04@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=5 username="w04" lifetime=604800 issuedNow=true signature=ok>","username":"w04","bio":"","image":""}
+=== 6 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w05@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=6 username="w05" lifetime=604800 issuedNow=true signature=ok>","username":"w05","bio":"","image":""}
+=== 7 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w06@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=7 username="w06" lifetime=604800 issuedNow=true signature=ok>","username":"w06","bio":"","image":""}
+=== 8 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w07@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=8 username="w07" lifetime=604800 issuedNow=true signature=ok>","username":"w07","bio":"","image":""}
+=== 9 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w08@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=9 username="w08" lifetime=604800 issuedNow=true signature=ok>","username":"w08","bio":"","image":""}
+=== 10 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w09@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=10 username="w09" lifetime=604800 issuedNow=true signature=ok>","username":"w09","bio":"","image":""}
+=== 11 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w10@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=11 username="w10" lifetime=604800 issuedNow=true signature=ok>","username":"w10","bio":"","image":""}
+=== 12 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w11@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=12 username="w11" lifetime=604800 issuedNow=true signature=ok>","username":"w11","bio":"","image":""}
+=== 13 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w12@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=13 username="w12" lifetime=604800 issuedNow=true signature=ok>","username":"w12","bio":"","image":""}
+=== 14 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w13@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=14 username="w13" lifetime=604800 issuedNow=true signature=ok>","username":"w13","bio":"","image":""}
+=== 15 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w14@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=15 username="w14" lifetime=604800 issuedNow=true signature=ok>","username":"w14","bio":"","image":""}
+=== 16 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w15@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=16 username="w15" lifetime=604800 issuedNow=true signature=ok>","username":"w15","bio":"","image":""}
+=== 17 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w16@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=17 username="w16" lifetime=604800 issuedNow=true signature=ok>","username":"w16","bio":"","image":""}
+=== 18 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w17@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=18 username="w17" lifetime=604800 issuedNow=true signature=ok>","username":"w17","bio":"","image":""}
+=== 19 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w18@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=19 username="w18" lifetime=604800 issuedNow=true signature=ok>","username":"w18","bio":"","image":""}
+=== 20 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"w19@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=20 username="w19" lifetime=604800 issuedNow=true signature=ok>","username":"w19","bio":"","image":""}
+=== 21 parallel, 20 clients
+> POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+=== 22 GET /api/articles/race
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+=== 23 GET /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"tags":[]}
+=== 24 parallel, 20 clients
+> POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+> POST /api/users
+HTTP/1.1 409 Conflict
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+=== 25 POST /api/users/login
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(body not compared)
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/race","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":409,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users/login","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}

@@ -1,0 +1,7 @@
+limited to 3 received 3
+  subject="au" "0"
+  subject="au" "1"
+  subject="au" "2"
+unlimited received 10
+limited still valid: false
+queue member limited to 5: at most 5: true, both together 40

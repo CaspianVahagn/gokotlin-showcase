@@ -1,0 +1,5 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=64 port=* proto=1 server_id=* version=*}
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=64 port=* proto=1 server_id=* version=*}
+c< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=64 port=* proto=1 server_id=* version=*}
+c< "-ERR 'maximum connections exceeded'"
+c< <eof>

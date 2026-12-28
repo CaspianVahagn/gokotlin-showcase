@@ -1,0 +1,9 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "+OK"
+a< "+OK"
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< "+OK"
+b< "+OK"
+b< "+OK"
+a< "MSG foo 1 3" "abc\r\n"
+a< "MSG foo 1 1" "x\r\n"

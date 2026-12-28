@@ -1,0 +1,18 @@
+# [MQTT-4.4.0-1]: an unacknowledged QoS 1 message is resent with DUP when the session resumes
+open p
+send p 10 [ s"MQTT" 04 00 003c s"p" ]
+expect p 20 02 00 00
+send p 82 [ 0001 s"r" 01 ]
+expect p 90 03 0001 01
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 32 [ s"r" 0001 "unacked" ]
+expect pub 40 02 0001
+expect p 32 [ s"r" 0001 "unacked" ]
+close p
+open p2
+send p2 10 [ s"MQTT" 04 00 003c s"p" ]
+expect p2 20 02 01 00
+expect p2 3a [ s"r" 0001 "unacked" ]
+send p2 40 02 0001

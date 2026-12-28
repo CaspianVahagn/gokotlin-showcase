@@ -1,0 +1,303 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"carol@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=3 username="carol" lifetime=604800 issuedNow=true signature=ok>","username":"carol","bio":"","image":""}
+=== 4 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"alice-one","title":"Alice one","description":"d","body":"b","tagList":["a"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 5 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"bob-one","title":"Bob one","description":"d","body":"b","tagList":["b"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 6 POST /api/articles/alice-one/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":1,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"mine","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 7 POST /api/articles/alice-one/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":2,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"bobs","author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 8 POST /api/articles/bob-one/comments
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comment":{"id":3,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"on bob","author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 9 PUT /api/articles/alice-one
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to update this article"]}}
+=== 10 PUT /api/articles/alice-one
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to update this article"]}}
+=== 11 DELETE /api/articles/alice-one
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this article"]}}
+=== 12 DELETE /api/articles/alice-one/comments/{{c1}}
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 13 DELETE /api/articles/alice-one/comments/{{c2}}
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["not authorized to delete this comment"]}}
+=== 14 DELETE /api/articles/alice-one/comments/{{c3}}
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 15 DELETE /api/articles/bob-one/comments/{{c2}}
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 16 DELETE /api/articles/alice-one/comments/9999
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 17 DELETE /api/articles/nope/comments/{{c1}}
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 18 PUT /api/articles/nope
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 19 DELETE /api/articles/nope
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 20 POST /api/articles/nope/comments
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 21 GET /api/articles/nope
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 22 GET /api/articles/nope/comments
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 23 POST /api/articles/nope/favorite
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 24 DELETE /api/articles/nope/favorite
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 25 GET /api/articles/Alice-One
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 26 GET /api/articles/alice-one%20
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 27 GET /api/articles/alice-one%27%20OR%20%271%27%3D%271
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 28 POST /api/articles/alice-one/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"alice-one","title":"Alice one","description":"d","body":"b","tagList":["a"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":true,"favoritesCount":1,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 29 DELETE /api/articles/bob-one/favorite
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"bob-one","title":"Bob one","description":"d","body":"b","tagList":["b"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 30 GET /api/articles/alice-one/comments
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comments":[{"id":2,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"bobs","author":{"username":"bob","bio":"","image":"","following":false}},{"id":1,"createdAt":"DDDD-DD-DDTDD:DD:DDZ","updatedAt":"DDDD-DD-DDTDD:DD:DDZ","body":"mine","author":{"username":"alice","bio":"","image":"","following":false}}]}
+(updatedAt against createdAt: ==)
+=== 31 DELETE /api/articles/alice-one/comments/{{c2}}
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 32 DELETE /api/articles/alice-one/comments/{{c2}}
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["comment not found"]}}
+=== 33 DELETE /api/articles/alice-one
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 34 DELETE /api/articles/alice-one
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 35 GET /api/articles/alice-one/comments
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 36 POST /api/articles/alice-one/comments
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["article not found"]}}
+=== 37 GET /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"bob-one","title":"Bob one","description":"d","tagList":["b"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== 38 GET /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"tags":["a","b"]}
+=== 39 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"alice-one","title":"Alice one","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"carol","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 40 GET /api/articles/alice-one/comments
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"comments":[]}
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":281}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":275}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/alice-one/comments","query":"","ip":"<ip>","status":201,"bytes":173}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/alice-one/comments","query":"","ip":"<ip>","status":201,"bytes":171}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/bob-one/comments","query":"","ip":"<ip>","status":201,"bytes":175}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/alice-one","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/alice-one","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one/comments/1","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one/comments/2","query":"","ip":"<ip>","status":403,"bytes":62}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one/comments/3","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/bob-one/comments/2","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one/comments/9999","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/nope/comments/1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/nope","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/nope","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/nope/comments","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/nope","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/nope/comments","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/nope/favorite","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/nope/favorite","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/Alice-One","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/alice-one ","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/alice-one' OR '1'='1","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/alice-one/favorite","query":"","ip":"<ip>","status":200,"bytes":280}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/bob-one/favorite","query":"","ip":"<ip>","status":200,"bytes":275}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/alice-one/comments","query":"","ip":"<ip>","status":200,"bytes":335}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one/comments/2","query":"","ip":"<ip>","status":204,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one/comments/2","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/alice-one","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/alice-one/comments","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles/alice-one/comments","query":"","ip":"<ip>","status":404,"bytes":42}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":285}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":19}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":278}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/alice-one/comments","query":"","ip":"<ip>","status":200,"bytes":16}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+user|3|text 5 'carol'|text 17 'carol@example.com'|text 8 'pw-carol'|null 0 NULL|null 0 NULL
+tag|1|text 1 'a'
+tag|2|text 1 'b'
+article|2|text 7 'bob-one'|text 7 'Bob one'|text 1 'd'|text 1 'b'|2|0
+article|3|text 9 'alice-one'|text 9 'Alice one'|text 1 'd'|text 1 'b'|3|0
+article_tag|2|2
+comment|3|text 6 'on bob'|2|1

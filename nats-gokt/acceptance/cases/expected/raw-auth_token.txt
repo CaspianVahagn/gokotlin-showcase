@@ -1,0 +1,8 @@
+a< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "-ERR 'Authorization Violation'"
+a< <eof>
+b< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< "+OK"
+c< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+c< "-ERR 'Authentication Timeout'"
+c< <eof>

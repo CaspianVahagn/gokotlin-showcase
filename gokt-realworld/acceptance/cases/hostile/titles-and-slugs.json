@@ -1,0 +1,169 @@
+{
+ "about": "Titles with Unicode, quotes, punctuation, SQL-looking text, duplicates and slugs that collide with routes.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Hello, World!\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"hello world\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"  Hello   World  \",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Hello---World\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"\\\"Quoted\\\" 'title' \\\\ back\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Robert'); DROP TABLE articles;--\",\"description\":\"' OR 1=1\",\"body\":\"-- body\",\"tagList\":[\"'; --\",\"\\\"\",\"\\\\\",\"%\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Ünïcode Tïtle 日本語 ok\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"İSTANBUL ǅ KELVIN K\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"tabs\\tand\\nnewlines\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"a/b?c#d%e\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"日本語\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"中文\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"!!!\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"feed\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/feed"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/tabsandnewlines"
+  },
+  {
+   "req": "GET /api/articles/ab-cde"
+  },
+  {
+   "req": "GET /api/articles/"
+  },
+  {
+   "req": "GET /api/articles/istanbul-kelvin-k"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"{{repeat:very long title :400}}\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\" \",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"-\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"x\\u0000y\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/xy"
+  },
+  {
+   "req": "PUT /api/articles/hello-world",
+   "body": "{\"article\":{\"title\":\"Robert drop table articles\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/articles/quoted-title-back",
+   "body": "{\"article\":{\"title\":\"ab cde\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/articles/robert-drop-table-articles",
+   "body": "{\"article\":{\"title\":\"Robert drop table articles\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/articles/robert-drop-table-articles",
+   "body": "{\"article\":{\"title\":\"ROBERT drop-table ARTICLES!\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/articles/ab-cde",
+   "body": "{\"article\":{\"title\":\"\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/ab-cde"
+  },
+  {
+   "req": "GET /api/articles/"
+  },
+  {
+   "req": "GET /api/articles?limit=50"
+  },
+  {
+   "req": "GET /api/tags"
+  }
+ ],
+ "dump": "ids"
+}

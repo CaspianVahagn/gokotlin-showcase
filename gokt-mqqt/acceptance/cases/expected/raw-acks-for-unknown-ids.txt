@@ -1,0 +1,10 @@
+c open
+c < 20020000
+c drain 1 packets (sorted)
+c < 62020007
+c drain 1 packets (sorted)
+c < 70020009
+c silent
+c < d000
+c < closed
+health ok

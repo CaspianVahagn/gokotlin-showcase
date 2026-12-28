@@ -1,0 +1,23 @@
+# [MQTT-4.4.0-1]: a QoS 2 message whose PUBREC the broker got is resumed with PUBREL after a reconnect
+open s
+send s 10 [ s"MQTT" 04 00 003c s"s" ]
+expect s 20 02 00 00
+send s 82 [ 0001 s"two" 02 ]
+expect s 90 03 0001 02
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 34 [ s"two" 0001 "m" ]
+expect pub 50 02 0001
+send pub 62 02 0001
+expect pub 70 02 0001
+expect s 34 [ s"two" 0001 "m" ]
+send s 50 02 0001
+expect s 62 02 0001
+close s
+open s2
+send s2 10 [ s"MQTT" 04 00 003c s"s" ]
+expect s2 20 02 01 00
+expect s2 62 02 0001
+send s2 70 02 0001
+silent s2 300ms

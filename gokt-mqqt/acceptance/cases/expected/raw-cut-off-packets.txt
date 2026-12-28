@@ -1,0 +1,17 @@
+a open
+a close
+b open
+b close
+c open
+c close
+d open
+d < 20020000
+d close
+e open
+e < 20020000
+e close
+health ok
+slow open
+slow < 20020000
+slow < d000
+slow < d000

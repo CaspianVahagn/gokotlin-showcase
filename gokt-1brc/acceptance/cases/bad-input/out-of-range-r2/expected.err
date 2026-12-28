@@ -1,0 +1,2 @@
+exit 1
+error: strconv.ParseFloat: parsing "1e400": value out of range

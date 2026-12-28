@@ -1,0 +1,13 @@
+sub open
+sub < 20020000
+sub < 9003000100
+a open
+a < 20020000
+a drain 0 packets (sorted)
+a < closed
+b open
+b < 20020000
+b drain 0 packets (sorted)
+b < closed
+sub drain 0 packets (sorted)
+health ok

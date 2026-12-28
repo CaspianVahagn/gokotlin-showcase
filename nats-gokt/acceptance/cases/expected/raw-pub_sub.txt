@@ -1,0 +1,4 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "MSG foo 1 5" "hello\r\n"
+a< "MSG foo 1 bar 0" "\r\n"

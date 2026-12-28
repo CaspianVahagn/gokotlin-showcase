@@ -1,0 +1,3 @@
+g< INFO {auth_required=true client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+g< "-ERR 'Authorization Violation'"
+g< <eof>

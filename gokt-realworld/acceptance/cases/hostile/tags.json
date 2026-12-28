@@ -1,0 +1,112 @@
+{
+ "about": "Duplicate, empty, odd, many and shared tags, and their order.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T1\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T2\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"x\",\"x\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T3\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T4\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"b\",\"B\",\"a\",\"A\",\"ä\",\"z\",\"10\",\"9\",\" \",\"中\",\"🎉\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T5\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T6\",\"description\":\"d\",\"body\":\"b\",\"tagList\":null}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T7\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"a\",null]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T8\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"a\",5]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T9\",\"description\":\"d\",\"body\":\"b\",\"tagList\":\"a\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T10\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"a\",\"z\",\"bob\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"T11\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[{{numbers:tag:300}}]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/t4"
+  },
+  {
+   "req": "GET /api/articles/t11",
+   "hash": true
+  },
+  {
+   "req": "GET /api/tags"
+  },
+  {
+   "req": "GET /api/articles?tag=a"
+  },
+  {
+   "req": "GET /api/articles?tag=%F0%9F%8E%89"
+  },
+  {
+   "req": "GET /api/articles?tag=%20"
+  },
+  {
+   "req": "GET /api/articles?tag=tag0001"
+  },
+  {
+   "req": "PUT /api/articles/t4",
+   "body": "{\"article\":{\"tagList\":[\"new\"],\"body\":\"changed\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/t4",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/tags"
+  },
+  {
+   "req": "GET /api/articles?tag=b"
+  }
+ ],
+ "dump": "ids"
+}

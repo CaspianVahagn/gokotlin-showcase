@@ -1,0 +1,17 @@
+# [MQTT-3.1.4-3]: a CONNECT with a client id that is connected closes the old connection; [MQTT-3.2.2-2] session present
+open a
+send a 10 [ s"MQTT" 04 00 003c s"same" ]
+expect a 20 02 00 00
+send a 82 [ 0001 s"t" 01 ]
+expect a 90 03 0001 01
+open b
+send b 10 [ s"MQTT" 04 00 003c s"same" ]
+expect b 20 02 01 00
+closed a
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 32 [ s"t" 0001 "to the new connection" ]
+expect pub 40 02 0001
+expect b 32 [ s"t" 0001 "to the new connection" ]
+send b 40 02 0001

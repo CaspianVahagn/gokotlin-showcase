@@ -1,0 +1,12 @@
+a> CONNECT {"verbose":false}
+a> SUB w.* 1
+a> SUB w.> 2
+a> SUB w.a 3
+a?
+b> CONNECT {"verbose":false}
+# each PUB in one write: the reference repeats the -ERR when the payload arrives in a later read
+b>- PUB w.* 1\r\nx\r\n
+sleep 100ms
+b>- PUB w.> 1\r\ny\r\n
+b?
+a??

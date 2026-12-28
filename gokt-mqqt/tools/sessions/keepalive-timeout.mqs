@@ -1,0 +1,12 @@
+# [MQTT-3.1.2-24]: no packet within 1.5 x keep-alive closes the connection, and the will goes out
+open w
+send w 10 [ s"MQTT" 04 02 003c s"w" ]
+expect w 20 02 00 00
+send w 82 [ 0001 s"will/#" 00 ]
+expect w 90 03 0001 00
+open q
+send q 10 [ s"MQTT" 04 06 0001 s"q" s"will/q" s"timeout" ]   # keep-alive 1 s
+expect q 20 02 00 00
+sleep 1800ms
+closed q
+expect w 30 [ s"will/q" "timeout" ]

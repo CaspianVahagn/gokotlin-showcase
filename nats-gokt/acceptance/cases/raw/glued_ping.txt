@@ -1,0 +1,9 @@
+# what follows PING, PONG and +OK on the line is ignored
+a> CONNECT {"verbose":false}
+a> PINGX
+a~
+a> PONG{}
+a> +OKX
+a> ping more words
+a~
+health

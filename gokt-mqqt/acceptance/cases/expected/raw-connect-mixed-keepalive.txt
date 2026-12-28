@@ -1,0 +1,8 @@
+zero open
+zero < 20020000
+one open
+one < 20020000
+one < d000
+one < d000
+one < closed
+zero < d000

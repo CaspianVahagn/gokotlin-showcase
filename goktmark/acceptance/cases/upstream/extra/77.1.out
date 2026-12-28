@@ -1,0 +1,8 @@
+<p>a &lt;!– b</p>
+<p>c <!-- x --></p>
+<p>a &lt;? b</p>
+<p>c <?x?></p>
+<p>a &lt;!A b</p>
+<p>c <!A x></p>
+<p>a &lt;![CDATA[ b</p>
+<p>c <![CDATA[ x ]]></p>

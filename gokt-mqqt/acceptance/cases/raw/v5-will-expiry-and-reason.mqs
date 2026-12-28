@@ -1,0 +1,20 @@
+mqtt watch
+send watch 82 [ 0001 s"will5/#" 00 ]
+recv watch
+# the session ends before the will delay: the will goes out when the session ends
+open a
+send a 10 [ s"MQTT" 05 06 003c [ 11 00000001 ] s"short" [ 18 0000001e ] s"will5/short" s"at session end" ]
+connack a 0 00
+close a
+drain watch 2500ms
+# DISCONNECT 0x04 asks for the will
+open b
+send b 10 [ s"MQTT" 05 06 003c 00 s"asks" 00 s"will5/asks" s"wanted" ]
+connack b 0 00
+send b e0 02 04 00
+recv watch
+open c
+send c 10 [ s"MQTT" 05 06 003c 00 s"normal" 00 s"will5/normal" s"not wanted" ]
+connack c 0 00
+send c e0 02 00 00
+silent watch 500ms

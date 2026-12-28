@@ -1,0 +1,636 @@
+{
+ "about": "Twenty clients favourite, follow and comment on one article at once.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w00\",\"email\":\"w00@example.com\",\"password\":\"pw-w00\"}}",
+   "save": {
+    "t0": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w01\",\"email\":\"w01@example.com\",\"password\":\"pw-w01\"}}",
+   "save": {
+    "t1": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w02\",\"email\":\"w02@example.com\",\"password\":\"pw-w02\"}}",
+   "save": {
+    "t2": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w03\",\"email\":\"w03@example.com\",\"password\":\"pw-w03\"}}",
+   "save": {
+    "t3": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w04\",\"email\":\"w04@example.com\",\"password\":\"pw-w04\"}}",
+   "save": {
+    "t4": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w05\",\"email\":\"w05@example.com\",\"password\":\"pw-w05\"}}",
+   "save": {
+    "t5": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w06\",\"email\":\"w06@example.com\",\"password\":\"pw-w06\"}}",
+   "save": {
+    "t6": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w07\",\"email\":\"w07@example.com\",\"password\":\"pw-w07\"}}",
+   "save": {
+    "t7": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w08\",\"email\":\"w08@example.com\",\"password\":\"pw-w08\"}}",
+   "save": {
+    "t8": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w09\",\"email\":\"w09@example.com\",\"password\":\"pw-w09\"}}",
+   "save": {
+    "t9": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w10\",\"email\":\"w10@example.com\",\"password\":\"pw-w10\"}}",
+   "save": {
+    "t10": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w11\",\"email\":\"w11@example.com\",\"password\":\"pw-w11\"}}",
+   "save": {
+    "t11": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w12\",\"email\":\"w12@example.com\",\"password\":\"pw-w12\"}}",
+   "save": {
+    "t12": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w13\",\"email\":\"w13@example.com\",\"password\":\"pw-w13\"}}",
+   "save": {
+    "t13": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w14\",\"email\":\"w14@example.com\",\"password\":\"pw-w14\"}}",
+   "save": {
+    "t14": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w15\",\"email\":\"w15@example.com\",\"password\":\"pw-w15\"}}",
+   "save": {
+    "t15": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w16\",\"email\":\"w16@example.com\",\"password\":\"pw-w16\"}}",
+   "save": {
+    "t16": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w17\",\"email\":\"w17@example.com\",\"password\":\"pw-w17\"}}",
+   "save": {
+    "t17": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w18\",\"email\":\"w18@example.com\",\"password\":\"pw-w18\"}}",
+   "save": {
+    "t18": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w19\",\"email\":\"w19@example.com\",\"password\":\"pw-w19\"}}",
+   "save": {
+    "t19": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Target\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "t0"
+  },
+  {
+   "parallel": [
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t0"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 00\"}}",
+      "auth": "t0"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t1"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 01\"}}",
+      "auth": "t1"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t2"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 02\"}}",
+      "auth": "t2"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t3"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 03\"}}",
+      "auth": "t3"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t4"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 04\"}}",
+      "auth": "t4"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t5"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 05\"}}",
+      "auth": "t5"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t6"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 06\"}}",
+      "auth": "t6"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t7"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 07\"}}",
+      "auth": "t7"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t8"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 08\"}}",
+      "auth": "t8"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t9"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 09\"}}",
+      "auth": "t9"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t10"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 10\"}}",
+      "auth": "t10"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t11"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 11\"}}",
+      "auth": "t11"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t12"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 12\"}}",
+      "auth": "t12"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t13"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 13\"}}",
+      "auth": "t13"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t14"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 14\"}}",
+      "auth": "t14"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t15"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 15\"}}",
+      "auth": "t15"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t16"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 16\"}}",
+      "auth": "t16"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t17"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 17\"}}",
+      "auth": "t17"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t18"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 18\"}}",
+      "auth": "t18"
+     }
+    ],
+    [
+     {
+      "req": "POST /api/profiles/w00/follow",
+      "auth": "t19"
+     },
+     {
+      "req": "POST /api/articles/target/comments",
+      "body": "{\"comment\":{\"body\":\"comment by 19\"}}",
+      "auth": "t19"
+     }
+    ]
+   ]
+  },
+  {
+   "parallel": [
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t0",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t0",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t1",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t1",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t2",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t2",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t3",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t3",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t4",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t4",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t5",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t5",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t6",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t6",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t7",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t7",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t8",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t8",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t9",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t9",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t10",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t10",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t11",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t11",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t12",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t12",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t13",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t13",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t14",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t14",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t15",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t15",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t16",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t16",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t17",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t17",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t18",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t18",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t19",
+      "ignore": true
+     },
+     {
+      "req": "POST /api/articles/target/favorite",
+      "auth": "t19",
+      "ignore": true
+     }
+    ]
+   ]
+  },
+  {
+   "req": "GET /api/articles/target",
+   "auth": "t1"
+  },
+  {
+   "req": "GET /api/articles/target/comments",
+   "auth": "t1",
+   "sort": true,
+   "concurrent": true
+  },
+  {
+   "req": "GET /api/profiles/w00",
+   "auth": "t7"
+  },
+  {
+   "req": "GET /api/articles?favorited=w05"
+  }
+ ],
+ "dump": "names"
+}

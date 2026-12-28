@@ -1,0 +1,51 @@
+<h1>Tide Table</h1>
+<p><img src="https://img.example.org/build.svg" alt="build"> <a href="https://docs.example.org"><img src="https://img.example.org/docs.svg" alt="docs" title="Documentation"></a></p>
+<p>A small command line program that prints <strong>tide tables</strong> for a harbour. It is <em>fast</em>, needs no network and
+keeps its data in one file.</p>
+<h2>Contents</h2>
+<ul>
+<li><a href="#install">Install</a></li>
+<li><a href="#usage">Usage</a>
+<ul>
+<li><a href="#options">Options</a></li>
+</ul>
+</li>
+<li><a href="#licence">Licence</a></li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-bash">curl -sSL https://example.org/install.sh | sh   # or build it yourself
+make &amp;&amp; sudo make install
+</code></pre>
+<h2>Usage</h2>
+<p>Run <code>tides --port Husum</code> to print today's table:</p>
+<pre><code>TIME   HEIGHT
+04:12  3.41 m
+10:47  0.52 m
+</code></pre>
+<h3>Options</h3>
+<p>| Option      | Default | Meaning                          |
+|:------------|:-------:|---------------------------------:|
+| <code>--port</code>    |  none   | name of the harbour              |
+| <code>--days</code>    |    1    | number of days, at most 31       |
+| <code>--unit</code>    |   m     | <code>m</code> | <code>ft</code>                        |</p>
+<blockquote>
+<p><strong>Note</strong>
+Heights are <em>predictions</em>. Wind can change them by more than a metre.</p>
+<ol>
+<li>Check the forecast.</li>
+<li>Ask a local.</li>
+</ol>
+</blockquote>
+<ul>
+<li>[x] offline mode</li>
+<li>[ ] graphical output</li>
+<li>[ ] ~~teletext~~</li>
+</ul>
+<p>See www.example.org, https://example.org/a_(b)?q=1&amp;r=2 or write to <a href="mailto:harbour@example.org">harbour@example.org</a>.</p>
+<h2>Licence</h2>
+<p>MIT[^1]. &quot;Fair winds&quot; -- the authors... 'til next time.</p>
+<p>[^1]: See the file LICENSE.</p>
+<p>Harbour
+: A sheltered place for ships.
+: Also a verb.</p>
+<!-- raw HTML omitted -->

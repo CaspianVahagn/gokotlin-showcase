@@ -1,0 +1,100 @@
+Ven Ulstagri;-20.1
+Badenwesel Elulel;-31.3
+Sta;-7.6
+Infastaqui Alal;-5.6
+Yor;-0.3
+Alziquiluzi;6.6
+Wes;-8.8
+Osfaalven;3.7
+Venpelyorel;25.9
+Hol;14.2
+Wes;20.6
+Osfaalven;12.7
+Infastaqui Alal;-9.9
+Badenwesel Elulel;-26.1
+Wes;-25.4
+Ven Ulstagri;-19.3
+Alziquiluzi;-13.3
+Badenwesel Elulel;-1.1
+Yor;-8.3
+Alziquiluzi;3.5
+Ven Ulstagri;-17.3
+Ven Ulstagri;-32.7
+Venpelyorel;30.0
+Yor;1.0
+Sta;-2.1
+Osfaalven;2.0
+Wes;16.0
+Hol;31.0
+Ven Ulstagri;-17.3
+Yor;10.8
+Sta;-8.2
+Yor;-3.8
+Wes;30.4
+Wes;10.5
+Hol;14.6
+Ven Ulstagri;-15.5
+Badenwesel Elulel;-18.3
+Osfaalven;19.7
+Venpelyorel;5.7
+Wes;10.6
+Ven Ulstagri;-17.6
+Badenwesel Elulel;-19.9
+Hol;1.0
+Ven Ulstagri;-11.5
+Venpelyorel;18.7
+Ven Ulstagri;-12.8
+Osfaalven;23.2
+Ven Ulstagri;-5.2
+Osfaalven;22.5
+Yor;-8.5
+Wes;19.8
+Badenwesel Elulel;-0.9
+Venpelyorel;28.9
+Wes;-3.1
+Ven Ulstagri;-13.3
+Venpelyorel;-10.6
+Osfaalven;3.6
+Badenwesel Elulel;-8.6
+Wes;-9.1
+Venpelyorel;15.8
+Badenwesel Elulel;-9.4
+Sta;-21.9
+Alziquiluzi;24.6
+Osfaalven;9.6
+Yor;7.9
+Ven Ulstagri;-11.8
+Venpelyorel;18.6
+Infastaqui Alal;-11.5
+Wes;-1.6
+Hol;18.9
+Alziquiluzi;-3.7
+Osfaalven;-2.1
+Infastaqui Alal;-4.4
+Wes;-8.4
+Alziquiluzi;-4.7
+Osfaalven;3.4
+Yor;-25.1
+Hol;39.5
+Osfaalven;33.2
+Ven Ulstagri;-14.0
+Yor;-4.3
+Ven Ulstagri;-23.7
+Alziquiluzi;11.9
+Yor;12.8
+Alziquiluzi;27.2
+Osfaalven;11.5
+Ven Ulstagri;-7.4
+Osfaalven;9.6
+Sta;-16.1
+Hol;33.0
+Infastaqui Alal;7.9
+Osfaalven;11.4
+Infastaqui Alal;0.0
+Venpelyorel;7.7
+Osfaalven;37.2
+Wes;27.9
+Venpelyorel;11.6
+Ven Ulstagri;-14.6
+Wes;-9.9
+Yor;-6.9

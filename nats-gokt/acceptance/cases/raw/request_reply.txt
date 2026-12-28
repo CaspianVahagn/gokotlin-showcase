@@ -1,0 +1,14 @@
+# request/reply over an _INBOX subject
+a> CONNECT {}
+a> SUB service 1
+a?
+b> CONNECT {}
+b> SUB _INBOX.abc.* 1
+b> PUB service _INBOX.abc.1 3
+b> req
+b?
+a?
+a> PUB _INBOX.abc.1 3
+a> rep
+a?
+b?

@@ -1,0 +1,11 @@
+# echo false: no message to the publisher's own subscription
+a> CONNECT {"echo":false}
+a> SUB foo 1
+a> PUB foo 1
+a> x
+a?
+b> CONNECT {}
+b> SUB foo 1
+b> PUB foo 1
+b> y
+b?

@@ -1,0 +1,488 @@
+{
+ "about": "Twenty clients create the same title at once: one wins. Then twenty register one address at once.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w00\",\"email\":\"w00@example.com\",\"password\":\"pw-w00\"}}",
+   "save": {
+    "t0": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w01\",\"email\":\"w01@example.com\",\"password\":\"pw-w01\"}}",
+   "save": {
+    "t1": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w02\",\"email\":\"w02@example.com\",\"password\":\"pw-w02\"}}",
+   "save": {
+    "t2": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w03\",\"email\":\"w03@example.com\",\"password\":\"pw-w03\"}}",
+   "save": {
+    "t3": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w04\",\"email\":\"w04@example.com\",\"password\":\"pw-w04\"}}",
+   "save": {
+    "t4": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w05\",\"email\":\"w05@example.com\",\"password\":\"pw-w05\"}}",
+   "save": {
+    "t5": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w06\",\"email\":\"w06@example.com\",\"password\":\"pw-w06\"}}",
+   "save": {
+    "t6": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w07\",\"email\":\"w07@example.com\",\"password\":\"pw-w07\"}}",
+   "save": {
+    "t7": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w08\",\"email\":\"w08@example.com\",\"password\":\"pw-w08\"}}",
+   "save": {
+    "t8": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w09\",\"email\":\"w09@example.com\",\"password\":\"pw-w09\"}}",
+   "save": {
+    "t9": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w10\",\"email\":\"w10@example.com\",\"password\":\"pw-w10\"}}",
+   "save": {
+    "t10": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w11\",\"email\":\"w11@example.com\",\"password\":\"pw-w11\"}}",
+   "save": {
+    "t11": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w12\",\"email\":\"w12@example.com\",\"password\":\"pw-w12\"}}",
+   "save": {
+    "t12": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w13\",\"email\":\"w13@example.com\",\"password\":\"pw-w13\"}}",
+   "save": {
+    "t13": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w14\",\"email\":\"w14@example.com\",\"password\":\"pw-w14\"}}",
+   "save": {
+    "t14": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w15\",\"email\":\"w15@example.com\",\"password\":\"pw-w15\"}}",
+   "save": {
+    "t15": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w16\",\"email\":\"w16@example.com\",\"password\":\"pw-w16\"}}",
+   "save": {
+    "t16": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w17\",\"email\":\"w17@example.com\",\"password\":\"pw-w17\"}}",
+   "save": {
+    "t17": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w18\",\"email\":\"w18@example.com\",\"password\":\"pw-w18\"}}",
+   "save": {
+    "t18": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"w19\",\"email\":\"w19@example.com\",\"password\":\"pw-w19\"}}",
+   "save": {
+    "t19": "token"
+   }
+  },
+  {
+   "parallel": [
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t0",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t1",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t2",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t3",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t4",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t5",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t6",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t7",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t8",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t9",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t10",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t11",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t12",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t13",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t14",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t15",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t16",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t17",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t18",
+      "hash": false,
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/articles",
+      "body": "{\"article\":{\"title\":\"Race\",\"description\":\"d\",\"body\":\"same\"}}",
+      "auth": "t19",
+      "hash": false,
+      "ignore": true
+     }
+    ]
+   ],
+   "unordered": true
+  },
+  {
+   "req": "GET /api/articles/race",
+   "ignore": true
+  },
+  {
+   "req": "GET /api/tags"
+  },
+  {
+   "parallel": [
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ],
+    [
+     {
+      "req": "POST /api/users",
+      "body": "{\"user\":{\"username\":\"same\",\"email\":\"same@x\",\"password\":\"p\"}}",
+      "ignore": true
+     }
+    ]
+   ],
+   "unordered": true
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"same@x\",\"password\":\"p\"}}",
+   "hash": false,
+   "ignore": true
+  }
+ ]
+}

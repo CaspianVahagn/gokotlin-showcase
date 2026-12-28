@@ -1,0 +1,93 @@
+=== 1 GET /health
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"Version":"<varies>","Uptime":"<varies>","LastCommitHash":"<varies>","LastCommitTime":"<varies>","DirtyBuild":<varies>}
+=== 2 GET /health?x=1
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"Version":"<varies>","Uptime":"<varies>","LastCommitHash":"<varies>","LastCommitTime":"<varies>","DirtyBuild":<varies>}
+=== 3 GET /openapi.yaml
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/yaml
+(transfer chunked)
+
+length 22438 sha256 0fe1026ab76da2fa6f7ec71f5cf28a282191be57be05058b7fb2405f9a8906c0
+starts "openapi: 3.0.1\ninfo:\n  title: RealWorld Conduit API\n  description: Conduit API documentation\n  contact:\n    name: RealWorld\n    url: https://realworld-docs.netlify.app/\n  license:\n    name: MIT Licens"
+=== 4 OPTIONS /api/articles
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 5 GET /debug/vars
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+(body not compared)
+=== 6 GET /debug/pprof/
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+X-Content-Type-Options: nosniff
+(body not compared)
+=== 7 GET /debug/pprof/cmdline
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+(body not compared)
+=== 8 GET /debug/pprof/symbol
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+(body not compared)
+=== 9 GET /debug/pprof
+HTTP/1.1 307 Temporary Redirect
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+Location: /debug/pprof/
+
+<a href="/debug/pprof/">Temporary Redirect</a>.
+
+=== 10 GET /debug/
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 11 GET /debug/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+404 page not found
+=== 12 GET /debug/pprof/nothing
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Go-Pprof: 1
+(body not compared)
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/health","query":"","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/health","query":"x=1","ip":"<ip>","status":200,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/openapi.yaml","query":"","ip":"<ip>","status":200,"bytes":22438}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"OPTIONS","path":"/api/articles","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug/vars","query":"","ip":"<ip>","status":0,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug/pprof/","query":"","ip":"<ip>","status":0,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug/pprof/cmdline","query":"","ip":"<ip>","status":0,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug/pprof/symbol","query":"","ip":"<ip>","status":0,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug/pprof","query":"","ip":"<ip>","status":307,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug/","query":"","ip":"<ip>","status":404,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug/nothing","query":"","ip":"<ip>","status":404,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/debug/pprof/nothing","query":"","ip":"<ip>","status":404,"bytes":<n>}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}

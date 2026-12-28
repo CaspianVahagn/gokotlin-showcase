@@ -1,0 +1,4 @@
+# SUB with a wrong argument count
+a> CONNECT {}
+a> SUB
+a.

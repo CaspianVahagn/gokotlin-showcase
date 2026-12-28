@@ -1,0 +1,12 @@
+<h1 id="h-a-b-c-keyval-key2v-2-key3v3-n1-btrue-f15-arr12x-okv">H {#a .b .c key=val key2=&quot;v 2&quot; key3='v3' n=1 b=true f=1.5 arr=[1,2,&quot;x&quot;] o={k=v}}</h1>
+<h2 id="h">H</h2>
+<h2 id="h-x-trailing">H {#x} trailing</h2>
+<h2 class="one two three" id="h-1">H</h2>
+<h2 id="spaced" class="x">H</h2>
+<h2 style="a:b" id="h-2">H</h2>
+<h2 id="h-">H {#&quot;}</h2>
+<h2 id="h-3">H</h2>
+<h2 class="s" id="setext">Setext</h2>
+<p>paragraph {.p}</p>
+<pre><code class="language-go">x := 1
+</code></pre>

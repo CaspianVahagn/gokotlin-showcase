@@ -1,0 +1,5 @@
+# INFO on connect, CONNECT, PING/PONG
+a> CONNECT {"verbose":false,"pedantic":false,"protocol":1}
+a?
+a> PING
+a?

@@ -1,0 +1,6 @@
+# [MQTT-3.3.1-4]: a PUBLISH with QoS 3 is malformed: the connection is closed
+open c1
+send c1 10 [ s"MQTT" 04 02 003c s"c1" ]
+expect c1 20 02 00 00
+send c1 36 [ s"a" 0001 "x" ]
+closed c1

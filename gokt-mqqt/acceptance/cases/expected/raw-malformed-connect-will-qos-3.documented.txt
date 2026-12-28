@@ -1,0 +1,3 @@
+willqos3 open
+willqos3 < closed
+health ok

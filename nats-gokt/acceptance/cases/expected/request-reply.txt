@@ -1,0 +1,10 @@
+200 of 200 requests answered
+reply with header received 1
+  subject="x" "re: h" header["Answered"]=["yes"]
+large request: <nil>, reply 900004 bytes
+request without an answer: nats: timeout
+request without responders: nats: no responders available for request
+is no-responders: true
+100 of 100 parallel requests answered by their own reply
+old request style: "re: old style" <nil>
+old style without responders: nats: no responders available for request

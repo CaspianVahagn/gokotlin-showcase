@@ -1,0 +1,132 @@
+{
+ "about": "Follow and unfollow, twice, oneself, unknown users, and what profiles and articles show afterwards.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"carol\",\"email\":\"carol@example.com\",\"password\":\"pw-carol\"}}",
+   "save": {
+    "carol": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"By alice\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/profiles/alice"
+  },
+  {
+   "req": "GET /api/profiles/alice",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/profiles/nobody"
+  },
+  {
+   "req": "GET /api/profiles/nobody",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/profiles/alice/follow"
+  },
+  {
+   "req": "POST /api/profiles/nobody/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/profiles/bob/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/profiles/alice/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/profiles/alice/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/profiles/alice",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/profiles/alice",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/profiles/bob",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/by-alice",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/by-alice",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/profiles/alice/follow"
+  },
+  {
+   "req": "DELETE /api/profiles/nobody/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/profiles/bob/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/profiles/alice/follow",
+   "auth": "carol"
+  },
+  {
+   "req": "DELETE /api/profiles/alice/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/profiles/alice/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/profiles/carol/follow",
+   "auth": "bob"
+  }
+ ],
+ "dump": "ids"
+}

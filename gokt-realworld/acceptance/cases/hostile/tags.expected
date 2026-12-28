@@ -1,0 +1,514 @@
+=== 1 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"alice@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=1 username="alice" lifetime=604800 issuedNow=true signature=ok>","username":"alice","bio":"","image":""}
+=== 2 POST /api/users
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"email":"bob@example.com","token":"<jwt header={"alg":"HS256","typ":"JWT"} claims=[exp iat user_id username] user_id=2 username="bob" lifetime=604800 issuedNow=true signature=ok>","username":"bob","bio":"","image":""}
+=== 3 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t1","title":"T1","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 4 POST /api/articles
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"errors":{"body":["constraint failed: UNIQUE constraint failed: article_tags.article_id, article_tags.tag_id (1555)"]}}
+=== 5 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t3","title":"T3","description":"d","body":"b","tagList":[""],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 6 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t4","title":"T4","description":"d","body":"b","tagList":[" ","10","9","A","B","a","b","z","ä","中","🎉"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 7 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t5","title":"T5","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 8 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t6","title":"T6","description":"d","body":"b","tagList":[],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 9 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t7","title":"T7","description":"d","body":"b","tagList":["","a"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 10 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal number into articlePostRequestBody.article.tagList.1 of type string
+=== 11 POST /api/articles
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+
+json: cannot unmarshal string into Go struct field articlePostRequestBody.article.tagList of type []string
+=== 12 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t10","title":"T10","description":"d","body":"b","tagList":["a","bob","z"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 13 POST /api/articles
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"article":{"slug":"t11","title":"T11","description":"d","body":"b","tagList":["tag0000","tag0001","tag0002","tag0003","tag0004","tag0005","tag0006","tag0007","tag0008","tag0009","tag0010","tag0011","tag0012","tag0013","tag0014","tag0015","tag0016","tag0017","tag0018","tag0019","tag0020","tag0021","tag0022","tag0023","tag0024","tag0025","tag0026","tag0027","tag0028","tag0029","tag0030","tag0031","tag0032","tag0033","tag0034","tag0035","tag0036","tag0037","tag0038","tag0039","tag0040","tag0041","tag0042","tag0043","tag0044","tag0045","tag0046","tag0047","tag0048","tag0049","tag0050","tag0051","tag0052","tag0053","tag0054","tag0055","tag0056","tag0057","tag0058","tag0059","tag0060","tag0061","tag0062","tag0063","tag0064","tag0065","tag0066","tag0067","tag0068","tag0069","tag0070","tag0071","tag0072","tag0073","tag0074","tag0075","tag0076","tag0077","tag0078","tag0079","tag0080","tag0081","tag0082","tag0083","tag0084","tag0085","tag0086","tag0087","tag0088","tag0089","tag0090","tag0091","tag0092","tag0093","tag0094","tag0095","tag0096","tag0097","tag0098","tag0099","tag0100","tag0101","tag0102","tag0103","tag0104","tag0105","tag0106","tag0107","tag0108","tag0109","tag0110","tag0111","tag0112","tag0113","tag0114","tag0115","tag0116","tag0117","tag0118","tag0119","tag0120","tag0121","tag0122","tag0123","tag0124","tag0125","tag0126","tag0127","tag0128","tag0129","tag0130","tag0131","tag0132","tag0133","tag0134","tag0135","tag0136","tag0137","tag0138","tag0139","tag0140","tag0141","tag0142","tag0143","tag0144","tag0145","tag0146","tag0147","tag0148","tag0149","tag0150","tag0151","tag0152","tag0153","tag0154","tag0155","tag0156","tag0157","tag0158","tag0159","tag0160","tag0161","tag0162","tag0163","tag0164","tag0165","tag0166","tag0167","tag0168","tag0169","tag0170","tag0171","tag0172","tag0173","tag0174","tag0175","tag0176","tag0177","tag0178","tag0179","tag0180","tag0181","tag0182","tag0183","tag0184","tag0185","tag0186","tag0187","tag0188","tag0189","tag0190","tag0191","tag0192","tag0193","tag0194","tag0195","tag0196","tag0197","tag0198","tag0199","tag0200","tag0201","tag0202","tag0203","tag0204","tag0205","tag0206","tag0207","tag0208","tag0209","tag0210","tag0211","tag0212","tag0213","tag0214","tag0215","tag0216","tag0217","tag0218","tag0219","tag0220","tag0221","tag0222","tag0223","tag0224","tag0225","tag0226","tag0227","tag0228","tag0229","tag0230","tag0231","tag0232","tag0233","tag0234","tag0235","tag0236","tag0237","tag0238","tag0239","tag0240","tag0241","tag0242","tag0243","tag0244","tag0245","tag0246","tag0247","tag0248","tag0249","tag0250","tag0251","tag0252","tag0253","tag0254","tag0255","tag0256","tag0257","tag0258","tag0259","tag0260","tag0261","tag0262","tag0263","tag0264","tag0265","tag0266","tag0267","tag0268","tag0269","tag0270","tag0271","tag0272","tag0273","tag0274","tag0275","tag0276","tag0277","tag0278","tag0279","tag0280","tag0281","tag0282","tag0283","tag0284","tag0285","tag0286","tag0287","tag0288","tag0289","tag0290","tag0291","tag0292","tag0293","tag0294","tag0295","tag0296","tag0297","tag0298","tag0299"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 14 GET /api/articles/t4
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t4","title":"T4","description":"d","body":"b","tagList":[" ","10","9","A","B","a","b","z","ä","中","🎉"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 15 GET /api/articles/t11
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+length 3265 sha256 4a2234bf20047467b26ab0b276d28a04d4b7a06a83dde522cbf6744dadab79c6
+starts "{\"article\":{\"slug\":\"t11\",\"title\":\"T11\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"tag0000\",\"tag0001\",\"tag0002\",\"tag0003\",\"tag0004\",\"tag0005\",\"tag0006\",\"tag0007\",\"tag0008\",\"tag0009\",\"tag0010\",\"tag0011\",\""
+(updatedAt against createdAt: =)
+=== 16 GET /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"tags":[""," ","10","9","A","B","a","b","bob","tag0000","tag0001","tag0002","tag0003","tag0004","tag0005","tag0006","tag0007","tag0008","tag0009","tag0010","tag0011","tag0012","tag0013","tag0014","tag0015","tag0016","tag0017","tag0018","tag0019","tag0020","tag0021","tag0022","tag0023","tag0024","tag0025","tag0026","tag0027","tag0028","tag0029","tag0030","tag0031","tag0032","tag0033","tag0034","tag0035","tag0036","tag0037","tag0038","tag0039","tag0040","tag0041","tag0042","tag0043","tag0044","tag0045","tag0046","tag0047","tag0048","tag0049","tag0050","tag0051","tag0052","tag0053","tag0054","tag0055","tag0056","tag0057","tag0058","tag0059","tag0060","tag0061","tag0062","tag0063","tag0064","tag0065","tag0066","tag0067","tag0068","tag0069","tag0070","tag0071","tag0072","tag0073","tag0074","tag0075","tag0076","tag0077","tag0078","tag0079","tag0080","tag0081","tag0082","tag0083","tag0084","tag0085","tag0086","tag0087","tag0088","tag0089","tag0090","tag0091","tag0092","tag0093","tag0094","tag0095","tag0096","tag0097","tag0098","tag0099","tag0100","tag0101","tag0102","tag0103","tag0104","tag0105","tag0106","tag0107","tag0108","tag0109","tag0110","tag0111","tag0112","tag0113","tag0114","tag0115","tag0116","tag0117","tag0118","tag0119","tag0120","tag0121","tag0122","tag0123","tag0124","tag0125","tag0126","tag0127","tag0128","tag0129","tag0130","tag0131","tag0132","tag0133","tag0134","tag0135","tag0136","tag0137","tag0138","tag0139","tag0140","tag0141","tag0142","tag0143","tag0144","tag0145","tag0146","tag0147","tag0148","tag0149","tag0150","tag0151","tag0152","tag0153","tag0154","tag0155","tag0156","tag0157","tag0158","tag0159","tag0160","tag0161","tag0162","tag0163","tag0164","tag0165","tag0166","tag0167","tag0168","tag0169","tag0170","tag0171","tag0172","tag0173","tag0174","tag0175","tag0176","tag0177","tag0178","tag0179","tag0180","tag0181","tag0182","tag0183","tag0184","tag0185","tag0186","tag0187","tag0188","tag0189","tag0190","tag0191","tag0192","tag0193","tag0194","tag0195","tag0196","tag0197","tag0198","tag0199","tag0200","tag0201","tag0202","tag0203","tag0204","tag0205","tag0206","tag0207","tag0208","tag0209","tag0210","tag0211","tag0212","tag0213","tag0214","tag0215","tag0216","tag0217","tag0218","tag0219","tag0220","tag0221","tag0222","tag0223","tag0224","tag0225","tag0226","tag0227","tag0228","tag0229","tag0230","tag0231","tag0232","tag0233","tag0234","tag0235","tag0236","tag0237","tag0238","tag0239","tag0240","tag0241","tag0242","tag0243","tag0244","tag0245","tag0246","tag0247","tag0248","tag0249","tag0250","tag0251","tag0252","tag0253","tag0254","tag0255","tag0256","tag0257","tag0258","tag0259","tag0260","tag0261","tag0262","tag0263","tag0264","tag0265","tag0266","tag0267","tag0268","tag0269","tag0270","tag0271","tag0272","tag0273","tag0274","tag0275","tag0276","tag0277","tag0278","tag0279","tag0280","tag0281","tag0282","tag0283","tag0284","tag0285","tag0286","tag0287","tag0288","tag0289","tag0290","tag0291","tag0292","tag0293","tag0294","tag0295","tag0296","tag0297","tag0298","tag0299","z","ä","中","🎉"]}
+=== 17 GET /api/articles?tag=a
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"t10","title":"T10","description":"d","tagList":["a","bob","z"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"bob","bio":"","image":"","following":false}},{"slug":"t7","title":"T7","description":"d","tagList":["","a"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}},{"slug":"t4","title":"T4","description":"d","tagList":[" ","10","9","A","B","a","b","z","ä","中","🎉"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":3}
+(updatedAt against createdAt: ===)
+=== 18 GET /api/articles?tag=%F0%9F%8E%89
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"t4","title":"T4","description":"d","tagList":[" ","10","9","A","B","a","b","z","ä","中","🎉"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== 19 GET /api/articles?tag=%20
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[{"slug":"t4","title":"T4","description":"d","tagList":[" ","10","9","A","B","a","b","z","ä","中","🎉"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== 20 GET /api/articles?tag=tag0001
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"articles":[{"slug":"t11","title":"T11","description":"d","tagList":["tag0000","tag0001","tag0002","tag0003","tag0004","tag0005","tag0006","tag0007","tag0008","tag0009","tag0010","tag0011","tag0012","tag0013","tag0014","tag0015","tag0016","tag0017","tag0018","tag0019","tag0020","tag0021","tag0022","tag0023","tag0024","tag0025","tag0026","tag0027","tag0028","tag0029","tag0030","tag0031","tag0032","tag0033","tag0034","tag0035","tag0036","tag0037","tag0038","tag0039","tag0040","tag0041","tag0042","tag0043","tag0044","tag0045","tag0046","tag0047","tag0048","tag0049","tag0050","tag0051","tag0052","tag0053","tag0054","tag0055","tag0056","tag0057","tag0058","tag0059","tag0060","tag0061","tag0062","tag0063","tag0064","tag0065","tag0066","tag0067","tag0068","tag0069","tag0070","tag0071","tag0072","tag0073","tag0074","tag0075","tag0076","tag0077","tag0078","tag0079","tag0080","tag0081","tag0082","tag0083","tag0084","tag0085","tag0086","tag0087","tag0088","tag0089","tag0090","tag0091","tag0092","tag0093","tag0094","tag0095","tag0096","tag0097","tag0098","tag0099","tag0100","tag0101","tag0102","tag0103","tag0104","tag0105","tag0106","tag0107","tag0108","tag0109","tag0110","tag0111","tag0112","tag0113","tag0114","tag0115","tag0116","tag0117","tag0118","tag0119","tag0120","tag0121","tag0122","tag0123","tag0124","tag0125","tag0126","tag0127","tag0128","tag0129","tag0130","tag0131","tag0132","tag0133","tag0134","tag0135","tag0136","tag0137","tag0138","tag0139","tag0140","tag0141","tag0142","tag0143","tag0144","tag0145","tag0146","tag0147","tag0148","tag0149","tag0150","tag0151","tag0152","tag0153","tag0154","tag0155","tag0156","tag0157","tag0158","tag0159","tag0160","tag0161","tag0162","tag0163","tag0164","tag0165","tag0166","tag0167","tag0168","tag0169","tag0170","tag0171","tag0172","tag0173","tag0174","tag0175","tag0176","tag0177","tag0178","tag0179","tag0180","tag0181","tag0182","tag0183","tag0184","tag0185","tag0186","tag0187","tag0188","tag0189","tag0190","tag0191","tag0192","tag0193","tag0194","tag0195","tag0196","tag0197","tag0198","tag0199","tag0200","tag0201","tag0202","tag0203","tag0204","tag0205","tag0206","tag0207","tag0208","tag0209","tag0210","tag0211","tag0212","tag0213","tag0214","tag0215","tag0216","tag0217","tag0218","tag0219","tag0220","tag0221","tag0222","tag0223","tag0224","tag0225","tag0226","tag0227","tag0228","tag0229","tag0230","tag0231","tag0232","tag0233","tag0234","tag0235","tag0236","tag0237","tag0238","tag0239","tag0240","tag0241","tag0242","tag0243","tag0244","tag0245","tag0246","tag0247","tag0248","tag0249","tag0250","tag0251","tag0252","tag0253","tag0254","tag0255","tag0256","tag0257","tag0258","tag0259","tag0260","tag0261","tag0262","tag0263","tag0264","tag0265","tag0266","tag0267","tag0268","tag0269","tag0270","tag0271","tag0272","tag0273","tag0274","tag0275","tag0276","tag0277","tag0278","tag0279","tag0280","tag0281","tag0282","tag0283","tag0284","tag0285","tag0286","tag0287","tag0288","tag0289","tag0290","tag0291","tag0292","tag0293","tag0294","tag0295","tag0296","tag0297","tag0298","tag0299"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}],"articlesCount":1}
+(updatedAt against createdAt: =)
+=== 21 PUT /api/articles/t4
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"article":{"slug":"t4","title":"T4","description":"d","body":"changed","tagList":[" ","10","9","A","B","a","b","z","ä","中","🎉"],"createdAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","updatedAt":"DDDD-DD-DDTDD:DD:DD.DDDZ","favorited":false,"favoritesCount":0,"author":{"username":"alice","bio":"","image":"","following":false}}}
+(updatedAt against createdAt: =)
+=== 22 DELETE /api/articles/t4
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+
+(no newline)
+=== 23 GET /api/tags
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+(transfer chunked)
+
+{"tags":[""," ","10","9","A","B","a","b","bob","tag0000","tag0001","tag0002","tag0003","tag0004","tag0005","tag0006","tag0007","tag0008","tag0009","tag0010","tag0011","tag0012","tag0013","tag0014","tag0015","tag0016","tag0017","tag0018","tag0019","tag0020","tag0021","tag0022","tag0023","tag0024","tag0025","tag0026","tag0027","tag0028","tag0029","tag0030","tag0031","tag0032","tag0033","tag0034","tag0035","tag0036","tag0037","tag0038","tag0039","tag0040","tag0041","tag0042","tag0043","tag0044","tag0045","tag0046","tag0047","tag0048","tag0049","tag0050","tag0051","tag0052","tag0053","tag0054","tag0055","tag0056","tag0057","tag0058","tag0059","tag0060","tag0061","tag0062","tag0063","tag0064","tag0065","tag0066","tag0067","tag0068","tag0069","tag0070","tag0071","tag0072","tag0073","tag0074","tag0075","tag0076","tag0077","tag0078","tag0079","tag0080","tag0081","tag0082","tag0083","tag0084","tag0085","tag0086","tag0087","tag0088","tag0089","tag0090","tag0091","tag0092","tag0093","tag0094","tag0095","tag0096","tag0097","tag0098","tag0099","tag0100","tag0101","tag0102","tag0103","tag0104","tag0105","tag0106","tag0107","tag0108","tag0109","tag0110","tag0111","tag0112","tag0113","tag0114","tag0115","tag0116","tag0117","tag0118","tag0119","tag0120","tag0121","tag0122","tag0123","tag0124","tag0125","tag0126","tag0127","tag0128","tag0129","tag0130","tag0131","tag0132","tag0133","tag0134","tag0135","tag0136","tag0137","tag0138","tag0139","tag0140","tag0141","tag0142","tag0143","tag0144","tag0145","tag0146","tag0147","tag0148","tag0149","tag0150","tag0151","tag0152","tag0153","tag0154","tag0155","tag0156","tag0157","tag0158","tag0159","tag0160","tag0161","tag0162","tag0163","tag0164","tag0165","tag0166","tag0167","tag0168","tag0169","tag0170","tag0171","tag0172","tag0173","tag0174","tag0175","tag0176","tag0177","tag0178","tag0179","tag0180","tag0181","tag0182","tag0183","tag0184","tag0185","tag0186","tag0187","tag0188","tag0189","tag0190","tag0191","tag0192","tag0193","tag0194","tag0195","tag0196","tag0197","tag0198","tag0199","tag0200","tag0201","tag0202","tag0203","tag0204","tag0205","tag0206","tag0207","tag0208","tag0209","tag0210","tag0211","tag0212","tag0213","tag0214","tag0215","tag0216","tag0217","tag0218","tag0219","tag0220","tag0221","tag0222","tag0223","tag0224","tag0225","tag0226","tag0227","tag0228","tag0229","tag0230","tag0231","tag0232","tag0233","tag0234","tag0235","tag0236","tag0237","tag0238","tag0239","tag0240","tag0241","tag0242","tag0243","tag0244","tag0245","tag0246","tag0247","tag0248","tag0249","tag0250","tag0251","tag0252","tag0253","tag0254","tag0255","tag0256","tag0257","tag0258","tag0259","tag0260","tag0261","tag0262","tag0263","tag0264","tag0265","tag0266","tag0267","tag0268","tag0269","tag0270","tag0271","tag0272","tag0273","tag0274","tag0275","tag0276","tag0277","tag0278","tag0279","tag0280","tag0281","tag0282","tag0283","tag0284","tag0285","tag0286","tag0287","tag0288","tag0289","tag0290","tag0291","tag0292","tag0293","tag0294","tag0295","tag0296","tag0297","tag0298","tag0299","z","ä","中","🎉"]}
+=== 24 GET /api/articles?tag=b
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+
+{"articles":[],"articlesCount":0}
+=== exit code 0
+=== log
+{"time":"<t>","level":"INFO","msg":"server started","port":<port>,"version":""}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":249}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/users","query":"","ip":"<ip>","status":201,"bytes":243}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":264}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":500,"bytes":121}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":266}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":314}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":264}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":264}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":270}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":91}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":400,"bytes":107}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":277}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"POST","path":"/api/articles","query":"","ip":"<ip>","status":201,"bytes":3265}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/t4","query":"","ip":"<ip>","status":200,"bytes":314}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles/t11","query":"","ip":"<ip>","status":200,"bytes":3265}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":3071}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=a","ip":"<ip>","status":200,"bytes":825}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=%F0%9F%8E%89","ip":"<ip>","status":200,"bytes":324}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=%20","ip":"<ip>","status":200,"bytes":324}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=tag0001","ip":"<ip>","status":200,"bytes":3275}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"PUT","path":"/api/articles/t4","query":"","ip":"<ip>","status":200,"bytes":320}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"DELETE","path":"/api/articles/t4","query":"","ip":"<ip>","status":200,"bytes":0}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/tags","query":"","ip":"<ip>","status":200,"bytes":3071}
+{"time":"<t>","level":"INFO","msg":"accessed","latency":"<d>","method":"GET","path":"/api/articles","query":"tag=b","ip":"<ip>","status":200,"bytes":34}
+{"time":"<t>","level":"INFO","msg":"shutting down server"}
+=== database
+schema sha256 6fcbf56dde1f08d50eb205a02636285c4a2a7fcdc03e2fe2192ba0c8cd3312e5
+user|1|text 5 'alice'|text 17 'alice@example.com'|text 8 'pw-alice'|null 0 NULL|null 0 NULL
+user|2|text 3 'bob'|text 15 'bob@example.com'|text 6 'pw-bob'|null 0 NULL|null 0 NULL
+
+length 7647 sha256 815b2dfc2c5e2d578548c430a5771abc039d0266265ac3f998297cad7b8e35c3
+starts "tag|1|text 0 ''\ntag|2|text 1 'b'\ntag|3|text 1 'B'\ntag|4|text 1 'a'\ntag|5|text 1 'A'\ntag|6|text 2 'ä'\ntag|7|text 1 'z'\ntag|8|text 2 '10'\ntag|9|text 1 '9'\ntag|10|text 1 ' '\ntag|11|text 3 '中'\ntag|12|t"
+article|1|text 2 't1'|text 2 'T1'|text 1 'd'|text 1 'b'|1|0
+article|2|text 2 't3'|text 2 'T3'|text 1 'd'|text 1 'b'|1|0
+article|4|text 2 't5'|text 2 'T5'|text 1 'd'|text 1 'b'|1|0
+article|5|text 2 't6'|text 2 'T6'|text 1 'd'|text 1 'b'|1|0
+article|6|text 2 't7'|text 2 'T7'|text 1 'd'|text 1 'b'|1|0
+article|7|text 3 't10'|text 3 'T10'|text 1 'd'|text 1 'b'|2|0
+article|8|text 3 't11'|text 3 'T11'|text 1 'd'|text 1 'b'|1|0
+article_tag|2|1
+article_tag|6|1
+article_tag|6|4
+article_tag|7|4
+article_tag|7|7
+article_tag|7|13
+article_tag|8|14
+article_tag|8|15
+article_tag|8|16
+article_tag|8|17
+article_tag|8|18
+article_tag|8|19
+article_tag|8|20
+article_tag|8|21
+article_tag|8|22
+article_tag|8|23
+article_tag|8|24
+article_tag|8|25
+article_tag|8|26
+article_tag|8|27
+article_tag|8|28
+article_tag|8|29
+article_tag|8|30
+article_tag|8|31
+article_tag|8|32
+article_tag|8|33
+article_tag|8|34
+article_tag|8|35
+article_tag|8|36
+article_tag|8|37
+article_tag|8|38
+article_tag|8|39
+article_tag|8|40
+article_tag|8|41
+article_tag|8|42
+article_tag|8|43
+article_tag|8|44
+article_tag|8|45
+article_tag|8|46
+article_tag|8|47
+article_tag|8|48
+article_tag|8|49
+article_tag|8|50
+article_tag|8|51
+article_tag|8|52
+article_tag|8|53
+article_tag|8|54
+article_tag|8|55
+article_tag|8|56
+article_tag|8|57
+article_tag|8|58
+article_tag|8|59
+article_tag|8|60
+article_tag|8|61
+article_tag|8|62
+article_tag|8|63
+article_tag|8|64
+article_tag|8|65
+article_tag|8|66
+article_tag|8|67
+article_tag|8|68
+article_tag|8|69
+article_tag|8|70
+article_tag|8|71
+article_tag|8|72
+article_tag|8|73
+article_tag|8|74
+article_tag|8|75
+article_tag|8|76
+article_tag|8|77
+article_tag|8|78
+article_tag|8|79
+article_tag|8|80
+article_tag|8|81
+article_tag|8|82
+article_tag|8|83
+article_tag|8|84
+article_tag|8|85
+article_tag|8|86
+article_tag|8|87
+article_tag|8|88
+article_tag|8|89
+article_tag|8|90
+article_tag|8|91
+article_tag|8|92
+article_tag|8|93
+article_tag|8|94
+article_tag|8|95
+article_tag|8|96
+article_tag|8|97
+article_tag|8|98
+article_tag|8|99
+article_tag|8|100
+article_tag|8|101
+article_tag|8|102
+article_tag|8|103
+article_tag|8|104
+article_tag|8|105
+article_tag|8|106
+article_tag|8|107
+article_tag|8|108
+article_tag|8|109
+article_tag|8|110
+article_tag|8|111
+article_tag|8|112
+article_tag|8|113
+article_tag|8|114
+article_tag|8|115
+article_tag|8|116
+article_tag|8|117
+article_tag|8|118
+article_tag|8|119
+article_tag|8|120
+article_tag|8|121
+article_tag|8|122
+article_tag|8|123
+article_tag|8|124
+article_tag|8|125
+article_tag|8|126
+article_tag|8|127
+article_tag|8|128
+article_tag|8|129
+article_tag|8|130
+article_tag|8|131
+article_tag|8|132
+article_tag|8|133
+article_tag|8|134
+article_tag|8|135
+article_tag|8|136
+article_tag|8|137
+article_tag|8|138
+article_tag|8|139
+article_tag|8|140
+article_tag|8|141
+article_tag|8|142
+article_tag|8|143
+article_tag|8|144
+article_tag|8|145
+article_tag|8|146
+article_tag|8|147
+article_tag|8|148
+article_tag|8|149
+article_tag|8|150
+article_tag|8|151
+article_tag|8|152
+article_tag|8|153
+article_tag|8|154
+article_tag|8|155
+article_tag|8|156
+article_tag|8|157
+article_tag|8|158
+article_tag|8|159
+article_tag|8|160
+article_tag|8|161
+article_tag|8|162
+article_tag|8|163
+article_tag|8|164
+article_tag|8|165
+article_tag|8|166
+article_tag|8|167
+article_tag|8|168
+article_tag|8|169
+article_tag|8|170
+article_tag|8|171
+article_tag|8|172
+article_tag|8|173
+article_tag|8|174
+article_tag|8|175
+article_tag|8|176
+article_tag|8|177
+article_tag|8|178
+article_tag|8|179
+article_tag|8|180
+article_tag|8|181
+article_tag|8|182
+article_tag|8|183
+article_tag|8|184
+article_tag|8|185
+article_tag|8|186
+article_tag|8|187
+article_tag|8|188
+article_tag|8|189
+article_tag|8|190
+article_tag|8|191
+article_tag|8|192
+article_tag|8|193
+article_tag|8|194
+article_tag|8|195
+article_tag|8|196
+article_tag|8|197
+article_tag|8|198
+article_tag|8|199
+article_tag|8|200
+article_tag|8|201
+article_tag|8|202
+article_tag|8|203
+article_tag|8|204
+article_tag|8|205
+article_tag|8|206
+article_tag|8|207
+article_tag|8|208
+article_tag|8|209
+article_tag|8|210
+article_tag|8|211
+article_tag|8|212
+article_tag|8|213
+article_tag|8|214
+article_tag|8|215
+article_tag|8|216
+article_tag|8|217
+article_tag|8|218
+article_tag|8|219
+article_tag|8|220
+article_tag|8|221
+article_tag|8|222
+article_tag|8|223
+article_tag|8|224
+article_tag|8|225
+article_tag|8|226
+article_tag|8|227
+article_tag|8|228
+article_tag|8|229
+article_tag|8|230
+article_tag|8|231
+article_tag|8|232
+article_tag|8|233
+article_tag|8|234
+article_tag|8|235
+article_tag|8|236
+article_tag|8|237
+article_tag|8|238
+article_tag|8|239
+article_tag|8|240
+article_tag|8|241
+article_tag|8|242
+article_tag|8|243
+article_tag|8|244
+article_tag|8|245
+article_tag|8|246
+article_tag|8|247
+article_tag|8|248
+article_tag|8|249
+article_tag|8|250
+article_tag|8|251
+article_tag|8|252
+article_tag|8|253
+article_tag|8|254
+article_tag|8|255
+article_tag|8|256
+article_tag|8|257
+article_tag|8|258
+article_tag|8|259
+article_tag|8|260
+article_tag|8|261
+article_tag|8|262
+article_tag|8|263
+article_tag|8|264
+article_tag|8|265
+article_tag|8|266
+article_tag|8|267
+article_tag|8|268
+article_tag|8|269
+article_tag|8|270
+article_tag|8|271
+article_tag|8|272
+article_tag|8|273
+article_tag|8|274
+article_tag|8|275
+article_tag|8|276
+article_tag|8|277
+article_tag|8|278
+article_tag|8|279
+article_tag|8|280
+article_tag|8|281
+article_tag|8|282
+article_tag|8|283
+article_tag|8|284
+article_tag|8|285
+article_tag|8|286
+article_tag|8|287
+article_tag|8|288
+article_tag|8|289
+article_tag|8|290
+article_tag|8|291
+article_tag|8|292
+article_tag|8|293
+article_tag|8|294
+article_tag|8|295
+article_tag|8|296
+article_tag|8|297
+article_tag|8|298
+article_tag|8|299
+article_tag|8|300
+article_tag|8|301
+article_tag|8|302
+article_tag|8|303
+article_tag|8|304
+article_tag|8|305
+article_tag|8|306
+article_tag|8|307
+article_tag|8|308
+article_tag|8|309
+article_tag|8|310
+article_tag|8|311
+article_tag|8|312
+article_tag|8|313

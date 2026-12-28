@@ -1,0 +1,4 @@
+# PUB with a wrong argument count
+a> CONNECT {}
+a> PUB foo
+a.

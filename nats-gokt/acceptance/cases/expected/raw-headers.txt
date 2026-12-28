@@ -1,0 +1,9 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "+OK"
+a< "+OK"
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< "+OK"
+b< "+OK"
+b< "+OK"
+a< "HMSG foo 1 12 14" "NATS/1.0\r\n\r\nhi\r\n"
+a< "HMSG foo 1 reply 12 12" "NATS/1.0\r\n\r\n\r\n"

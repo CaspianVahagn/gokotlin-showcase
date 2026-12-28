@@ -1,0 +1,7 @@
+second client with the same id: present=true
+first connection open: false
+watcher received 1
+  topic="twin/will" qos=1 "first twin"
+second client received 1
+  topic="twin/t" qos=1 "who gets it"
+first client received 0

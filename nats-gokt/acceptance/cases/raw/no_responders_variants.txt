@@ -1,0 +1,16 @@
+a> CONNECT {"verbose":false,"headers":true,"no_responders":true}
+a> SUB inbox.* 1
+a?
+a> PUB nobody inbox.1 0
+a>
+a?
+a> PUB nobody 0
+a>
+a?
+a> PUB nobody other.1 0
+a>
+a?
+a> SUB somebody 2
+a> PUB somebody inbox.2 0
+a>
+a?

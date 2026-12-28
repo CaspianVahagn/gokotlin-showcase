@@ -1,0 +1,5 @@
+# one broken CONNECT
+open reserved
+send reserved 10 [ s"MQTT" 04 03 003c s"c" ]
+closed reserved
+health

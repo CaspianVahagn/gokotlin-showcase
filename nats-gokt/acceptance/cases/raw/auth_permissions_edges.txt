@@ -1,0 +1,31 @@
+@profile auth
+a> CONNECT {"verbose":false,"user":"alice","pass":"secret"}
+a> SUB orders.* 1
+a> SUB orders.> 2
+a> SUB > 3
+a> SUB * 4
+a> SUB orders.secret 5
+a> SUB orders.a grp 6
+a> SUB _INBOX.a.b.c 7
+a?
+b> CONNECT {"verbose":false,"user":"bob","pass":"pw"}
+b> SUB > 1
+b?
+b> PUB orders.new 1
+b> n
+b> PUB orders.secret 1
+b> s
+b?
+a?
+a> PUB orders 0
+a>
+a> PUB orders.a.b 0
+a>
+a> PUB other 0
+a>
+a> PUB orders.secret.x 0
+a>
+a> PUB orders.ok other.reply 0
+a>
+a?
+b?

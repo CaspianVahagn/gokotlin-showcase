@@ -1,0 +1,4 @@
+<p>Docs live at <a href="https://example.com/docs">https://example.com/docs</a><br>
+next line</p>
+<p>see <a href="https://example.com">https://example.com</a>_foo</p>
+<p><a href="http://www.example.com">www.example.com</a>_bar</p>

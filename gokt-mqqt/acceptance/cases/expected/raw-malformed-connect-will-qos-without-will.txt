@@ -1,0 +1,4 @@
+willqos-without-will open
+willqos-without-will < 20020000
+willqos-without-will < timeout
+health ok

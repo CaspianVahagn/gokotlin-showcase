@@ -1,0 +1,336 @@
+{
+ "about": "Odd values of limit and offset: signs, spaces, bases, separators, overflow, other digits.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A00\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A01\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A02\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A03\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A04\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A05\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A06\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A07\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A08\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A09\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A10\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A11\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles?limit=abc"
+  },
+  {
+   "req": "GET /api/articles?offset=abc"
+  },
+  {
+   "req": "GET /api/articles?limit=0"
+  },
+  {
+   "req": "GET /api/articles?offset=0"
+  },
+  {
+   "req": "GET /api/articles?limit=-0"
+  },
+  {
+   "req": "GET /api/articles?offset=-0"
+  },
+  {
+   "req": "GET /api/articles?limit=-1"
+  },
+  {
+   "req": "GET /api/articles?offset=-1"
+  },
+  {
+   "req": "GET /api/articles?limit=-3"
+  },
+  {
+   "req": "GET /api/articles?offset=-3"
+  },
+  {
+   "req": "GET /api/articles?limit=%2B3"
+  },
+  {
+   "req": "GET /api/articles?offset=%2B3"
+  },
+  {
+   "req": "GET /api/articles?limit=%203"
+  },
+  {
+   "req": "GET /api/articles?offset=%203"
+  },
+  {
+   "req": "GET /api/articles?limit=3%20"
+  },
+  {
+   "req": "GET /api/articles?offset=3%20"
+  },
+  {
+   "req": "GET /api/articles?limit=%20%203"
+  },
+  {
+   "req": "GET /api/articles?offset=%20%203"
+  },
+  {
+   "req": "GET /api/articles?limit=3x"
+  },
+  {
+   "req": "GET /api/articles?offset=3x"
+  },
+  {
+   "req": "GET /api/articles?limit=x3"
+  },
+  {
+   "req": "GET /api/articles?offset=x3"
+  },
+  {
+   "req": "GET /api/articles?limit=3.9"
+  },
+  {
+   "req": "GET /api/articles?offset=3.9"
+  },
+  {
+   "req": "GET /api/articles?limit=.5"
+  },
+  {
+   "req": "GET /api/articles?offset=.5"
+  },
+  {
+   "req": "GET /api/articles?limit=0x5"
+  },
+  {
+   "req": "GET /api/articles?offset=0x5"
+  },
+  {
+   "req": "GET /api/articles?limit=0b11"
+  },
+  {
+   "req": "GET /api/articles?offset=0b11"
+  },
+  {
+   "req": "GET /api/articles?limit=0o7"
+  },
+  {
+   "req": "GET /api/articles?offset=0o7"
+  },
+  {
+   "req": "GET /api/articles?limit=010"
+  },
+  {
+   "req": "GET /api/articles?offset=010"
+  },
+  {
+   "req": "GET /api/articles?limit=1_0"
+  },
+  {
+   "req": "GET /api/articles?offset=1_0"
+  },
+  {
+   "req": "GET /api/articles?limit=1__0"
+  },
+  {
+   "req": "GET /api/articles?offset=1__0"
+  },
+  {
+   "req": "GET /api/articles?limit=_1"
+  },
+  {
+   "req": "GET /api/articles?offset=_1"
+  },
+  {
+   "req": "GET /api/articles?limit=1_"
+  },
+  {
+   "req": "GET /api/articles?offset=1_"
+  },
+  {
+   "req": "GET /api/articles?limit=%2B"
+  },
+  {
+   "req": "GET /api/articles?offset=%2B"
+  },
+  {
+   "req": "GET /api/articles?limit=-"
+  },
+  {
+   "req": "GET /api/articles?offset=-"
+  },
+  {
+   "req": "GET /api/articles?limit=%2B%2B2"
+  },
+  {
+   "req": "GET /api/articles?offset=%2B%2B2"
+  },
+  {
+   "req": "GET /api/articles?limit=%2B-2"
+  },
+  {
+   "req": "GET /api/articles?offset=%2B-2"
+  },
+  {
+   "req": "GET /api/articles?limit=-%202"
+  },
+  {
+   "req": "GET /api/articles?offset=-%202"
+  },
+  {
+   "req": "GET /api/articles?limit=%2B%202"
+  },
+  {
+   "req": "GET /api/articles?offset=%2B%202"
+  },
+  {
+   "req": "GET /api/articles?limit=1e1"
+  },
+  {
+   "req": "GET /api/articles?offset=1e1"
+  },
+  {
+   "req": "GET /api/articles?limit=2%2C5"
+  },
+  {
+   "req": "GET /api/articles?offset=2%2C5"
+  },
+  {
+   "req": "GET /api/articles?limit=12"
+  },
+  {
+   "req": "GET /api/articles?offset=12"
+  },
+  {
+   "req": "GET /api/articles?limit=007"
+  },
+  {
+   "req": "GET /api/articles?offset=007"
+  },
+  {
+   "req": "GET /api/articles?limit=99999999999999999999"
+  },
+  {
+   "req": "GET /api/articles?offset=99999999999999999999"
+  },
+  {
+   "req": "GET /api/articles?limit=-99999999999999999999"
+  },
+  {
+   "req": "GET /api/articles?offset=-99999999999999999999"
+  },
+  {
+   "req": "GET /api/articles?limit=9223372036854775808"
+  },
+  {
+   "req": "GET /api/articles?offset=9223372036854775808"
+  },
+  {
+   "req": "GET /api/articles?limit=-9223372036854775808"
+  },
+  {
+   "req": "GET /api/articles?offset=-9223372036854775808"
+  },
+  {
+   "req": "GET /api/articles?limit=%EF%BC%93"
+  },
+  {
+   "req": "GET /api/articles?offset=%EF%BC%93"
+  },
+  {
+   "req": "GET /api/articles?limit=%D9%A3"
+  },
+  {
+   "req": "GET /api/articles?offset=%D9%A3"
+  },
+  {
+   "req": "GET /api/articles?limit=%0A3"
+  },
+  {
+   "req": "GET /api/articles?offset=%0A3"
+  },
+  {
+   "req": "GET /api/articles?limit=3%0A4"
+  },
+  {
+   "req": "GET /api/articles?offset=3%0A4"
+  },
+  {
+   "req": "GET /api/articles?limit=%093"
+  },
+  {
+   "req": "GET /api/articles?offset=%093"
+  },
+  {
+   "req": "GET /api/articles?limit=%0D%0A3"
+  },
+  {
+   "req": "GET /api/articles?offset=%0D%0A3"
+  },
+  {
+   "req": "GET /api/articles?limit=%20"
+  },
+  {
+   "req": "GET /api/articles?offset=%20"
+  },
+  {
+   "req": "GET /api/articles?limit=%0B3"
+  },
+  {
+   "req": "GET /api/articles?offset=%0B3"
+  },
+  {
+   "req": "GET /api/articles?limit="
+  },
+  {
+   "req": "GET /api/articles?offset="
+  }
+ ]
+}

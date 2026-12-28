@@ -1,0 +1,4 @@
+server name given true, version given true, client id given true
+headers supported true
+round trip: true, error <nil>
+in 1 out 1

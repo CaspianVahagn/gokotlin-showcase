@@ -1,0 +1,15 @@
+# [MQTT-3.3.2-17..20] user properties, content type, response topic, correlation data reach the subscriber; QoS 1 PUBACK
+open sub
+send sub 10 [ s"MQTT" 05 02 003c 00 s"sub" ]
+connack sub 0 00
+send sub 82 [ 0001 00 s"p/+" 01 ]
+expect sub 90 04 0001 00 01
+open pub
+send pub 10 [ s"MQTT" 05 02 003c 00 s"pub" ]
+connack pub 0 00
+send pub 30 [ s"p/0" [ 26 s"k" s"v" 26 s"k" s"w" 03 s"text/plain" ] "qos 0" ]
+expect sub 30 [ s"p/0" [ 03 s"text/plain" 26 s"k" s"v" 26 s"k" s"w" ] "qos 0" ]
+send pub 32 [ s"p/1" 0001 [ 01 01 08 s"reply/1" 09 0002 "id" ] "qos 1" ]
+expect pub 40 02 0001
+expect sub 32 [ s"p/1" 0001 [ 01 01 08 s"reply/1" 09 0002 "id" ] "qos 1" ]
+send sub 40 02 0001

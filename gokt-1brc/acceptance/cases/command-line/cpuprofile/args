@@ -1,0 +1,2 @@
+-cpuprofile={dir}/cpu.prof
+{input}

@@ -1,0 +1,4 @@
+# unknown op closes the connection
+a> CONNECT {}
+a> FOO bar
+a.

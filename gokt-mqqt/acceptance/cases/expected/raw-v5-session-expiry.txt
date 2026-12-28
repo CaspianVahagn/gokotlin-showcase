@@ -1,0 +1,12 @@
+s open
+s < CONNACK present=0 reason=00
+s < 900400010001
+s < closed
+pub open
+pub < 20020000
+pub < 40020001
+s2 open
+s2 < CONNACK present=1 reason=00
+s2 < 001300046e6577730001007768696c652061776179
+s3 open
+s3 < CONNACK present=0 reason=00

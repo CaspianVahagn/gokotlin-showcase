@@ -1,0 +1,19 @@
+# + and #, and [MQTT-4.7.2-1]: a filter that starts with a wildcard does not match a $ topic
+open sub
+send sub 10 [ s"MQTT" 04 02 003c s"sub" ]
+expect sub 20 02 00 00
+send sub 82 [ 0001 s"+/b" 00 ]
+expect sub 90 03 0001 00
+send sub 82 [ 0002 s"x/#" 00 ]
+expect sub 90 03 0002 00
+open pub
+send pub 10 [ s"MQTT" 04 02 003c s"pub" ]
+expect pub 20 02 00 00
+send pub 30 [ s"a/b" "plus" ]
+expect sub 30 [ s"a/b" "plus" ]
+send pub 30 [ s"x/y/z" "hash" ]
+expect sub 30 [ s"x/y/z" "hash" ]
+send pub 30 [ s"x" "hash matches the parent" ]
+expect sub 30 [ s"x" "hash matches the parent" ]
+send pub 30 [ s"$X/b" "dollar" ]
+silent sub 300ms

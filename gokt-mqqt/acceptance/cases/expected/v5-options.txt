@@ -1,0 +1,23 @@
+suback [1 1]
+publish "opt/nolocal": reason 0x00
+publish "opt/local": reason 0x00
+publisher that subscribes received 1
+  topic="opt/local" qos=1 "own"
+publish "opt/ret": reason 0x00
+suback [1]
+retain handling 2 received 0
+publish "opt/ret": reason 0x00
+retain as published received 1
+  topic="opt/ret" qos=1 "live retained" retained
+suback [1]
+retain handling 1, new subscription received 1
+  topic="opt/ret" qos=1 "live retained" retained
+suback [1]
+retain handling 1, existing subscription received 0
+suback [1]
+retain handling 0, existing subscription received 1
+  topic="opt/ret" qos=1 "live retained" retained
+suback [1] true
+publish "opt/id/x": reason 0x00
+subscription identifier received 1
+  topic="opt/id/x" qos=1 "with identifier" subscription-id=268435455

@@ -1,0 +1,2 @@
+a> CONNECT {"verbose":false,"no_responders":true}
+a.

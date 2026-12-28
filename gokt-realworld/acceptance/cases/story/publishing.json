@@ -1,0 +1,217 @@
+{
+ "about": "Users write, edit, tag, favourite, comment on and delete articles; lists and feeds are read in between.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"carol\",\"email\":\"carol@example.com\",\"password\":\"pw-carol\"}}",
+   "save": {
+    "carol": "token"
+   }
+  },
+  {
+   "req": "PUT /api/user",
+   "body": "{\"user\":{\"bio\":\"Dragon \\\"trainer\\\" & writer <alice>\",\"image\":\"https://img.example/a.png?s=1&t=2\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/profiles/alice/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/profiles/alice/follow",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/profiles/bob/follow",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/tags"
+  },
+  {
+   "req": "GET /api/articles"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"How to train your dragon\",\"description\":\"Ever wonder how?\",\"body\":\"It takes a Jacobian.\\nAnd \\\"patience\\\".\\tMuch of it.\",\"tagList\":[\"dragons\",\"training\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Cooking for one\",\"description\":\"small meals\",\"body\":\"eggs\",\"tagList\":[\"food\",\"training\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Dragons at night\",\"description\":\"part two\",\"body\":\"quiet\",\"tagList\":[\"dragons\",\"night\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"No tags here\",\"description\":\"plain\",\"body\":\"text\"}}",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/how-to-train-your-dragon/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/how-to-train-your-dragon/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/cooking-for-one/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/dragons-at-night/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/how-to-train-your-dragon",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/how-to-train-your-dragon"
+  },
+  {
+   "req": "POST /api/articles/how-to-train-your-dragon/comments",
+   "body": "{\"comment\":{\"body\":\"First!\"}}",
+   "auth": "bob",
+   "save": {
+    "c1": "comment.id"
+   }
+  },
+  {
+   "req": "POST /api/articles/how-to-train-your-dragon/comments",
+   "body": "{\"comment\":{\"body\":\"Second, with <b>markup</b> & ampersand\"}}",
+   "auth": "carol",
+   "save": {
+    "c2": "comment.id"
+   }
+  },
+  {
+   "req": "POST /api/articles/how-to-train-your-dragon/comments",
+   "body": "{\"comment\":{\"body\":\"Thanks both\"}}",
+   "auth": "alice",
+   "save": {
+    "c3": "comment.id"
+   }
+  },
+  {
+   "req": "GET /api/articles/how-to-train-your-dragon/comments"
+  },
+  {
+   "req": "GET /api/articles/how-to-train-your-dragon/comments",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/how-to-train-your-dragon/comments",
+   "auth": "alice"
+  },
+  {
+   "req": "PUT /api/articles/how-to-train-your-dragon",
+   "body": "{\"article\":{\"title\":\"How to train your dragon, again\",\"description\":\"revised\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/articles/how-to-train-your-dragon"
+  },
+  {
+   "req": "GET /api/articles/how-to-train-your-dragon-again",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/how-to-train-your-dragon-again/comments",
+   "auth": "carol"
+  },
+  {
+   "req": "PUT /api/articles/how-to-train-your-dragon-again",
+   "body": "{\"article\":{\"body\":\"Rewritten body\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/how-to-train-your-dragon-again/comments/{{c2}}",
+   "auth": "carol"
+  },
+  {
+   "req": "DELETE /api/articles/how-to-train-your-dragon-again/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles?favorited=bob",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles?author=alice",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles?tag=training"
+  },
+  {
+   "req": "DELETE /api/articles/cooking-for-one",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles",
+   "auth": "alice"
+  },
+  {
+   "req": "GET /api/tags"
+  },
+  {
+   "req": "GET /api/articles?favorited=alice"
+  },
+  {
+   "req": "DELETE /api/profiles/alice/follow",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/profiles/alice",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "carol"
+  }
+ ],
+ "dump": "ids"
+}

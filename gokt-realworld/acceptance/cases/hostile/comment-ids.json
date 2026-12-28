@@ -1,0 +1,361 @@
+{
+ "about": "Odd comment ids in the path, first by a stranger, then by the author.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Mine\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/01",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/+1",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%201",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1%20",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%0A1",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1abc",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/abc1",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/0x1",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1_0",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1.5",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/-1",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/0",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/99999999999999999999",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/9223372036854775807",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/-9223372036854775808",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%EF%BC%91",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%2B",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/-",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/_1",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1__1",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%091",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1%2F2",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/mine/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "nopause": true
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1%20OR%201=1",
+   "auth": "bob"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/01",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/+1",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%201",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1%20",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%0A1",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1abc",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/abc1",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/0x1",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1_0",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1.5",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/-1",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/0",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/99999999999999999999",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/9223372036854775807",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/-9223372036854775808",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%EF%BC%91",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%2B",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/-",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/_1",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1__1",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/%091",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1%2F2",
+   "auth": "alice"
+  },
+  {
+   "req": "DELETE /api/articles/mine/comments/1%20OR%201=1",
+   "auth": "alice"
+  }
+ ],
+ "dump": "ids"
+}

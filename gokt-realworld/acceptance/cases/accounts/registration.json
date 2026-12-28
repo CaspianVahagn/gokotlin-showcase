@@ -1,0 +1,178 @@
+{
+ "about": "Valid and invalid registrations, duplicate names and e-mail addresses.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{}}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":null}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "null"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"x\",\"password\":\"p\"}}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"email\":\"a@b.c\"}}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"\",\"email\":\"\",\"password\":\"\"}}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"other\",\"email\":\"alice@example.com\",\"password\":\"z\"}}"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"second@example.com\",\"password\":\"z\"}}",
+   "save": {
+    "alice2": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"ALICE\",\"email\":\"Alice@example.com\",\"password\":\"pw-ALICE\"}}",
+   "save": {
+    "ALICE": "token"
+   }
+  },
+  {
+   "req": "GET /api/profiles/alice"
+  },
+  {
+   "req": "GET /api/profiles/ALICE"
+  },
+  {
+   "req": "GET /api/profiles/Alice"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\" \",\"email\":\" \",\"password\":\" \"}}",
+   "save": {
+    "blank": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"O'Brien \\\"Bob\\\" <x>&\",\"email\":\"o'brien@example.com\",\"password\":\"p'w\\\"\\\\\"}}",
+   "save": {
+    "ob": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"Zoë 日本 🎉\",\"email\":\"zoë@exämple.com\",\"password\":\"pässwörd🔑\"}}",
+   "save": {
+    "zoe": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"x'; DROP TABLE users;--\",\"email\":\"' OR 1=1 --\",\"password\":\"' OR ''='\"}}",
+   "save": {
+    "inj": "token"
+   }
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"zoë@exämple.com\",\"password\":\"pässwörd🔑\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"' OR 1=1 --\",\"password\":\"' OR ''='\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"' OR 1=1 --\",\"password\":\"wrong\"}}"
+  },
+  {
+   "req": "GET /api/user",
+   "auth": "zoe"
+  },
+  {
+   "req": "GET /api/user",
+   "auth": "ob"
+  },
+  {
+   "req": "GET /api/user",
+   "auth": "blank"
+  },
+  {
+   "req": "GET /api/profiles/Zo%C3%AB%20%E6%97%A5%E6%9C%AC%20%F0%9F%8E%89"
+  },
+  {
+   "req": "GET /api/profiles/O%27Brien%20%22Bob%22%20%3Cx%3E%26"
+  },
+  {
+   "req": "GET /api/profiles/%20"
+  },
+  {
+   "req": "GET /api/profiles/a%2Fb"
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"a/b\",\"email\":\"slash@example.com\",\"password\":\"pw-a/b\"}}",
+   "save": {
+    "a/b": "token"
+   }
+  },
+  {
+   "req": "GET /api/profiles/a%2Fb"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"ALICE@example.com\",\"password\":\"pw-alice\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"alice@example.com \",\"password\":\"pw-alice\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"alice@example.com\",\"password\":\"PW-alice\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"nobody@example.com\",\"password\":\"x\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"email\":\"a\"}}"
+  },
+  {
+   "req": "POST /api/users/login",
+   "body": "{\"user\":{\"password\":\"a\"}}"
+  }
+ ],
+ "dump": "ids"
+}

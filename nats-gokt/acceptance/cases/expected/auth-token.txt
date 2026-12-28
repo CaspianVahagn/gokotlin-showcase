@@ -1,0 +1,5 @@
+token: allowed, own message 1
+token in the url: allowed, own message 1
+wrong token: refused: nats: Authorization Violation
+no token: refused: nats: Authorization Violation
+user and password: refused: nats: Authorization Violation

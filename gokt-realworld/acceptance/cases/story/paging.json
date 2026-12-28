@@ -1,0 +1,348 @@
+{
+ "about": "Thirteen articles by three authors, read through every filter with limit and offset.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"carol\",\"email\":\"carol@example.com\",\"password\":\"pw-carol\"}}",
+   "save": {
+    "carol": "token"
+   }
+  },
+  {
+   "req": "POST /api/profiles/alice/follow",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/profiles/bob/follow",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 0\",\"description\":\"desc 0\",\"body\":\"body 0\",\"tagList\":[\"go\",\"kotlin\",\"sql\",\"web\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 1\",\"description\":\"desc 1\",\"body\":\"body 1\",\"tagList\":[\"go\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 2\",\"description\":\"desc 2\",\"body\":\"body 2\",\"tagList\":[\"kotlin\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 3\",\"description\":\"desc 3\",\"body\":\"body 3\",\"tagList\":[\"go\",\"kotlin\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 4\",\"description\":\"desc 4\",\"body\":\"body 4\",\"tagList\":[\"kotlin\",\"sql\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 5\",\"description\":\"desc 5\",\"body\":\"body 5\",\"tagList\":[\"go\",\"sql\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 6\",\"description\":\"desc 6\",\"body\":\"body 6\",\"tagList\":[\"go\",\"kotlin\",\"sql\",\"web\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 7\",\"description\":\"desc 7\",\"body\":\"body 7\",\"tagList\":[\"go\",\"kotlin\",\"sql\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 8\",\"description\":\"desc 8\",\"body\":\"body 8\",\"tagList\":[\"kotlin\",\"web\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 9\",\"description\":\"desc 9\",\"body\":\"body 9\",\"tagList\":[\"go\",\"web\"]}}",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 10\",\"description\":\"desc 10\",\"body\":\"body 10\",\"tagList\":[\"kotlin\",\"sql\",\"web\"]}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 11\",\"description\":\"desc 11\",\"body\":\"body 11\",\"tagList\":[\"go\",\"kotlin\",\"web\"]}}",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"Post number 12\",\"description\":\"desc 12\",\"body\":\"body 12\",\"tagList\":[\"go\",\"kotlin\",\"sql\",\"web\"]}}",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/post-number-0/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/post-number-0/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/post-number-1/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/post-number-1/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/post-number-2/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/post-number-2/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/post-number-3/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/post-number-3/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/post-number-4/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/post-number-5/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/post-number-6/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/post-number-7/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/post-number-7/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/post-number-8/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/post-number-8/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/post-number-8/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/post-number-9/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/post-number-10/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/post-number-11/favorite",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/post-number-11/favorite",
+   "auth": "bob"
+  },
+  {
+   "req": "POST /api/articles/post-number-11/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "POST /api/articles/post-number-12/favorite",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles"
+  },
+  {
+   "req": "GET /api/articles?limit=5"
+  },
+  {
+   "req": "GET /api/articles?limit=5&offset=5"
+  },
+  {
+   "req": "GET /api/articles?limit=5&offset=10"
+  },
+  {
+   "req": "GET /api/articles?limit=5&offset=12"
+  },
+  {
+   "req": "GET /api/articles?limit=5&offset=13"
+  },
+  {
+   "req": "GET /api/articles?offset=12"
+  },
+  {
+   "req": "GET /api/articles?limit=1&offset=0"
+  },
+  {
+   "req": "GET /api/articles?limit=13"
+  },
+  {
+   "req": "GET /api/articles?limit=14"
+  },
+  {
+   "req": "GET /api/articles?limit=100000"
+  },
+  {
+   "req": "GET /api/articles?limit=9223372036854775807"
+  },
+  {
+   "req": "GET /api/articles?offset=9223372036854775807"
+  },
+  {
+   "req": "GET /api/articles?tag=go"
+  },
+  {
+   "req": "GET /api/articles?tag=go&limit=2&offset=2"
+  },
+  {
+   "req": "GET /api/articles?tag=kotlin&author=bob"
+  },
+  {
+   "req": "GET /api/articles?tag=sql&favorited=carol"
+  },
+  {
+   "req": "GET /api/articles?author=alice&favorited=bob"
+  },
+  {
+   "req": "GET /api/articles?tag=web&author=alice&favorited=bob&limit=1&offset=1"
+  },
+  {
+   "req": "GET /api/articles?author=carol"
+  },
+  {
+   "req": "GET /api/articles?author=nobody"
+  },
+  {
+   "req": "GET /api/articles?favorited=nobody"
+  },
+  {
+   "req": "GET /api/articles?tag=GO"
+  },
+  {
+   "req": "GET /api/articles?author=Alice"
+  },
+  {
+   "req": "GET /api/articles?tag=go&tag=sql"
+  },
+  {
+   "req": "GET /api/articles?limit=2&limit=9"
+  },
+  {
+   "req": "GET /api/articles?author=alice&limit=3&offset=4"
+  },
+  {
+   "req": "GET /api/articles?favorited=carol&limit=4"
+  },
+  {
+   "req": "GET /api/articles?tag=%25"
+  },
+  {
+   "req": "GET /api/articles?tag=g_"
+  },
+  {
+   "req": "GET /api/articles?author=alice%27%20OR%20%271%27%3D%271"
+  },
+  {
+   "req": "GET /api/articles?tag=go%27%3B%20DROP%20TABLE%20articles%3B--"
+  },
+  {
+   "req": "GET /api/articles?favorited=%22"
+  },
+  {
+   "req": "GET /api/articles?TAG=go"
+  },
+  {
+   "req": "GET /api/articles?tag=go;limit=1"
+  },
+  {
+   "req": "GET /api/articles?limit=3;offset=1&offset=1"
+  },
+  {
+   "req": "GET /api/articles?tag=%zz&limit=2"
+  },
+  {
+   "req": "GET /api/articles?tag=+go"
+  },
+  {
+   "req": "GET /api/articles?unknown=1&limit=2"
+  },
+  {
+   "req": "GET /api/articles/feed",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed?limit=4",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed?limit=4&offset=4",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed?limit=4&offset=12",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed?offset=13",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed?limit=0",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed?offset=-1",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles/feed?tag=go&limit=20",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/articles?limit=3",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles?tag=go&limit=3",
+   "auth": "carol"
+  },
+  {
+   "req": "GET /api/tags"
+  }
+ ],
+ "dump": "ids"
+}

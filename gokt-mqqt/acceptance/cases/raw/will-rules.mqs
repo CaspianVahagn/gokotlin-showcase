@@ -1,0 +1,25 @@
+mqtt w
+send w 82 [ 0001 s"wr/#" 02 ]
+recv w
+# a second CONNECT is a protocol error: the connection is closed and the will goes out
+open twice
+send twice 10 [ s"MQTT" 04 0e 003c s"twice" s"wr/twice" s"second connect" ]
+recv twice
+send twice 10 [ s"MQTT" 04 02 003c s"twice" ]
+closed twice
+recv w
+send w 40 02 0001
+# a malformed packet publishes the will too
+open bad
+send bad 10 [ s"MQTT" 04 06 003c s"bad" s"wr/bad" s"malformed" ]
+recv bad
+send bad 00 00
+closed bad
+recv w
+# keep alive timeout publishes the will
+open idle
+send idle 10 [ s"MQTT" 04 06 0001 s"idle" s"wr/idle" s"timed out" ]
+recv idle
+closed idle
+recv w
+silent w 200ms

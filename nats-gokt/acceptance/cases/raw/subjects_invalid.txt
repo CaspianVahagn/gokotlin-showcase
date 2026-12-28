@@ -1,0 +1,9 @@
+a> CONNECT {"verbose":true,"pedantic":false}
+a> SUB a..b 1
+a> SUB .a 2
+a> SUB a. 3
+a> SUB a.>.b 4
+a> SUB . 5
+a> SUB a.b* 6
+a> SUB *.> 7
+a?

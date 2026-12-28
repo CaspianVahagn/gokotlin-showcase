@@ -1,0 +1,112 @@
+{
+ "about": "A space outside ASCII before the number in limit, offset and a comment id.",
+ "steps": [
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"pw-alice\"}}",
+   "save": {
+    "alice": "token"
+   }
+  },
+  {
+   "req": "POST /api/users",
+   "body": "{\"user\":{\"username\":\"bob\",\"email\":\"bob@example.com\",\"password\":\"pw-bob\"}}",
+   "save": {
+    "bob": "token"
+   }
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A0\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A1\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A2\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A3\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles",
+   "body": "{\"article\":{\"title\":\"A4\",\"description\":\"d\",\"body\":\"b\"}}",
+   "auth": "alice"
+  },
+  {
+   "req": "POST /api/articles/a0/comments",
+   "body": "{\"comment\":{\"body\":\"target\"}}",
+   "auth": "alice",
+   "save": {
+    "c1": "comment.id"
+   }
+  },
+  {
+   "req": "GET /api/articles?limit=%C2%A03"
+  },
+  {
+   "req": "GET /api/articles?offset=%C2%A03"
+  },
+  {
+   "req": "DELETE /api/articles/a0/comments/%C2%A0{{c1}}",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles?limit=%C2%853"
+  },
+  {
+   "req": "GET /api/articles?offset=%C2%853"
+  },
+  {
+   "req": "DELETE /api/articles/a0/comments/%C2%85{{c1}}",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles?limit=%E1%9A%803"
+  },
+  {
+   "req": "GET /api/articles?offset=%E1%9A%803"
+  },
+  {
+   "req": "DELETE /api/articles/a0/comments/%E1%9A%80{{c1}}",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles?limit=%E2%80%803"
+  },
+  {
+   "req": "GET /api/articles?offset=%E2%80%803"
+  },
+  {
+   "req": "DELETE /api/articles/a0/comments/%E2%80%80{{c1}}",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles?limit=%E2%80%AF3"
+  },
+  {
+   "req": "GET /api/articles?offset=%E2%80%AF3"
+  },
+  {
+   "req": "DELETE /api/articles/a0/comments/%E2%80%AF{{c1}}",
+   "auth": "bob"
+  },
+  {
+   "req": "GET /api/articles?limit=%E3%80%803"
+  },
+  {
+   "req": "GET /api/articles?offset=%E3%80%803"
+  },
+  {
+   "req": "DELETE /api/articles/a0/comments/%E3%80%80{{c1}}",
+   "auth": "bob"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+<p>“Double” and ‘single’ quotes, “nested ‘inside’ double”.
+Apostrophes: it’s, don’t, the ’90s, rock ’n’ roll, James’ book, O’Neill.
+Dashes – and — and —- and -, ranges 1–2.
+Ellipsis… and …. and ..
+Angle «quoted» and « spaced ».
+6'2&quot; tall, 5&quot; disc.
+“Unclosed quote, and one closed” here’.
+“already curly” «guillemets»
+日本&quot;引用&quot;語 and é’é.
+“<strong>bold inside</strong>” and <strong>“quote inside”</strong> and <em>‘x’</em>.
+<code>&quot;code&quot; -- ...</code> stays.
+<a href="/a" title="title -- with ...">“link”</a>
+<span title="a -- b">“raw”</span>
+'
+&quot;</p>

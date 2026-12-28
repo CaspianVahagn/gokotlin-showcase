@@ -1,0 +1,34 @@
+<div onclick="alert(1)">
+*not emphasis inside a block*
+</div>
+<script>
+document.write("<h1>x</h1>")
+</script>
+<p>Inline <span style="x">html</span> and <!-- comment --> and <![CDATA[x]]> and <?php echo 1 ?> and <!DOCTYPE html>.</p>
+<p><a href="javascript:alert(1)">js</a><br />
+<a href="JavaScript:alert(1)">JS</a><br />
+<a href="vbscript:x">vb</a><br />
+<a href="file:///etc/passwd">file</a><br />
+<a href="data:text/html;base64,PHNjcmlwdD4=">data</a><br />
+<a href="data:image/png;base64,iVBOR">png</a><br />
+<a href="data:image/gif;base64,R0lG">gif</a><br />
+<a href="data:image/svg+xml;base64,PHN2Zz4=">svg</a><br />
+<a href="javascript:alert(1)">entity</a><br />
+<a href="javascript:alert(1)">hex</a><br />
+<a href="%6Aavascript:alert(1)">percent</a><br />
+<a href="javascript:alert(1)">space</a><br />
+[tab](java	script:alert(1))<br />
+<img src="javascript:alert(1)" alt="img" /><br />
+<a href="javascript:alert(1)">javascript:alert(1)</a><br />
+<a href="DATA:text/html,x">DATA:text/html,x</a><br />
+<a href="javascript:void(0)">ref</a><br />
+<a href="/a%22b'c%3Cd%3Ee">quote</a><br />
+<a href="/u" title="&quot;&lt;script&gt;&quot;">title</a><br />
+<img src="/i.png" alt="alt em" /></p>
+<p><a href="javascript:x">raw</a></p>
+<textarea>
+_kept_
+</textarea>
+<pre>
+  pre  &amp;
+</pre>

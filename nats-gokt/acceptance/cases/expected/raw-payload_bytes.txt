@@ -1,0 +1,6 @@
+a< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+b< INFO {client_id=* client_ip=* go=* headers=true host=* max_payload=1048576 port=* proto=1 server_id=* version=*}
+a< "MSG bin 1 8" "\x00\x01\xff\xfe\r\n\r\n\r\n"
+a< "MSG bin 1 6" "PING\r\n\r\n"
+a< "MSG bin 1 reply.to 0" "\r\n"
+a< "MSG bin 1 65536" len=65538 sha256=9d276b00ac06b22ff45afb3b3aac8cdd0c8a23d48ec34adb08bffd65d0de03a5

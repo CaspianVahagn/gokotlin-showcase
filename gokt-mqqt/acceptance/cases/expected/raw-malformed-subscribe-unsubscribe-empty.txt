@@ -1,0 +1,4 @@
+c6 open
+c6 < 20020000
+c6 < closed
+health ok

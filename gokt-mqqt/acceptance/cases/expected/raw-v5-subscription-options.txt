@@ -1,0 +1,11 @@
+me open
+me < CONNACK present=0 reason=00
+me < 900400010000
+me silent
+me < 900400020000
+me < 311000046b65657000666c6167206b657074
+me < 900400030000
+me silent
+other open
+other < CONNACK present=0 reason=00
+me < 301b00036f776e020b0766726f6d20616e6f7468657220636c69656e74

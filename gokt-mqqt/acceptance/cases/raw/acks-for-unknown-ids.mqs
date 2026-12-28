@@ -1,0 +1,13 @@
+mqtt c
+send c 40 02 0007
+send c 50 02 0007
+drain c 300ms
+send c 62 02 0009
+drain c 300ms
+send c 70 02 0007
+silent c 200ms
+send c c000
+recv c
+send c e000
+closed c
+health

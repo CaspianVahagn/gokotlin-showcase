@@ -1,0 +1,3 @@
+badutf open
+badutf < closed
+health ok

@@ -1,0 +1,17 @@
+rootProject.name = "gokt-physics"
+
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        // only the gokotlin modules come from JitPack (it is asked for nothing else)
+        maven("https://jitpack.io") { content { includeGroupAndSubgroups("com.github.CaspianVahagn") } }
+    }
+    resolutionStrategy {
+        eachPlugin {
+            // JitPack serves the plugin as the module com.github.CaspianVahagn.gokotlin:gradle-plugin; this works whether or not it also serves the plugin marker
+            if (requested.id.id == "io.github.caspianvahagn.gokotlin") {
+                useModule("com.github.CaspianVahagn.gokotlin:gradle-plugin:${requested.version}")
+            }
+        }
+    }
+}
