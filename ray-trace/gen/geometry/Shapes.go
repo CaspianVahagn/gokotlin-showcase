@@ -102,7 +102,7 @@ func (pl Plane) HashCode() int {
 //line ../../src/main/kotlin/geometry/Shapes.kt:26:1
 	result = result*31 + rt.HashDouble(pl.Offset)
 //line ../../src/main/kotlin/geometry/Shapes.kt:26:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/geometry/Shapes.kt:26:1

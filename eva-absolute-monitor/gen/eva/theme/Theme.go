@@ -89,7 +89,7 @@ func (rg *Rgb) HashCode() int {
 //line ../../../src/main/kotlin/eva/theme/Theme.kt:4:1
 	result = result*31 + rt.HashInt(rg.A)
 //line ../../../src/main/kotlin/eva/theme/Theme.kt:4:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/theme/Theme.kt:4:1
@@ -283,7 +283,7 @@ func (p *Palette) HashCode() int {
 //line ../../../src/main/kotlin/eva/theme/Theme.kt:75:1
 	result = result*31 + p.Info.HashCode()
 //line ../../../src/main/kotlin/eva/theme/Theme.kt:75:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/theme/Theme.kt:75:1

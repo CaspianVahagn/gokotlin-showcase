@@ -227,7 +227,7 @@ func (pa *Panels) HashCode() int {
 //line ../../../src/main/kotlin/eva/settings/Settings.kt:42:1
 	result = result*31 + rt.HashBool(pa.Status)
 //line ../../../src/main/kotlin/eva/settings/Settings.kt:42:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/settings/Settings.kt:42:1
@@ -329,7 +329,7 @@ func (s *Settings) HashCode() int {
 //line ../../../src/main/kotlin/eva/settings/Settings.kt:74:1
 	result = result*31 + rt.HashCode(rt.OrEmptyMap(s.Splits))
 //line ../../../src/main/kotlin/eva/settings/Settings.kt:74:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/settings/Settings.kt:74:1

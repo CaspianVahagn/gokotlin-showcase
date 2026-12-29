@@ -104,7 +104,7 @@ func (p *ProcQuery) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Procs.kt:14:1
 	result = result*31 + rt.HashBool(p.Tree)
 //line ../../../src/main/kotlin/eva/sys/Procs.kt:14:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/sys/Procs.kt:14:1
@@ -163,7 +163,7 @@ func (p *ProcRow) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Procs.kt:32:1
 	result = result*31 + rt.HashInt(p.Depth)
 //line ../../../src/main/kotlin/eva/sys/Procs.kt:32:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/sys/Procs.kt:32:1

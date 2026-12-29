@@ -105,7 +105,7 @@ func (s Strike) HashCode() int {
 //line ../../src/main/kotlin/tracer/World.kt:20:1
 	result = result*31 + rt.HashCode(s.Thing)
 //line ../../src/main/kotlin/tracer/World.kt:20:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/tracer/World.kt:20:1

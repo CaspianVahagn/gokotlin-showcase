@@ -7,7 +7,6 @@ const val SHARE_PREFIX = "\$share/"
  * A topic name of a PUBLISH ([MQTT-4.7.1-1]: no wildcards, [MQTT-4.7.3-1]: at least one character). Wrapping the string costs
  * nothing at run time (a Go named string type); it says "this one was validated".
  */
-@JvmInline
 value class TopicName private constructor(val value: String) {
     /**
      * Whether the name is the broker's own ([MQTT-4.7.2-1] is about every `$` name, only `$SYS` is reserved for the server):

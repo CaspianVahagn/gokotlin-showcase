@@ -113,7 +113,7 @@ func (v Vec3) HashCode() int {
 //line ../../src/main/kotlin/geometry/Vec3.kt:13:1
 	result = result*31 + rt.HashDouble(v.Z)
 //line ../../src/main/kotlin/geometry/Vec3.kt:13:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/geometry/Vec3.kt:13:1

@@ -167,7 +167,7 @@ func (a *Area) HashCode() int {
 //line ../../../src/main/kotlin/eva/hud/Geometry.kt:4:1
 	result = result*31 + rt.HashFloat(a.H)
 //line ../../../src/main/kotlin/eva/hud/Geometry.kt:4:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/hud/Geometry.kt:4:1

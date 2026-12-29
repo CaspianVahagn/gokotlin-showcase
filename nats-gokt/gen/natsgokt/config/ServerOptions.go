@@ -70,7 +70,7 @@ func (s *ServerOptions) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:9:1
 	result = result*31 + rt.HashLong(int64(s.DrainTimeout))
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:9:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:9:1
@@ -141,7 +141,7 @@ func (l *Limits) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:25:1
 	result = result*31 + rt.HashBool(l.NoFastProducerStall)
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:25:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:25:1
@@ -191,7 +191,7 @@ func (a *AuthOptions) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:42:1
 	result = result*31 + rt.HashCode(a.Tokens)
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:42:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:42:1
@@ -236,7 +236,7 @@ func (u *UserAuth) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:46:1
 	result = result*31 + u.Permissions.HashCode()
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:46:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:46:1
@@ -278,7 +278,7 @@ func (t *TokenAuth) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:48:1
 	result = result*31 + t.Permissions.HashCode()
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:48:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:48:1
@@ -322,7 +322,7 @@ func (p *Permissions) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:51:1
 	result = result*31 + p.Subscribe.HashCode()
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:51:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:51:1
@@ -364,7 +364,7 @@ func (s *SubjectRules) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:53:1
 	result = result*31 + rt.HashCode(s.Deny)
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:53:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:53:1
@@ -415,7 +415,7 @@ func (s *StoreOptions) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:56:1
 	result = result*31 + rt.HashLong(int64(s.BatchDelay))
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:56:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:56:1
@@ -470,7 +470,7 @@ func (s *StreamConfig) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:64:1
 	result = result*31 + rt.HashCode(s.Consumers)
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:64:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:64:1
@@ -525,7 +525,7 @@ func (c *ConsumerConfig) HashCode() int {
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:74:1
 	result = result*31 + rt.HashCode(c.Start)
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:74:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/natsgokt/config/ServerOptions.kt:74:1

@@ -61,7 +61,7 @@ func (i Impact) HashCode() int {
 //line ../../../src/main/kotlin/physics/engine/World.kt:13:1
 	result = result*31 + rt.HashDouble(i.Speed)
 //line ../../../src/main/kotlin/physics/engine/World.kt:13:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/engine/World.kt:13:1

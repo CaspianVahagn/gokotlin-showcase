@@ -100,7 +100,7 @@ func (k *KillConfirm) HashCode() int {
 //line ../../../src/main/kotlin/eva/App.kt:50:1
 	result = result*31 + rt.HashInt(k.Step)
 //line ../../../src/main/kotlin/eva/App.kt:50:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/App.kt:50:1
@@ -147,7 +147,7 @@ func (n *Notice) HashCode() int {
 //line ../../../src/main/kotlin/eva/App.kt:52:1
 	result = result*31 + rt.HashBool(n.Ok)
 //line ../../../src/main/kotlin/eva/App.kt:52:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/App.kt:52:1

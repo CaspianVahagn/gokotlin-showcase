@@ -20,24 +20,24 @@ const SHARE_PREFIX = "$share/"
 // nothing at run time (a Go named string type); it says "this one was validated".
 type TopicName string
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:11:31
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:10:31
 func newTopicName(value string) TopicName {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:11:43
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:10:43
 	return TopicName(value)
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:11:43
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:10:43
 func (t TopicName) Value() string {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:11:43
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:10:43
 	return string(t)
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:13:1
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:12:1
 
 // Whether the name is the broker's own ([MQTT-4.7.2-1] is about every `$` name, only `$SYS` is reserved for the server):
 // a prefix in any case, as mochi-mqtt tests it. The first test keeps the publish path at one byte for every other topic.
 func (t TopicName) IsSystem() bool {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:16:104
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:15:104
 	return strings.HasPrefix(t.Value(), string('$')) && strutil.HasPrefixIgnoreCase(t.Value(), "$SYS")
 }
 
@@ -61,26 +61,26 @@ func (t TopicName) Equals(other any) bool {
 	return ok && string(t) == string(o)
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:18:1
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:17:1
 
 // The validated name, or `null` for a name that a PUBLISH must not carry.
 func TopicNameOf(s string) *TopicName {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:20:45
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:19:45
 	if String_isValidTopicName(s) {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:20:67
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:19:67
 		return rt.Ptr(newTopicName(s))
 	}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:20:85
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:19:85
 	return nil
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:24:1
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:23:1
 func String_isValidTopicName(s string) bool {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:24:94
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:23:94
 	return len(s) != 0 && strings.IndexRune(s, '+') < 0 && strings.IndexRune(s, '#') < 0
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:25:1
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:24:1
 
 // A validated topic filter, with the share group of a `$share/<group>/<filter>` subscription split off.
 type TopicFilter struct {
@@ -92,149 +92,149 @@ type TopicFilter struct {
 	ShareGroup *string
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:27:27
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:26:27
 func newTopicFilter(raw string, filter string, shareGroup *string) *TopicFilter {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:27:27
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:26:27
 	return &TopicFilter{Raw: raw, Filter: filter, ShareGroup: shareGroup}
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:35:27
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:34:27
 func (t *TopicFilter) IsShared() bool {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:35:53
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:34:53
 	return t.ShareGroup != nil
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:36:31
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:35:31
 func (t *TopicFilter) HasWildcards() bool {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:36:91
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:35:91
 	return strings.IndexRune(t.Filter, '+') >= 0 || strings.IndexRune(t.Filter, '#') >= 0
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:38:14
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:37:14
 func (t *TopicFilter) String() string {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:38:42
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:37:42
 	return t.Raw
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:40:1
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:39:1
 
 // Parses and validates [s]; `null` for an invalid filter ([MQTT-4.7.1-2], [MQTT-4.7.1-3], [MQTT-4.8.2-1], [MQTT-4.8.2-2]).
 func TopicFilterParse(s string) *TopicFilter {
 	if !strings.HasPrefix(s, SHARE_PREFIX) {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:43:57
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:42:57
 		if String_isValidFilter(s) {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:43:76
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:42:76
 			return newTopicFilter(s, s, nil)
 		}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:43:105
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:42:105
 		return nil
 	}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:44:13
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:43:13
 	slash := strutil.IndexFrom(s, string('/'), len(SHARE_PREFIX))
 	if slash < 0 {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:45:28
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:44:28
 		return nil
 	}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:46:13
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:45:13
 	group := s[len(SHARE_PREFIX):slash]
 	filter := s[slash+1:]
 	if len(group) == 0 || strings.IndexRune(group, '+') >= 0 || strings.IndexRune(group, '#') >= 0 || !String_isValidFilter(filter) {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:48:115
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:47:115
 		return nil
 	}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:49:13
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:48:13
 	return newTopicFilter(s, filter, rt.Ptr(group))
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:53:1
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:52:1
 
 // `+` takes a whole level, `#` a whole last level.
 func String_isValidFilter(s string) bool {
 	if len(s) == 0 {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:56:20
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:55:20
 		return false
 	}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:57:5
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:56:5
 	start := 0
 	for {
 		slash := strutil.IndexFrom(s, string('/'), start)
 		var end int
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:60:23
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:59:23
 		if slash < 0 {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:60:34
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:59:34
 			end = len(s)
 		} else {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:60:46
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:59:46
 			end = slash
 		}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:61:9
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:60:9
 		level := s[start:end]
 		if len(level) > 1 && (strings.IndexRune(level, '+') >= 0 || strings.IndexRune(level, '#') >= 0) {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:62:87
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:61:87
+			return false
+		}
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:62:13
+		if level == "#" && slash >= 0 {
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:62:41
 			return false
 		}
 //line ../../../src/main/kotlin/mqqt/topic/Topics.kt:63:13
-		if level == "#" && slash >= 0 {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:63:41
-			return false
-		}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:64:13
 		if slash < 0 {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:64:24
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:63:24
 			return true
 		}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:65:9
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:64:9
 		start = slash + 1
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:68:1
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:67:1
 
 // Whether [filter] matches [topic] (a single check, for the ACL and the hooks; the trie does the bulk matching).
 func Matches(filter string, topic string) bool {
 	// [MQTT-4.7.2-1]
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:71:9
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:70:9
 	if strings.HasPrefix(topic, string('$')) && (strings.HasPrefix(filter, string('+')) || strings.HasPrefix(filter, string('#'))) {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:71:86
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:70:86
 		return false
 	}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:72:5
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:71:5
 	f := 0
 	t := 0
 	for {
 		fs := strutil.IndexFrom(filter, string('/'), f)
 		var fe int
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:76:22
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:75:22
 		if fs < 0 {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:76:37
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:75:37
 			fe = len(filter)
 		} else {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:76:49
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:75:49
 			fe = fs
 		}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:77:9
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:76:9
 		fl := filter[f:fe]
 		if fl == "#" {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:78:24
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:77:24
 			return true
 		}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:79:9
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:78:9
 		ts := strutil.IndexFrom(topic, string('/'), t)
 		var te int
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:80:22
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:79:22
 		if ts < 0 {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:80:36
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:79:36
 			te = len(topic)
 		} else {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:80:48
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:79:48
 			te = ts
 		}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:81:13
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:80:13
 		if fl != "+" && fl != topic[t:te] {
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:81:56
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:80:56
 			return false
 		}
-//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:82:13
+//line ../../../src/main/kotlin/mqqt/topic/Topics.kt:81:13
 		if fs < 0 || ts < 0 {
 			// both end here, or the filter goes on with a last "#" that also matches the parent level ("a/#" matches "a")
 			return fs < 0 && ts < 0 || ts < 0 && filter[fs+1:] == "#"

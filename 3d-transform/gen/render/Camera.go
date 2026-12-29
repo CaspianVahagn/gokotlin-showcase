@@ -39,7 +39,7 @@ func (p Pixel) HashCode() int {
 //line ../../src/main/kotlin/render/Camera.kt:7:1
 	result = result*31 + rt.HashDouble(p.Near)
 //line ../../src/main/kotlin/render/Camera.kt:7:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/render/Camera.kt:7:1

@@ -56,7 +56,7 @@ func (s Spring) HashCode() int {
 //line ../../../src/main/kotlin/physics/engine/Contact.kt:19:1
 	result = result*31 + rt.HashDouble(s.GiveWay)
 //line ../../../src/main/kotlin/physics/engine/Contact.kt:19:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/engine/Contact.kt:19:1

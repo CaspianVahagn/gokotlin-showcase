@@ -85,7 +85,7 @@ func (v Vec2) HashCode() int {
 //line ../../../src/main/kotlin/physics/engine/Vec2.kt:8:1
 	result = result*31 + rt.HashDouble(v.Y)
 //line ../../../src/main/kotlin/physics/engine/Vec2.kt:8:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/engine/Vec2.kt:8:1
@@ -163,7 +163,7 @@ func (r Rot) HashCode() int {
 //line ../../../src/main/kotlin/physics/engine/Vec2.kt:31:1
 	result = result*31 + rt.HashDouble(r.S)
 //line ../../../src/main/kotlin/physics/engine/Vec2.kt:31:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/engine/Vec2.kt:31:1

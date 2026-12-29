@@ -48,7 +48,7 @@ func (i Index) HashCode() int {
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:16:1
 	result = result*31 + rt.HashInt(i.Stop)
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:16:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:16:1
@@ -245,7 +245,7 @@ func (s SingleLineValue) HashCode() int {
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:67:1
 	result = result*31 + rt.HashInt(s.Stop)
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:67:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:67:1
@@ -1235,7 +1235,7 @@ func (s Segment) HashCode() int {
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:466:1
 	result = result*31 + rt.HashBool(s.ForceNewline)
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:466:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/goktmark/text/Value.kt:466:1

@@ -1,7 +1,6 @@
 package mqqt.codec
 
 /** A packet identifier of a QoS 1/2 PUBLISH, SUBSCRIBE or UNSUBSCRIBE: 1..65535 ([MQTT-2.3.1-1]). */
-@JvmInline
 value class PacketId(val value: Int) {
     override fun toString(): String = "#$value"
 }

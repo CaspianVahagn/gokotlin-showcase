@@ -102,7 +102,7 @@ func (b Bounce) HashCode() int {
 //line ../../src/main/kotlin/tracer/Scatter.kt:56:1
 	result = result*31 + rt.HashDouble(b.Density)
 //line ../../src/main/kotlin/tracer/Scatter.kt:56:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/tracer/Scatter.kt:56:1

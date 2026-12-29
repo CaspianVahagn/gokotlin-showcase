@@ -107,7 +107,7 @@ func (m *Material) HashCode() int {
 //line ../../src/main/kotlin/tracer/Material.kt:15:1
 	result = result*31 + rt.HashBool(m.Metal)
 //line ../../src/main/kotlin/tracer/Material.kt:15:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/tracer/Material.kt:15:1

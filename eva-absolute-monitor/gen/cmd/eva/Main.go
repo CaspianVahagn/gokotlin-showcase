@@ -97,7 +97,7 @@ func (o *Options) HashCode() int {
 //line ../../../src/main/kotlin/eva/Main.kt:40:1
 	result = result*31 + rt.HashDouble(o.ScanProgress)
 //line ../../../src/main/kotlin/eva/Main.kt:40:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/Main.kt:40:1

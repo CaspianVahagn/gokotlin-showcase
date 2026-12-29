@@ -1209,7 +1209,7 @@ func (b Block) HashCode() int {
 //line ../../../src/main/kotlin/goktmark/parser/Parser.kt:698:1
 	result = result*31 + rt.HashCode(b.Parser)
 //line ../../../src/main/kotlin/goktmark/parser/Parser.kt:698:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/goktmark/parser/Parser.kt:698:1

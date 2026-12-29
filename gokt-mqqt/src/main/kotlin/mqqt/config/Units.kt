@@ -4,7 +4,6 @@ import go.time.Duration
 import gokotlin.concurrent.hours
 
 /** A size in bytes: `256.KiB`, `1.MiB`. A Go `int64` at run time. */
-@JvmInline
 value class ByteSize(val bytes: Long) : Comparable<ByteSize> {
     override fun compareTo(other: ByteSize): Int = bytes.compareTo(other.bytes)
 

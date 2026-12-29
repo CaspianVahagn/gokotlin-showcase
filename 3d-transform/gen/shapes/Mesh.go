@@ -53,7 +53,7 @@ func (c Color) HashCode() int {
 //line ../../src/main/kotlin/shapes/Mesh.kt:9:1
 	result = result*31 + rt.HashDouble(c.B)
 //line ../../src/main/kotlin/shapes/Mesh.kt:9:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/shapes/Mesh.kt:9:1
@@ -95,7 +95,7 @@ func (v Vertex) HashCode() int {
 //line ../../src/main/kotlin/shapes/Mesh.kt:16:1
 	result = result*31 + v.Normal.HashCode()
 //line ../../src/main/kotlin/shapes/Mesh.kt:16:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/shapes/Mesh.kt:16:1
@@ -139,7 +139,7 @@ func (t Triangle) HashCode() int {
 //line ../../src/main/kotlin/shapes/Mesh.kt:19:1
 	result = result*31 + t.Color.HashCode()
 //line ../../src/main/kotlin/shapes/Mesh.kt:19:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/shapes/Mesh.kt:19:1

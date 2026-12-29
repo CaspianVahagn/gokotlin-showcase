@@ -50,7 +50,7 @@ func (f *Fire) HashCode() int {
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:11:1
 	result = result*31 + rt.HashDouble(f.Charge)
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:11:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:11:1
@@ -182,7 +182,7 @@ func (p PieceView) HashCode() int {
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:17:1
 	result = result*31 + rt.HashBool(p.Asleep)
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:17:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:17:1
@@ -220,7 +220,7 @@ func (h Hit) HashCode() int {
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:35:1
 	result = result*31 + rt.HashDouble(h.Speed)
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:35:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/sim/Snapshot.kt:35:1

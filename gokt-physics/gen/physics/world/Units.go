@@ -145,7 +145,7 @@ func (s Span) HashCode() int {
 //line ../../../src/main/kotlin/physics/world/Units.kt:21:1
 	result = result*31 + rt.HashDouble(s.To)
 //line ../../../src/main/kotlin/physics/world/Units.kt:21:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/world/Units.kt:21:1
@@ -181,7 +181,7 @@ func (s Size) HashCode() int {
 //line ../../../src/main/kotlin/physics/world/Units.kt:26:1
 	result = result*31 + rt.HashDouble(s.Height)
 //line ../../../src/main/kotlin/physics/world/Units.kt:26:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/world/Units.kt:26:1

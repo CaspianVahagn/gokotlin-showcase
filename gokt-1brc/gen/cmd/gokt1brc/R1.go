@@ -50,7 +50,7 @@ func (r *r1Stats) HashCode() int {
 //line ../../../src/main/kotlin/R1.kt:11:1
 	result = result*31 + rt.HashLong(r.Count)
 //line ../../../src/main/kotlin/R1.kt:11:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/R1.kt:11:1

@@ -135,7 +135,7 @@ func (q Quaternion) HashCode() int {
 //line ../../src/main/kotlin/space/Quaternion.kt:13:1
 	result = result*31 + q.V.HashCode()
 //line ../../src/main/kotlin/space/Quaternion.kt:13:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/space/Quaternion.kt:13:1
@@ -336,7 +336,7 @@ func (a Arc) HashCode() int {
 //line ../../src/main/kotlin/space/Quaternion.kt:77:1
 	result = result*31 + a.B.HashCode()
 //line ../../src/main/kotlin/space/Quaternion.kt:77:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/space/Quaternion.kt:77:1

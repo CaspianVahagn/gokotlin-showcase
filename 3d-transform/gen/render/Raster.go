@@ -74,7 +74,7 @@ func (c corner) HashCode() int {
 //line ../../src/main/kotlin/render/Raster.kt:21:1
 	result = result*31 + c.Normal.HashCode()
 //line ../../src/main/kotlin/render/Raster.kt:21:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/render/Raster.kt:21:1

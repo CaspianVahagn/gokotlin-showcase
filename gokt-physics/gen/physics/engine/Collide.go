@@ -49,7 +49,7 @@ func (t Touch) HashCode() int {
 //line ../../../src/main/kotlin/physics/engine/Collide.kt:14:1
 	result = result*31 + rt.HashInt(t.Id)
 //line ../../../src/main/kotlin/physics/engine/Collide.kt:14:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/engine/Collide.kt:14:1

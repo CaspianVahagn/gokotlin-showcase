@@ -144,7 +144,7 @@ func (c *CpuTimes) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:46:1
 	result = result*31 + rt.HashDouble(c.Total)
 //line ../../../src/main/kotlin/eva/sys/Model.kt:46:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:46:1
@@ -260,7 +260,7 @@ func (m *MemInfo) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:63:1
 	result = result*31 + rt.HashLong(m.SwapUsed)
 //line ../../../src/main/kotlin/eva/sys/Model.kt:63:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:63:1
@@ -322,7 +322,7 @@ func (d *DiskInfo) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:78:1
 	result = result*31 + rt.HashLong(d.Used)
 //line ../../../src/main/kotlin/eva/sys/Model.kt:78:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:78:1
@@ -373,7 +373,7 @@ func (n *NetIface) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:88:1
 	result = result*31 + rt.HashLong(n.TotalDown)
 //line ../../../src/main/kotlin/eva/sys/Model.kt:88:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:88:1
@@ -448,7 +448,7 @@ func (p *ProcInfo) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:90:1
 	result = result*31 + rt.HashLong(p.Started)
 //line ../../../src/main/kotlin/eva/sys/Model.kt:90:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:90:1
@@ -546,7 +546,7 @@ func (s *Snapshot) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
 	result = result*31 + rt.HashInt(s.MyUid)
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1

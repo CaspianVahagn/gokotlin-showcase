@@ -15,36 +15,36 @@ import (
 // A size in bytes: `256.KiB`, `1.MiB`. A Go `int64` at run time.
 type ByteSize int64
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:8:21
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:7:21
 func NewByteSize(bytes int64) ByteSize {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:8:22
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:7:22
 	return ByteSize(bytes)
 }
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:8:22
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:7:22
 func (b ByteSize) Bytes() int64 {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:8:22
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:7:22
 	return int64(b)
 }
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:9:14
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:8:14
 func (b ByteSize) CompareTo(other ByteSize) int {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:9:80
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:8:80
 	return cmp.Compare(b.Bytes(), other.Bytes())
 }
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:11:14
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:10:14
 func (b ByteSize) String() string {
 	if b.Bytes() >= mib && b.Bytes()%mib == 0 {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:12:46
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:11:46
 		return strconv.FormatInt(b.Bytes()/mib, 10) + " MiB"
 	}
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:13:9
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:12:9
 	if b.Bytes() >= kib && b.Bytes()%kib == 0 {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:13:46
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:12:46
 		return strconv.FormatInt(b.Bytes()/kib, 10) + " KiB"
 	}
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:14:17
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:13:17
 	return strconv.FormatInt(b.Bytes(), 10) + " B"
 }
 
@@ -62,34 +62,34 @@ func (b ByteSize) Equals(other any) bool {
 	return ok && int64(b) == int64(o)
 }
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:18:15
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:17:15
 const kib int64 = 1024
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:19:15
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:18:15
 const mib int64 = 1024 * 1024
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:21:32
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:20:32
 func Int_getBytes(i int) ByteSize {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:21:58
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:20:58
 	return NewByteSize(int64(i))
 }
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:22:30
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:21:30
 func Int_getKiB(i int) ByteSize {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:22:64
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:21:64
 	return NewByteSize(int64(i) * 1024)
 }
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:23:30
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:22:30
 func Int_getMiB(i int) ByteSize {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:23:72
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:22:72
 	return NewByteSize(int64(i) * 1024 * 1024)
 }
 
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:24:1
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:23:1
 
 // Days, next to `gokotlin.concurrent`'s `seconds` ... `hours`.
 func Int_getDays(i int) time.Duration {
-//line ../../../src/main/kotlin/mqqt/config/Units.kt:26:56
+//line ../../../src/main/kotlin/mqqt/config/Units.kt:25:56
 	return time.Hour * time.Duration(i*24)
 }

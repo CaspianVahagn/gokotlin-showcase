@@ -51,7 +51,7 @@ func (r *r8Stats) HashCode() int {
 //line ../../../src/main/kotlin/R8.kt:14:1
 	result = result*31 + rt.HashLong(r.Count)
 //line ../../../src/main/kotlin/R8.kt:14:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/R8.kt:14:1
@@ -189,7 +189,7 @@ func (p *Part) HashCode() int {
 //line ../../../src/main/kotlin/R8.kt:76:1
 	result = result*31 + rt.HashLong(p.Size)
 //line ../../../src/main/kotlin/R8.kt:76:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/R8.kt:76:1

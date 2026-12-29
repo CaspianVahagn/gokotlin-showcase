@@ -52,7 +52,7 @@ func (s Size) HashCode() int {
 //line ../../src/main/kotlin/tracer/Picture.kt:14:1
 	result = result*31 + rt.HashInt(s.Height)
 //line ../../src/main/kotlin/tracer/Picture.kt:14:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/tracer/Picture.kt:14:1

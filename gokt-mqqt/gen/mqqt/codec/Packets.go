@@ -13,21 +13,21 @@ import (
 // A packet identifier of a QoS 1/2 PUBLISH, SUBSCRIBE or UNSUBSCRIBE: 1..65535 ([MQTT-2.3.1-1]).
 type PacketId int
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:5:21
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:4:21
 func NewPacketId(value int) PacketId {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:5:22
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:4:22
 	return PacketId(value)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:5:22
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:4:22
 func (p PacketId) Value() int {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:5:22
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:4:22
 	return int(p)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:6:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:5:14
 func (p PacketId) String() string {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:6:48
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:5:48
 	return "#" + strconv.Itoa(p.Value())
 }
 
@@ -45,7 +45,7 @@ func (p PacketId) Equals(other any) bool {
 	return ok && int(p) == int(o)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:8:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:7:1
 
 // The MQTT control packets, one class per type: decoded by [PacketReader], written by [encode].
 type Packet interface {
@@ -53,41 +53,41 @@ type Packet interface {
 	Type() PacketType
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 type PacketBase struct {
 	self Packet
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 func InitPacket(p *PacketBase) {}
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 func (p *PacketBase) isPacket() {}
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 func (p *PacketBase) selfOrPanic() Packet {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 	if p.self == nil {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 		panic(rt.UninitializedBase("Packet", "PacketBase", "SetPacketSelf"))
 	}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 	return p.self
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 func SetPacketSelf(p *PacketBase, self Packet) {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 	p.self = self
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 func init() {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:10:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:9:1
 	rt.RegisterClassName(new(PacketBase), "Packet")
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:13:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:12:1
 
 // The last will of a CONNECT (3.1.2.5 / 3.1.3.3).
 type Will struct {
@@ -98,49 +98,49 @@ type Will struct {
 	Properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:16
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:16
 func NewWill(topic string, payload []int8, qos Qos, retain bool, properties *Properties) *Will {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:16
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:16
 	return &Will{Topic: topic, Payload: payload, Qos: qos, Retain: retain, Properties: properties}
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 func (w *Will) Copy(topic string, payload []int8, qos Qos, retain bool, properties *Properties) *Will {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	return NewWill(topic, payload, qos, retain, properties)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 func (w *Will) String() string {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	return "Will(topic=" + w.Topic + ", payload=" + rt.ToString(w.Payload) + ", qos=" + w.Qos.String() + ", retain=" + strconv.FormatBool(w.Retain) + ", properties=" + rt.ToString(rt.IfaceOrNil[any](w.Properties)) + ")"
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 func (w *Will) HashCode() int {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	result := rt.HashString(w.Topic)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	result = result*31 + rt.HashCode(w.Payload)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	result = result*31 + rt.HashInt(int(w.Qos))
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	result = result*31 + rt.HashBool(w.Retain)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	result = result*31 + rt.HashCode(w.Properties)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
-	return result
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
+	return int(int32(result))
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 func (w *Will) Equals(other any) bool {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	o, ok := other.(*Will)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:15:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:14:1
 	return ok && (w == o || w.Topic == o.Topic && rt.SameArray(w.Payload, o.Payload) && w.Qos == o.Qos && w.Retain == o.Retain && w.Properties == o.Properties)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 type Connect struct {
 	PacketBase
 	Version  ProtocolVersion
@@ -155,77 +155,77 @@ type Connect struct {
 	Properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:19
 func NewConnect(version ProtocolVersion, clientId string, clean bool, keepAlive int, username *string, password []int8, will *Will, properties *Properties) *Connect {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:19
 	c := &Connect{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:19
 	c.PacketBase.self = c
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	InitPacket(&c.PacketBase)
 	c.Version = version
 	c.ClientId = clientId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:27:5
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:26:5
 	c.Clean = clean
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:29:5
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:28:5
 	c.KeepAlive = keepAlive
 	c.Username = username
 	c.Password = password
 	c.Will = will
 	c.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:19
 	return c
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:35:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:34:35
 func (c *Connect) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:35:61
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:34:61
 	return PacketTypeConnect
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 func (c *Connect) Copy(version ProtocolVersion, clientId string, clean bool, keepAlive int, username *string, password []int8, will *Will, properties *Properties) *Connect {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	return NewConnect(version, clientId, clean, keepAlive, username, password, will, properties)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 func (c *Connect) String() string {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	return "Connect(version=" + c.Version.String() + ", clientId=" + c.ClientId + ", clean=" + strconv.FormatBool(c.Clean) + ", keepAlive=" + strconv.Itoa(c.KeepAlive) + ", username=" + rt.StrString(c.Username) + ", password=" + rt.ToStringNull(c.Password) + ", will=" + rt.ToString(rt.IfaceOrNil[any](c.Will)) + ", properties=" + rt.ToString(rt.IfaceOrNil[any](c.Properties)) + ")"
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 func (c *Connect) HashCode() int {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	result := rt.HashInt(int(c.Version))
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	result = result*31 + rt.HashString(c.ClientId)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	result = result*31 + rt.HashBool(c.Clean)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	result = result*31 + rt.HashInt(c.KeepAlive)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	result = result*31 + rt.HashPtr(c.Username, rt.HashString)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	result = result*31 + rt.HashCodeNull(c.Password)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	result = result*31 + rt.HashRef(c.Will)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	result = result*31 + rt.HashCode(c.Properties)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
-	return result
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
+	return int(int32(result))
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 func (c *Connect) Equals(other any) bool {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	o, ok := other.(*Connect)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:23:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:22:1
 	return ok && (c == o || c.Version == o.Version && c.ClientId == o.ClientId && c.Clean == o.Clean && c.KeepAlive == o.KeepAlive && rt.EqPtr(c.Username, o.Username) && rt.SameArray(c.Password, o.Password) && rt.EqualsRef(c.Will, o.Will) && c.Properties == o.Properties)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:38:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:37:1
 type ConnAck struct {
 	PacketBase
 	SessionPresent bool
@@ -233,24 +233,24 @@ type ConnAck struct {
 	Properties     *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:38:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:37:14
 func NewConnAck(sessionPresent bool, reason ReasonCode, properties *Properties) *ConnAck {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:38:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:37:14
 	c := &ConnAck{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:38:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:37:14
 	c.PacketBase.self = c
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:38:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:37:1
 	InitPacket(&c.PacketBase)
 	c.SessionPresent = sessionPresent
 	c.Reason = reason
 	c.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:38:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:37:14
 	return c
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:43:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:42:35
 func (c *ConnAck) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:43:61
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:42:61
 	return PacketTypeConnAck
 }
 
@@ -266,73 +266,73 @@ type Publish struct {
 	Properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:19
 func NewPublish(topic string, payload []int8, qos Qos, retain bool, dup bool, packetId *PacketId, properties *Properties) *Publish {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:19
 	p := &Publish{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:19
 	p.PacketBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	InitPacket(&p.PacketBase)
 	p.Topic = topic
 	p.Payload = payload
 	p.Qos = qos
 	p.Retain = retain
 	p.Dup = dup
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:53:5
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:52:5
 	p.PacketId = packetId
 	p.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:19
 	return p
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:56:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:55:35
 func (p *Publish) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:56:61
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:55:61
 	return PacketTypePublish
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 func (p *Publish) Copy(topic string, payload []int8, qos Qos, retain bool, dup bool, packetId *PacketId, properties *Properties) *Publish {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	return NewPublish(topic, payload, qos, retain, dup, packetId, properties)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 func (p *Publish) String() string {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	return "Publish(topic=" + p.Topic + ", payload=" + rt.ToString(p.Payload) + ", qos=" + p.Qos.String() + ", retain=" + strconv.FormatBool(p.Retain) + ", dup=" + strconv.FormatBool(p.Dup) + ", packetId=" + rt.Str(p.PacketId) + ", properties=" + rt.ToString(rt.IfaceOrNil[any](p.Properties)) + ")"
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 func (p *Publish) HashCode() int {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	result := rt.HashString(p.Topic)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	result = result*31 + rt.HashCode(p.Payload)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	result = result*31 + rt.HashInt(int(p.Qos))
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	result = result*31 + rt.HashBool(p.Retain)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	result = result*31 + rt.HashBool(p.Dup)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	result = result*31 + rt.HashPtr(p.PacketId, PacketId.HashCode)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	result = result*31 + rt.HashCode(p.Properties)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
-	return result
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
+	return int(int32(result))
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 func (p *Publish) Equals(other any) bool {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	o, ok := other.(*Publish)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:46:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:45:1
 	return ok && (p == o || p.Topic == o.Topic && rt.SameArray(p.Payload, o.Payload) && p.Qos == o.Qos && p.Retain == o.Retain && p.Dup == o.Dup && rt.EqPtr(p.PacketId, o.PacketId) && p.Properties == o.Properties)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:58:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:57:1
 
 // The four acknowledgements of the QoS 1/2 flows: a packet id, a reason (5.0) and properties (5.0).
 type Ack interface {
@@ -343,45 +343,45 @@ type Ack interface {
 	Packet
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 type AckBase struct {
 	PacketBase
 	self Ack
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 func InitAck(a *AckBase) {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 	InitPacket(&a.PacketBase)
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 func (a *AckBase) isAck() {}
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 func (a *AckBase) selfOrPanic() Ack {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 	if a.self == nil {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 		panic(rt.UninitializedBase("Ack", "AckBase", "SetAckSelf"))
 	}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 	return a.self
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 func SetAckSelf(a *AckBase, self Ack) {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 	a.self = self
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 func init() {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:60:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:59:1
 	rt.RegisterClassName(new(AckBase), "Ack")
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:1
 type PubAck struct {
 	AckBase
 	packetId   PacketId
@@ -389,47 +389,47 @@ type PubAck struct {
 	properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:13
 func NewPubAck(packetId PacketId, reason ReasonCode, properties *Properties) *PubAck {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:13
 	p := &PubAck{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:13
 	p.AckBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:13
 	p.PacketBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:1
 	InitAck(&p.AckBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:23
 	p.packetId = packetId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:56
 	p.reason = reason
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:110
 	p.properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:13
 	return p
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:23
 func (p *PubAck) PacketId() PacketId {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:23
 	return p.packetId
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:56
 func (p *PubAck) Reason() ReasonCode {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:56
 	return p.reason
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:110
 func (p *PubAck) Properties() *Properties {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:65:110
 	return p.properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:67:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:35
 func (p *PubAck) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:67:60
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:66:60
 	return PacketTypePubAck
 }
 
@@ -440,47 +440,47 @@ type PubRec struct {
 	properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:13
 func NewPubRec(packetId PacketId, reason ReasonCode, properties *Properties) *PubRec {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:13
 	p := &PubRec{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:13
 	p.AckBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:13
 	p.PacketBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:1
 	InitAck(&p.AckBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:23
 	p.packetId = packetId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:56
 	p.reason = reason
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:110
 	p.properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:13
 	return p
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:23
 func (p *PubRec) PacketId() PacketId {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:23
 	return p.packetId
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:56
 func (p *PubRec) Reason() ReasonCode {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:56
 	return p.reason
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:110
 func (p *PubRec) Properties() *Properties {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:69:110
 	return p.properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:71:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:35
 func (p *PubRec) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:71:60
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:70:60
 	return PacketTypePubRec
 }
 
@@ -491,47 +491,47 @@ type PubRel struct {
 	properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:13
 func NewPubRel(packetId PacketId, reason ReasonCode, properties *Properties) *PubRel {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:13
 	p := &PubRel{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:13
 	p.AckBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:13
 	p.PacketBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:1
 	InitAck(&p.AckBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:23
 	p.packetId = packetId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:56
 	p.reason = reason
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:110
 	p.properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:13
 	return p
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:23
 func (p *PubRel) PacketId() PacketId {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:23
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:23
 	return p.packetId
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:56
 func (p *PubRel) Reason() ReasonCode {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:56
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:56
 	return p.reason
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:110
 func (p *PubRel) Properties() *Properties {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:110
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:73:110
 	return p.properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:75:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:35
 func (p *PubRel) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:75:60
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:74:60
 	return PacketTypePubRel
 }
 
@@ -542,101 +542,101 @@ type PubComp struct {
 	properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:14
 func NewPubComp(packetId PacketId, reason ReasonCode, properties *Properties) *PubComp {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:14
 	p := &PubComp{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:14
 	p.AckBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:14
 	p.PacketBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:1
 	InitAck(&p.AckBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:24
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:24
 	p.packetId = packetId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:57
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:57
 	p.reason = reason
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:111
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:111
 	p.properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:14
 	return p
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:24
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:24
 func (p *PubComp) PacketId() PacketId {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:24
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:24
 	return p.packetId
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:57
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:57
 func (p *PubComp) Reason() ReasonCode {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:57
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:57
 	return p.reason
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:111
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:111
 func (p *PubComp) Properties() *Properties {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:111
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:77:111
 	return p.properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:79:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:35
 func (p *PubComp) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:79:61
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:78:61
 	return PacketTypePubComp
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:81:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:80:1
 
 // MQTT 5 retain handling of a subscription (3.8.3.1).
 type RetainHandling int
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:1
 const (
 	RetainHandlingSendOnSubscribe RetainHandling = iota
 	RetainHandlingSendOnNewSubscribe
 	RetainHandlingDoNotSend
 )
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:1
 var RetainHandlingEntries = []RetainHandling{RetainHandlingSendOnSubscribe, RetainHandlingSendOnNewSubscribe, RetainHandlingDoNotSend}
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:1
 var retainHandlingNames = [...]string{"SendOnSubscribe", "SendOnNewSubscribe", "DoNotSend"}
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:27
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:27
 var retainHandlingCode = [...]int{0, 1, 2}
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:1
 func (r RetainHandling) String() string {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:1
 	return retainHandlingNames[r]
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:27
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:27
 func (r RetainHandling) Code() int {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:27
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:27
 	return retainHandlingCode[r]
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:1
 func RetainHandlingValueOf(name string) RetainHandling {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:83:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:82:1
 	return RetainHandling(rt.EnumOrdinal(retainHandlingNames[:], name, "mqqt.codec.RetainHandling"))
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:87:9
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:86:9
 func RetainHandlingOf(code int) *RetainHandling {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:87:50
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:86:50
 	if code >= 0 && code <= 2 {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:87:64
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:86:64
 		return rt.Ptr(RetainHandlingEntries[code])
 	}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:87:83
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:86:83
 	return nil
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:90:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:89:1
 
 // One topic filter of a SUBSCRIBE with its options (the options other than [qos] are MQTT 5).
 type SubscriptionRequest struct {
@@ -647,13 +647,13 @@ type SubscriptionRequest struct {
 	RetainHandling    RetainHandling
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:92:26
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:91:26
 func NewSubscriptionRequest(filter string, qos Qos, noLocal bool, retainAsPublished bool, retainHandling RetainHandling) *SubscriptionRequest {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:92:26
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:91:26
 	return &SubscriptionRequest{Filter: filter, Qos: qos, NoLocal: noLocal, RetainAsPublished: retainAsPublished, RetainHandling: retainHandling}
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:1
 type Subscribe struct {
 	PacketBase
 	PacketId      PacketId
@@ -661,31 +661,31 @@ type Subscribe struct {
 	Properties    *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:16
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:16
 func NewSubscribe(packetId PacketId, subscriptions []*SubscriptionRequest, properties *Properties) *Subscribe {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:16
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:16
 	s := &Subscribe{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:16
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:16
 	s.PacketBase.self = s
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:1
 	InitPacket(&s.PacketBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:17
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:17
 	s.PacketId = packetId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:41
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:41
 	s.Subscriptions = subscriptions
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:87
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:87
 	s.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:16
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:99:16
 	return s
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:101:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:35
 func (s *Subscribe) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:101:63
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:100:63
 	return PacketTypeSubscribe
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:103:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:102:1
 
 // One reason per requested filter: the granted QoS ([ReasonCode.granted]) or a failure ([MQTT-3.9.3-1]).
 type SubAck struct {
@@ -695,27 +695,27 @@ type SubAck struct {
 	Properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:104:13
 func NewSubAck(packetId PacketId, reasons []ReasonCode, properties *Properties) *SubAck {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:104:13
 	s := &SubAck{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:104:13
 	s.PacketBase.self = s
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:104:1
 	InitPacket(&s.PacketBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:14
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:104:14
 	s.PacketId = packetId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:38
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:104:38
 	s.Reasons = reasons
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:69
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:104:69
 	s.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:13
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:104:13
 	return s
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:106:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:35
 func (s *SubAck) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:106:60
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:105:60
 	return PacketTypeSubAck
 }
 
@@ -726,31 +726,31 @@ type Unsubscribe struct {
 	Properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:18
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:108:18
 func NewUnsubscribe(packetId PacketId, filters []string, properties *Properties) *Unsubscribe {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:18
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:108:18
 	u := &Unsubscribe{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:18
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:108:18
 	u.PacketBase.self = u
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:108:1
 	InitPacket(&u.PacketBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:19
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:108:19
 	u.PacketId = packetId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:43
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:108:43
 	u.Filters = filters
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:70
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:108:70
 	u.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:18
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:108:18
 	return u
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:110:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:35
 func (u *Unsubscribe) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:110:65
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:109:65
 	return PacketTypeUnsubscribe
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:112:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:111:1
 
 // [reasons] is empty on 3.1.1 (the packet has no payload there).
 type UnsubAck struct {
@@ -760,27 +760,27 @@ type UnsubAck struct {
 	Properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:15
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:113:15
 func NewUnsubAck(packetId PacketId, reasons []ReasonCode, properties *Properties) *UnsubAck {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:15
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:113:15
 	u := &UnsubAck{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:15
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:113:15
 	u.PacketBase.self = u
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:113:1
 	InitPacket(&u.PacketBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:16
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:113:16
 	u.PacketId = packetId
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:40
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:113:40
 	u.Reasons = reasons
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:85
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:113:85
 	u.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:15
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:113:15
 	return u
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:115:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:35
 func (u *UnsubAck) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:115:62
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:114:62
 	return PacketTypeUnsubAck
 }
 
@@ -788,127 +788,127 @@ type PingReqType struct {
 	PacketBase
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 func newPingReq() *PingReqType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 	p := &PingReqType{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 	p.PacketBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 	pingReqValue = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 	InitPacket(&p.PacketBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 	return p
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:119:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:35
 func (p *PingReqType) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:119:61
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:61
 	return PacketTypePingReq
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 func init() {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 	rt.RegisterClassName(new(PingReqType), "PingReq")
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 var pingReqValue *PingReqType
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 var pingReqClassInit = rt.ClassInit{Name: "PingReq"}
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 func PingReq() *PingReqType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 	pingReqClassInit.Run(func() {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 		newPingReq()
 	})
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:118:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:117:1
 	return pingReqValue
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 type PingRespType struct {
 	PacketBase
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 func newPingResp() *PingRespType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 	p := &PingRespType{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 	p.PacketBase.self = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 	pingRespValue = p
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 	InitPacket(&p.PacketBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 	return p
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:123:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:35
 func (p *PingRespType) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:123:62
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:62
 	return PacketTypePingResp
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 func init() {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 	rt.RegisterClassName(new(PingRespType), "PingResp")
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 var pingRespValue *PingRespType
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 var pingRespClassInit = rt.ClassInit{Name: "PingResp"}
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 func PingResp() *PingRespType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 	pingRespClassInit.Run(func() {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 		newPingResp()
 	})
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:122:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:121:1
 	return pingRespValue
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:125:1
 type Disconnect struct {
 	PacketBase
 	Reason     ReasonCode
 	Properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:17
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:125:17
 func NewDisconnect(reason ReasonCode, properties *Properties) *Disconnect {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:17
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:125:17
 	d := &Disconnect{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:17
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:125:17
 	d.PacketBase.self = d
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:125:1
 	InitPacket(&d.PacketBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:18
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:125:18
 	d.Reason = reason
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:63
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:125:63
 	d.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:17
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:125:17
 	return d
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:127:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:35
 func (d *Disconnect) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:127:64
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:126:64
 	return PacketTypeDisconnect
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:129:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:128:1
 
 // MQTT 5 only (3.15): enhanced authentication.
 type Auth struct {
@@ -917,24 +917,24 @@ type Auth struct {
 	Properties *Properties
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:11
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:130:11
 func NewAuth(reason ReasonCode, properties *Properties) *Auth {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:11
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:130:11
 	a := &Auth{}
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:11
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:130:11
 	a.PacketBase.self = a
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:1
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:130:1
 	InitPacket(&a.PacketBase)
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:12
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:130:12
 	a.Reason = reason
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:57
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:130:57
 	a.Properties = properties
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:11
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:130:11
 	return a
 }
 
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:132:35
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:35
 func (a *Auth) Type() PacketType {
-//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:132:58
+//line ../../../src/main/kotlin/mqqt/codec/Packets.kt:131:58
 	return PacketTypeAuth
 }

@@ -1341,7 +1341,7 @@ func (h HtmlScope) String() string {
 //line ../../../../src/main/kotlin/goktmark/renderer/html/Html.kt:736:1
 func (h HtmlScope) HashCode() int {
 //line ../../../../src/main/kotlin/goktmark/renderer/html/Html.kt:736:1
-	return rt.HashCode(h.w)
+	return int(int32(rt.HashCode(h.w)))
 }
 
 //line ../../../../src/main/kotlin/goktmark/renderer/html/Html.kt:736:1

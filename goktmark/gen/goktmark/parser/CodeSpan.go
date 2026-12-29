@@ -251,7 +251,7 @@ func (s singleLineCodeSpanValue) HashCode() int {
 //line ../../../src/main/kotlin/goktmark/parser/CodeSpan.kt:79:1
 	result = result*31 + rt.HashInt(s.stop)
 //line ../../../src/main/kotlin/goktmark/parser/CodeSpan.kt:79:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/goktmark/parser/CodeSpan.kt:79:1

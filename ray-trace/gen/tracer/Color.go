@@ -84,7 +84,7 @@ func (c Color) HashCode() int {
 //line ../../src/main/kotlin/tracer/Color.kt:6:1
 	result = result*31 + rt.HashDouble(c.B)
 //line ../../src/main/kotlin/tracer/Color.kt:6:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/tracer/Color.kt:6:1

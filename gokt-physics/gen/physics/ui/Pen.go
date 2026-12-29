@@ -58,7 +58,7 @@ func (c Color) HashCode() int {
 //line ../../../src/main/kotlin/physics/ui/Pen.kt:16:1
 	result = result*31 + rt.HashDouble(c.Alpha)
 //line ../../../src/main/kotlin/physics/ui/Pen.kt:16:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/physics/ui/Pen.kt:16:1

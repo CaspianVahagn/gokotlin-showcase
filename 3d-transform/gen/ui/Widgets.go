@@ -60,7 +60,7 @@ func (a Area) HashCode() int {
 //line ../../src/main/kotlin/ui/Widgets.kt:4:1
 	result = result*31 + rt.HashDouble(a.Height)
 //line ../../src/main/kotlin/ui/Widgets.kt:4:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/ui/Widgets.kt:4:1
@@ -96,7 +96,7 @@ func (p Point) HashCode() int {
 //line ../../src/main/kotlin/ui/Widgets.kt:10:1
 	result = result*31 + rt.HashDouble(p.Y)
 //line ../../src/main/kotlin/ui/Widgets.kt:10:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/ui/Widgets.kt:10:1

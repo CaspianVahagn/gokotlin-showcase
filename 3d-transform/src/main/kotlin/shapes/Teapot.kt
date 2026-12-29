@@ -56,7 +56,7 @@ private const val ROUND = 0.56
 /** The four patches of an [outline] that is turned around the y axis. */
 private fun turned(outline: List<Outline>): List<Patch> = List(4) { quarter ->
     val turn = quarter * 90.0.degrees around Vec3.UP
-    Patch(outline.map { (r, h) ->
+    Patch(outline.map { [r, h] ->
         listOf(Vec3(r, h, 0.0), Vec3(r, h, -ROUND * r), Vec3(ROUND * r, h, -r), Vec3(0.0, h, -r)).map { it rotatedBy turn }
     })
 }

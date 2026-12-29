@@ -37,7 +37,7 @@ func (r Ray) HashCode() int {
 //line ../../src/main/kotlin/geometry/Ray.kt:4:1
 	result = result*31 + r.Direction.HashCode()
 //line ../../src/main/kotlin/geometry/Ray.kt:4:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/geometry/Ray.kt:4:1
@@ -83,7 +83,7 @@ func (h Hit) HashCode() int {
 //line ../../src/main/kotlin/geometry/Ray.kt:12:1
 	result = result*31 + h.Normal.HashCode()
 //line ../../src/main/kotlin/geometry/Ray.kt:12:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/geometry/Ray.kt:12:1
@@ -136,7 +136,7 @@ func (f Frame) HashCode() int {
 //line ../../src/main/kotlin/geometry/Ray.kt:15:1
 	result = result*31 + f.N.HashCode()
 //line ../../src/main/kotlin/geometry/Ray.kt:15:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/geometry/Ray.kt:15:1

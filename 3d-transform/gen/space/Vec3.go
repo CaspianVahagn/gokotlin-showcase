@@ -104,7 +104,7 @@ func (v Vec3) HashCode() int {
 //line ../../src/main/kotlin/space/Vec3.kt:10:1
 	result = result*31 + rt.HashDouble(v.Z)
 //line ../../src/main/kotlin/space/Vec3.kt:10:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/space/Vec3.kt:10:1
@@ -164,7 +164,7 @@ func (l Line) HashCode() int {
 //line ../../src/main/kotlin/space/Vec3.kt:38:1
 	result = result*31 + l.B.HashCode()
 //line ../../src/main/kotlin/space/Vec3.kt:38:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../src/main/kotlin/space/Vec3.kt:38:1

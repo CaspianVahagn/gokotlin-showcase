@@ -172,7 +172,7 @@ func (t thematicBreakScan) HashCode() int {
 //line ../../../src/main/kotlin/goktmark/parser/ThematicBreak.kt:62:1
 	result = result*31 + rt.HashInt(t.Brk)
 //line ../../../src/main/kotlin/goktmark/parser/ThematicBreak.kt:62:1
-	return result
+	return int(int32(result))
 }
 
 //line ../../../src/main/kotlin/goktmark/parser/ThematicBreak.kt:62:1
