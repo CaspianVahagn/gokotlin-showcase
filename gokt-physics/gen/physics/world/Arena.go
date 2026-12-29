@@ -139,9 +139,7 @@ func (a *Arena) Stage() engine.Vec2 {
 	}
 //line ../../../src/main/kotlin/physics/world/Arena.kt:77:13
 	p := _t1[0]
-	_t2 := p.Body.Pos
-//line ../../../src/main/kotlin/physics/world/Arena.kt:78:13
-	return _t2.Plus(engine.NewVec2(0.0, p.Brick.Height()/2.0))
+	return p.Body.Pos.Plus(engine.NewVec2(0.0, p.Brick.Height()/2.0))
 }
 
 //line ../../../src/main/kotlin/physics/world/Arena.kt:82:1

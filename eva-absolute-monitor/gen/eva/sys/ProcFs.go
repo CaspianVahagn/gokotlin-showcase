@@ -303,9 +303,9 @@ func keyIs(text string, pos int, tab int, key string) bool {
 		return false
 	}
 //line ../../../src/main/kotlin/eva/sys/ProcFs.kt:96:19
-	_t1 := len(key) - 1
+	_t1 := len(key)
 //line ../../../src/main/kotlin/eva/sys/ProcFs.kt:96:5
-	for k := 0; k <= _t1; k++ {
+	for k := 0; k < _t1; k++ {
 //line ../../../src/main/kotlin/eva/sys/ProcFs.kt:96:32
 		if strutil.CharAt(text, pos+k) != strutil.CharAt(key, k) {
 //line ../../../src/main/kotlin/eva/sys/ProcFs.kt:96:57

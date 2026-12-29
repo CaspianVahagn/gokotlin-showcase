@@ -138,16 +138,12 @@ func (s *StackScope) Course(count int, gap Meters, brick func() *Brick) {
 //line ../../../src/main/kotlin/physics/world/Level.kt:54:9
 	x := -(total + gap.V()*float64(count-1)) / 2.0
 	for _, b := range bricks {
-		_t1 := x + b.Width()/2.0
-//line ../../../src/main/kotlin/physics/world/Level.kt:56:77
-		_t2 := s.top
-//line ../../../src/main/kotlin/physics/world/Level.kt:56:24
-		_t3 := NewPiece(RoleTarget, b, s.base.Plus(engine.NewVec2(_t1, _t2+b.Height()/2.0)))
+		_t1 := NewPiece(RoleTarget, b, s.base.Plus(engine.NewVec2(x+b.Width()/2.0, s.top+b.Height()/2.0)))
 //line ../../../src/main/kotlin/physics/world/Level.kt:56:20
-		*s.pieces = append(*s.pieces, _t3)
+		*s.pieces = append(*s.pieces, _t1)
 		x += b.Width() + gap.V()
 	}
-	_t4 := s.top
+	_t2 := s.top
 //line ../../../src/main/kotlin/physics/world/Level.kt:59:23
 	if len(bricks) == 0 {
 //line ../../../src/main/kotlin/physics/world/Level.kt:59:23
@@ -156,14 +152,14 @@ func (s *StackScope) Course(count int, gap Meters, brick func() *Brick) {
 //line ../../../src/main/kotlin/physics/world/Level.kt:59:23
 	best := bricks[0].Height()
 //line ../../../src/main/kotlin/physics/world/Level.kt:59:23
-	_t5 := len(bricks)
+	_t3 := len(bricks)
 //line ../../../src/main/kotlin/physics/world/Level.kt:59:23
-	for i := 1; i < _t5; i++ {
+	for i := 1; i < _t3; i++ {
 //line ../../../src/main/kotlin/physics/world/Level.kt:59:23
 		v := bricks[i].Height()
 //line ../../../src/main/kotlin/physics/world/Level.kt:59:23
 		best = max(best, v)
 	}
 //line ../../../src/main/kotlin/physics/world/Level.kt:59:9
-	s.top = _t4 + best
+	s.top = _t2 + best
 }
