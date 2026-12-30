@@ -2,6 +2,7 @@ package natsgokt.server
 
 import go.errors.`is`
 import go.net.Conn
+import go.net.closeResult
 import go.net.splitHostPort
 import go.os.errDeadlineExceeded
 import go.sync.Mutex
@@ -81,7 +82,10 @@ class Client internal constructor(val server: Server, val conn: Conn, val id: Lo
 
     val subscriptionCount: Int get() = subsLock.withLock { subs.size }
 
-    /** Reads until the connection ends; then the client is closed and its subscriptions are removed. */
+    /**
+     * Reads until the connection ends; then the client is closed and its subscriptions are removed. The end of the connection
+     * (EOF, a reset, the server closed it or stopped the reading for a drain) is thrown as its GoError ([runReader]).
+     */
     fun readLoop() {
         var buf = ByteArray(MIN_READ_BUFFER)
         var shortReads = 0
@@ -122,8 +126,6 @@ class Client internal constructor(val server: Server, val conn: Conn, val id: Lo
             }
         } catch (e: ProtocolException) {
             e.reply?.let { out.err(it) }
-        } catch (e: GoError) {
-            // the connection ended: EOF, a reset, the server closed it or stopped the reading for a drain
         } finally {
             close()
             removeAllSubscriptions()
@@ -151,8 +153,9 @@ class Client internal constructor(val server: Server, val conn: Conn, val id: Lo
         } catch (e: GoError) {
             // a client that does not read for writeDeadline is a slow consumer (nats-server: SlowConsumerWriteDeadline)
             if (`is`(e, errDeadlineExceeded) && out.abort()) server.stats.slowConsumers.add(1) else close()
+            if (!isExpectedEnd(e)) throw e
         } finally {
-            conn.close()
+            conn.closeResult() // slowConsumer may have closed it: a second close is an error, not a failure
         }
     }
 
@@ -206,7 +209,7 @@ class Client internal constructor(val server: Server, val conn: Conn, val id: Lo
     fun slowConsumer() {
         if (out.abort()) {
             server.stats.slowConsumers.add(1)
-            conn.close()
+            conn.closeResult() // called by a publisher's reader: it must not fail because the writer closed first
         }
     }
 

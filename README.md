@@ -34,7 +34,7 @@ Without blank lines, comments and tests, counted by `scripts/loc.sh` in each pro
 | gokt-1brc | 855 | 1,223 | 0.70 | 1,263 | 1.03 |
 | gokt-realworld | 1,097 | 2,044 | 0.54 | 2,286 | 1.12 |
 | gokt-mqqt | 3,075 | 6,144 | 0.50 | 6,927 | 1.13 |
-| nats-gokt, shared features | 1,721 | 3,839 | 0.45 | 2,789 | 0.73 |
+| nats-gokt, shared features | 1,771 | 3,831 | 0.46 | 2,820 | 0.74 |
 | eva-absolute-monitor | 6,900 |  |  | 12,206 |  |
 | gokt-physics | 2,002 |  |  | 3,899 |  |
 | 3d-transform | 735 |  |  | 1,824 |  |
@@ -42,7 +42,7 @@ Without blank lines, comments and tests, counted by `scripts/loc.sh` in each pro
 
 - goktmark without the generated data tables, gokt-realworld without the 952 lines that sqlc writes for the original.
 - gokt-mqqt is compared with the files of mochi-mqtt that do the same work. The match is approximate, and mochi-mqtt does more in them.
-- nats-server is a far larger program (116,399 lines in `server/`). Its row counts only the lines that both servers ran for the same workload, which is an estimate. All of nats-gokt is 2,638 lines of Kotlin and 5,489 of Go.
+- nats-server is a far larger program (116,399 lines in `server/`). Its row counts only the lines that both servers ran for the same workload, which is an estimate. All of nats-gokt is 2,694 lines of Kotlin and 5,585 of Go.
 
 ## Same answers
 
@@ -116,7 +116,7 @@ The programs without an original: a tick of the physics engine takes about 0.07 
 
 ## Where it wins something
 
-- **Less code to write and read.** The five ports need 45 to 78 % of the lines of their originals. Data classes, sealed types, `when`, null safety, extension functions and collection operations say in one line what takes several in Go.
+- **Less code to write and read.** The five ports need 46 to 78 % of the lines of their originals. Data classes, sealed types, `when`, null safety, extension functions and collection operations say in one line what takes several in Go.
 - **The Go is ordinary Go.** Structs, methods, slices, maps, goroutines and `defer`, formatted by gofmt and without complaints from `go vet`. Local names stay, and `//line` comments lead back to the Kotlin line. It can be read, debugged and profiled with the usual Go tools.
 - **The safeguards are always there.** Careful Go repeats the same few lines everywhere, and after the hundredth time one of them is easily forgotten. Here the compiler or the library writes them:
   - An error that a Go function returns becomes an exception, not a second result that is easy to overlook.

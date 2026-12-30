@@ -14,6 +14,7 @@ import go.sync.Mutex
 import go.time.Time
 import go.time.now
 import go.time.unix
+import kotlin.coroutines.cancellation.CancellationException
 import gokotlin.concurrent.*
 import natsgokt.auth.Authenticator
 import natsgokt.config.ServerOptions
@@ -71,6 +72,9 @@ class Server(val options: ServerOptions) : Broker {
 
     /** The durable streams, when the options have a `store`; opening it opens (and migrates) the SQLite file. */
     val streams: Streams? = options.store?.let { Streams(this, it) }
+
+    /** Where [report] writes its lines; `internal` for the tests. */
+    internal var log: (String) -> Unit = { println(it) }
 
     private val lock = Mutex()
     private val clients = HashMap<Long, Client>()
@@ -261,11 +265,17 @@ private class AcceptPause {
     }
 }
 
-/** A goroutine of the server's group must not end the group: a failure ends only its client. */
+/**
+ * A goroutine of the server's group must not end the group: a failure ends only its client, with a log line when it is no
+ * ordinary end of a connection ([report]). A [CancellationException] is passed on.
+ */
 private inline fun Client.guarded(block: () -> Unit) {
     try {
         block()
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
+        server.report(this, e)
         close()
     }
 }

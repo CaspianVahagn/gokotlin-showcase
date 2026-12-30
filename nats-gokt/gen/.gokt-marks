@@ -15,6 +15,9 @@ internal natsgokt/protocol Publish.SetReply
 internal natsgokt/protocol Publish.SetSubject
 protected natsgokt/protocol SetClientOpSelf
 protected natsgokt/protocol SetPublishSelf
+internal natsgokt/server IsExpectedEnd
 internal natsgokt/server NewClient
 internal natsgokt/server RunningServer.Done
 internal natsgokt/server RunningServer.Failure
+internal natsgokt/server Server.Log
+internal natsgokt/server Server_report

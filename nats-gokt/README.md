@@ -59,15 +59,15 @@ nats-server has 116399 lines of Go in `server/` without tests, blank lines and c
 
 | area | nats-server | Kotlin | generated Go |
 |---|---:|---:|---:|
-| protocol | 459 | 370 | 554 |
+| protocol | 457 | 370 | 554 |
 | subjects | 605 | 206 | 414 |
-| server | 2033 | 633 | 977 |
+| server | 2027 | 683 | 1008 |
 | auth | 64 | 63 | 151 |
 | monitoring | 485 | 203 | 308 |
 | configuration | 193 | 246 | 385 |
-| total | 3839 | 1721 | 2789 |
+| total | 3831 | 1771 | 2820 |
 
-The result is an estimate. Features that only one of the two has are left out by name, as are helpers of nats-server picked by hand (438 lines), its configuration file parser (191) and the streams of the port; nats-server's shared code still carries hooks for its other features. Counting every function that was used, not only the lines that ran, gives 5820, 1846 and 3179. The whole port, streams included, is 2638 lines of Kotlin and 5489 of Go (`scripts/loc.sh`).
+The result is an estimate. Features that only one of the two has are left out by name, as are helpers of nats-server picked by hand (438 lines), its configuration file parser (191) and the streams of the port; nats-server's shared code still carries hooks for its other features. Counting every function that was used, not only the lines that ran, gives 5820, 1902 and 3251. The whole port, streams included, is 2694 lines of Kotlin and 5585 of Go (`scripts/loc.sh`).
 
 ## Numbers
 
@@ -99,6 +99,7 @@ See the [overview](../README.md) for all projects.
 
 ## Differences and limits
 
+- A connection that ends in the ordinary way (the client closes or resets it, or breaks the protocol) leaves no log line. Any other failure ends only its client, with one line: error type, message and Kotlin line.
 - No TLS, NKeys or JWT, accounts, clustering, gateways, leaf nodes, JetStream, MQTT or websockets. The streams are not JetStream. More in [docs/differences.md](docs/differences.md).
 - The port does much less per message than nats-server, which has to check for all of the above on the way. This explains a part of any difference in speed in its favour.
 - With payloads of 1 KiB the port can be slightly behind nats-server.
