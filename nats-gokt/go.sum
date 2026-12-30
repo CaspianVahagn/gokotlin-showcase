@@ -1,5 +1,5 @@
-github.com/CaspianVahagn/gokotlin/rt v0.22.1-alpha h1:UwWj3wp3+JJVfcSvBSWV/YcuSyRhSuXXUzQDhA1kGJs=
-github.com/CaspianVahagn/gokotlin/rt v0.22.1-alpha/go.mod h1:5O6Uz1+eDGb4WLzdnOi2rHfx0B4Sn3zm3/82GUguOug=
+github.com/CaspianVahagn/gokotlin/rt v0.22.2-alpha h1:Yc8iheRqMLvYG9ZN8xUMWN+HlmC9J2Ok8fd4uiB2wvM=
+github.com/CaspianVahagn/gokotlin/rt v0.22.2-alpha/go.mod h1:5O6Uz1+eDGb4WLzdnOi2rHfx0B4Sn3zm3/82GUguOug=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/golang/protobuf v1.5.0/go.mod h1:FsONVRAS9T7sI+LIUmWTfcYkHO4aIWwzhcaSAoJOfIk=

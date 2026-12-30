@@ -3,7 +3,7 @@ module example.com/nats-gokt
 go 1.26.0
 
 require (
-	github.com/CaspianVahagn/gokotlin/rt v0.22.1-alpha
+	github.com/CaspianVahagn/gokotlin/rt v0.22.2-alpha
 	github.com/nats-io/nats.go v1.56.0
 	modernc.org/sqlite v1.64.0
 )
