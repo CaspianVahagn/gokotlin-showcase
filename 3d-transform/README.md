@@ -1,6 +1,6 @@
 # 3d-transform
 
-A cube, a pyramid and the Utah teapot, turned with vectors and quaternions, written in Kotlin® for gokt, a compiler that turns Kotlin® source code into Go. It tries to show `infix` functions, operators and floating point math. The window, the panel and the text come from the Go libraries gogpu and gg; everything about space is Kotlin® in this project: vectors, quaternions, Bezier patches, perspective, z-buffer and light. It has no original program to compare with.
+A cube, a pyramid and the Utah teapot, turned with vectors and quaternions, written in Kotlin for gokt, a compiler that turns Kotlin source code into Go. It tries to show `infix` functions, operators and floating point math. The window, the panel and the text come from the Go libraries gogpu and gg; everything about space is Kotlin in this project: vectors, quaternions, Bezier patches, perspective, z-buffer and light. It has no original program to compare with.
 
 ![All three](pictures/all.png)
 
@@ -22,7 +22,7 @@ gokt test
 
 The sliders set the axis and the angle, "Turn" switches the turning on and off, the keys 1 to 4 choose the object, space is "Turn", escape quits. The white arrow is the axis, the red, green and blue ones are x, y and z of the object.
 
-## Kotlin® and the Go it becomes
+## Kotlin and the Go it becomes
 
 Hamilton's product and the rotation (`space/Quaternion.kt`):
 
@@ -53,7 +53,7 @@ What is in front is decided by a z-buffer, because the arrows go through the obj
 
 Without blank lines and comments, counted by `scripts/loc.sh`:
 
-| Part | Kotlin® | generated Go |
+| Part | Kotlin | generated Go |
 |---|---:|---:|
 | vectors, quaternions | 80 | 257 |
 | shapes | 156 | 427 |
@@ -67,6 +67,6 @@ The numbers of all projects are in the [overview](../README.md).
 
 ## Differences and limits
 
-- The generated Go is about two and a half times as long as the Kotlin®: constructors, `String`, `Equals` and `HashCode` of the value classes, and names such as `Double_plus_Double_Vec3` for operators on `Double`.
+- The generated Go is about two and a half times as long as the Kotlin: constructors, `String`, `Equals` and `HashCode` of the value classes, and names such as `Double_plus_Double_Vec3` for operators on `Double`.
 - While something turns, the picture is made on the CPU for every frame and uses several cores. When nothing moves it is not made again.
 - There is no anti-aliasing beyond the 2 x 2 samples and no texture mapping.

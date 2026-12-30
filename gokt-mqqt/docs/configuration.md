@@ -1,6 +1,6 @@
 # Configuration
 
-The configuration is Kotlin® code: `@DslMarker` builders, units as extension properties and a validated immutable `BrokerOptions` (`ConfigException` lists every problem at once). It is tested as pure functions (`ConfigTest`, `AclTest`).
+The configuration is Kotlin code: `@DslMarker` builders, units as extension properties and a validated immutable `BrokerOptions` (`ConfigException` lists every problem at once). It is tested as pure functions (`ConfigTest`, `AclTest`).
 
 ```kotlin
 fun main() = mqttBroker {

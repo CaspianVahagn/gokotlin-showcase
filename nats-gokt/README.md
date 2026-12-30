@@ -1,6 +1,6 @@
 # nats-gokt
 
-A server of the NATS client protocol written in Kotlin® for gokt, a compiler that turns Kotlin® source code into Go. It is a port of the core of [nats-io/nats-server](https://github.com/nats-io/nats-server) (v2.15.4, Apache 2.0): publish and subscribe, queue groups, headers, request and reply, permissions, limits and monitoring, configured with a Kotlin® DSL, plus small durable streams of its own design on SQLite. It tries to show a concurrent network server written this way and the Go that comes out. nats-server does far more than this port. The comparison tools use [natscli](https://github.com/nats-io/natscli) (v0.5.2).
+A server of the NATS client protocol written in Kotlin for gokt, a compiler that turns Kotlin source code into Go. It is a port of the core of [nats-io/nats-server](https://github.com/nats-io/nats-server) (v2.15.4, Apache 2.0): publish and subscribe, queue groups, headers, request and reply, permissions, limits and monitoring, configured with a Kotlin DSL, plus small durable streams of its own design on SQLite. It tries to show a concurrent network server written this way and the Go that comes out. nats-server does far more than this port. The comparison tools use [natscli](https://github.com/nats-io/natscli) (v0.5.2).
 
 ## Run and test
 
@@ -18,7 +18,7 @@ scripts/bench.sh                                       # throughput and latency 
 
 The [acceptance data](acceptance/README.md) holds 103 cases recorded from nats-server; the port gives the same answer in all of them ([acceptance/RESULT.md](acceptance/RESULT.md)). Structure, protocol coverage and streams are in [docs/protocol.md](docs/protocol.md), the flags and the DSL in [docs/configuration.md](docs/configuration.md).
 
-## Kotlin® and the Go it becomes
+## Kotlin and the Go it becomes
 
 Queueing one message for one client (`server/Client.kt`):
 
@@ -57,7 +57,7 @@ this.Limits.MaxPayload = config.NewByteSize(int64(64))
 
 nats-server has 116399 lines of Go in `server/` without tests, blank lines and comments, because it also does clustering, leaf nodes, gateways, accounts, TLS, websockets, MQTT and JetStream. A comparison of whole programs would say nothing, so `scripts/loc-fair.sh` counts shared features only: both servers run the same workload with coverage on, and the lines that ran are counted in `parser.go`, `sublist.go`, `client.go`, `server.go`, `auth.go`, `monitor.go` and `opts.go` of nats-server and in the matching parts of the port.
 
-| area | nats-server | Kotlin® | generated Go |
+| area | nats-server | Kotlin | generated Go |
 |---|---:|---:|---:|
 | protocol | 459 | 370 | 554 |
 | subjects | 605 | 206 | 414 |
@@ -67,7 +67,7 @@ nats-server has 116399 lines of Go in `server/` without tests, blank lines and c
 | configuration | 193 | 246 | 385 |
 | total | 3839 | 1721 | 2789 |
 
-The result is an estimate. Features that only one of the two has are left out by name, as are helpers of nats-server picked by hand (438 lines), its configuration file parser (191) and the streams of the port; nats-server's shared code still carries hooks for its other features. Counting every function that was used, not only the lines that ran, gives 5820, 1846 and 3179. The whole port, streams included, is 2638 lines of Kotlin® and 5489 of Go (`scripts/loc.sh`).
+The result is an estimate. Features that only one of the two has are left out by name, as are helpers of nats-server picked by hand (438 lines), its configuration file parser (191) and the streams of the port; nats-server's shared code still carries hooks for its other features. Counting every function that was used, not only the lines that ran, gives 5820, 1846 and 3179. The whole port, streams included, is 2638 lines of Kotlin and 5489 of Go (`scripts/loc.sh`).
 
 ## Numbers
 
@@ -108,4 +108,4 @@ See the [overview](../README.md) for all projects.
 
 ## Licences
 
-Own code under Apache 2.0, see [../LICENSE](../LICENSE). The port is derived from nats-server, rewritten in Kotlin®, so the files are changed ones; the licence of nats-server is in [LICENSE-nats-server](LICENSE-nats-server), that of natscli in [LICENSE-natscli](LICENSE-natscli).
+Own code under Apache 2.0, see [../LICENSE](../LICENSE). The port is derived from nats-server, rewritten in Kotlin, so the files are changed ones; the licence of nats-server is in [LICENSE-nats-server](LICENSE-nats-server), that of natscli in [LICENSE-natscli](LICENSE-natscli).

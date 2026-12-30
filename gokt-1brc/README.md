@@ -1,6 +1,6 @@
 # gokt-1brc
 
-The One Billion Row Challenge written in Kotlin® for gokt, a compiler that turns Kotlin® source code into Go: a revision by revision port of [benhoyt/go-1brc](https://github.com/benhoyt/go-1brc) (r1 to r10, MIT). It tries to show how close compiled Kotlin® gets to hand written Go on a hot loop, from the plain version to the tuned one.
+The One Billion Row Challenge written in Kotlin for gokt, a compiler that turns Kotlin source code into Go: a revision by revision port of [benhoyt/go-1brc](https://github.com/benhoyt/go-1brc) (r1 to r10, MIT). It tries to show how close compiled Kotlin gets to hand written Go on a hot loop, from the plain version to the tuned one.
 
 ## Run and test
 
@@ -32,7 +32,7 @@ The [acceptance data](acceptance/README.md) holds 679 runs recorded from go-1brc
 | r9 | r7 on several goroutines |
 | r10 | r9 and finding `;` eight bytes at a time |
 
-## Kotlin® and the Go it becomes
+## Kotlin and the Go it becomes
 
 Goroutines and channels (`R9.kt`):
 
@@ -67,7 +67,7 @@ return uint64(uint8(b[i])) | uint64(uint8(b[i+1]))<<8 | uint64(uint8(b[i+2]))<<1
 
 Without blank lines and comments, counted by `scripts/loc.sh` (run `scripts/fetch-reference.sh` first). Tests and the data generator are left out.
 
-| | original Go | Kotlin® | generated Go |
+| | original Go | Kotlin | generated Go |
 |---|---:|---:|---:|
 | main and r1 to r10 | 1223 | 855 | 1263 |
 
@@ -97,7 +97,7 @@ See the [overview](../README.md) for all projects.
 ## Differences and limits
 
 - The output and the flags are the same as go-1brc's on the acceptance data.
-- r1 and r8 allocate one object per row: a Kotlin® class is a pointer in Go, so `copy()` makes a new object where go-1brc copies a struct value in the map. r2 is the Kotlin® form without that cost.
+- r1 and r8 allocate one object per row: a Kotlin class is a pointer in Go, so `copy()` makes a new object where go-1brc copies a struct value in the map. r2 is the Kotlin form without that cost.
 - The generated Go is longer than the hand written one in several files: a `data class` also gets `String`, `HashCode` and `Equals`, used or not.
 - r10 reads a word as eight byte loads in the source. The Go compiler merges them into one load but keeps eight bounds checks.
 - Error handling is by exceptions: a failing Go call panics and `main` turns it into the message of go-1brc.
