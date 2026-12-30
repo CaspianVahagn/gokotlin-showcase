@@ -485,24 +485,26 @@ type Snapshot struct {
 	Load5     float64
 	Load15    float64
 	MyUid     int
+	// The parts of this sample that could not be read; their values are empty or zero.
+	Faults []*Fault
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:20
-func NewSnapshot(time int64, hostname string, kernel string, cpuModel string, cpuTotal float64, cores []float64, mem *MemInfo, disks []*DiskInfo, diskRead float64, diskWrite float64, net []*NetIface, netUp float64, netDown float64, procs []*ProcInfo, uptime int64, load1 float64, load5 float64, load15 float64, myUid int) *Snapshot {
+func NewSnapshot(time int64, hostname string, kernel string, cpuModel string, cpuTotal float64, cores []float64, mem *MemInfo, disks []*DiskInfo, diskRead float64, diskWrite float64, net []*NetIface, netUp float64, netDown float64, procs []*ProcInfo, uptime int64, load1 float64, load5 float64, load15 float64, myUid int, faults []*Fault) *Snapshot {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:20
-	return &Snapshot{Time: time, Hostname: hostname, Kernel: kernel, CpuModel: cpuModel, CpuTotal: cpuTotal, Cores: cores, Mem: mem, Disks: disks, DiskRead: diskRead, DiskWrite: diskWrite, Net: net, NetUp: netUp, NetDown: netDown, Procs: procs, Uptime: uptime, Load1: load1, Load5: load5, Load15: load15, MyUid: myUid}
+	return &Snapshot{Time: time, Hostname: hostname, Kernel: kernel, CpuModel: cpuModel, CpuTotal: cpuTotal, Cores: cores, Mem: mem, Disks: disks, DiskRead: diskRead, DiskWrite: diskWrite, Net: net, NetUp: netUp, NetDown: netDown, Procs: procs, Uptime: uptime, Load1: load1, Load5: load5, Load15: load15, MyUid: myUid, Faults: faults}
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
-func (s *Snapshot) Copy(time int64, hostname string, kernel string, cpuModel string, cpuTotal float64, cores []float64, mem *MemInfo, disks []*DiskInfo, diskRead float64, diskWrite float64, net []*NetIface, netUp float64, netDown float64, procs []*ProcInfo, uptime int64, load1 float64, load5 float64, load15 float64, myUid int) *Snapshot {
+func (s *Snapshot) Copy(time int64, hostname string, kernel string, cpuModel string, cpuTotal float64, cores []float64, mem *MemInfo, disks []*DiskInfo, diskRead float64, diskWrite float64, net []*NetIface, netUp float64, netDown float64, procs []*ProcInfo, uptime int64, load1 float64, load5 float64, load15 float64, myUid int, faults []*Fault) *Snapshot {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
-	return NewSnapshot(time, hostname, kernel, cpuModel, cpuTotal, cores, mem, disks, diskRead, diskWrite, net, netUp, netDown, procs, uptime, load1, load5, load15, myUid)
+	return NewSnapshot(time, hostname, kernel, cpuModel, cpuTotal, cores, mem, disks, diskRead, diskWrite, net, netUp, netDown, procs, uptime, load1, load5, load15, myUid, faults)
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
 func (s *Snapshot) String() string {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
-	return "Snapshot(time=" + strconv.FormatInt(s.Time, 10) + ", hostname=" + s.Hostname + ", kernel=" + s.Kernel + ", cpuModel=" + s.CpuModel + ", cpuTotal=" + rt.FormatDouble(s.CpuTotal) + ", cores=" + rt.ToString(s.Cores) + ", mem=" + s.Mem.String() + ", disks=" + rt.ToString(s.Disks) + ", diskRead=" + rt.FormatDouble(s.DiskRead) + ", diskWrite=" + rt.FormatDouble(s.DiskWrite) + ", net=" + rt.ToString(s.Net) + ", netUp=" + rt.FormatDouble(s.NetUp) + ", netDown=" + rt.FormatDouble(s.NetDown) + ", procs=" + rt.ToString(s.Procs) + ", uptime=" + strconv.FormatInt(s.Uptime, 10) + ", load1=" + rt.FormatDouble(s.Load1) + ", load5=" + rt.FormatDouble(s.Load5) + ", load15=" + rt.FormatDouble(s.Load15) + ", myUid=" + strconv.Itoa(s.MyUid) + ")"
+	return "Snapshot(time=" + strconv.FormatInt(s.Time, 10) + ", hostname=" + s.Hostname + ", kernel=" + s.Kernel + ", cpuModel=" + s.CpuModel + ", cpuTotal=" + rt.FormatDouble(s.CpuTotal) + ", cores=" + rt.ToString(s.Cores) + ", mem=" + s.Mem.String() + ", disks=" + rt.ToString(s.Disks) + ", diskRead=" + rt.FormatDouble(s.DiskRead) + ", diskWrite=" + rt.FormatDouble(s.DiskWrite) + ", net=" + rt.ToString(s.Net) + ", netUp=" + rt.FormatDouble(s.NetUp) + ", netDown=" + rt.FormatDouble(s.NetDown) + ", procs=" + rt.ToString(s.Procs) + ", uptime=" + strconv.FormatInt(s.Uptime, 10) + ", load1=" + rt.FormatDouble(s.Load1) + ", load5=" + rt.FormatDouble(s.Load5) + ", load15=" + rt.FormatDouble(s.Load15) + ", myUid=" + strconv.Itoa(s.MyUid) + ", faults=" + rt.ToString(s.Faults) + ")"
 }
 
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
@@ -546,6 +548,8 @@ func (s *Snapshot) HashCode() int {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
 	result = result*31 + rt.HashInt(s.MyUid)
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
+	result = result*31 + rt.HashCode(s.Faults)
+//line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
 	return int(int32(result))
 }
 
@@ -554,49 +558,196 @@ func (s *Snapshot) Equals(other any) bool {
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
 	o, ok := other.(*Snapshot)
 //line ../../../src/main/kotlin/eva/sys/Model.kt:109:1
-	return ok && (s == o || s.Time == o.Time && s.Hostname == o.Hostname && s.Kernel == o.Kernel && s.CpuModel == o.CpuModel && rt.EqDouble(s.CpuTotal, o.CpuTotal) && slices.EqualFunc(s.Cores, o.Cores, rt.EqDouble) && rt.EqualsRef(s.Mem, o.Mem) && slices.EqualFunc(s.Disks, o.Disks, rt.EqualsRef) && rt.EqDouble(s.DiskRead, o.DiskRead) && rt.EqDouble(s.DiskWrite, o.DiskWrite) && slices.EqualFunc(s.Net, o.Net, rt.EqualsRef) && rt.EqDouble(s.NetUp, o.NetUp) && rt.EqDouble(s.NetDown, o.NetDown) && slices.EqualFunc(s.Procs, o.Procs, rt.EqualsRef) && s.Uptime == o.Uptime && rt.EqDouble(s.Load1, o.Load1) && rt.EqDouble(s.Load5, o.Load5) && rt.EqDouble(s.Load15, o.Load15) && s.MyUid == o.MyUid)
+	return ok && (s == o || s.Time == o.Time && s.Hostname == o.Hostname && s.Kernel == o.Kernel && s.CpuModel == o.CpuModel && rt.EqDouble(s.CpuTotal, o.CpuTotal) && slices.EqualFunc(s.Cores, o.Cores, rt.EqDouble) && rt.EqualsRef(s.Mem, o.Mem) && slices.EqualFunc(s.Disks, o.Disks, rt.EqualsRef) && rt.EqDouble(s.DiskRead, o.DiskRead) && rt.EqDouble(s.DiskWrite, o.DiskWrite) && slices.EqualFunc(s.Net, o.Net, rt.EqualsRef) && rt.EqDouble(s.NetUp, o.NetUp) && rt.EqDouble(s.NetDown, o.NetDown) && slices.EqualFunc(s.Procs, o.Procs, rt.EqualsRef) && s.Uptime == o.Uptime && rt.EqDouble(s.Load1, o.Load1) && rt.EqDouble(s.Load5, o.Load5) && rt.EqDouble(s.Load15, o.Load15) && s.MyUid == o.MyUid && slices.EqualFunc(s.Faults, o.Faults, rt.EqualsRef))
 }
 
-//line ../../../src/main/kotlin/eva/sys/Model.kt:133:1
+//line ../../../src/main/kotlin/eva/sys/Model.kt:135:1
+
+// A part of a sample that could not be read, and why.
+type Fault struct {
+	Part    string
+	Message string
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:17
+func NewFault(part string, message string) *Fault {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:17
+	return &Fault{Part: part, Message: message}
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+func (f *Fault) Copy(part string, message string) *Fault {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+	return NewFault(part, message)
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+func (f *Fault) String() string {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+	return "Fault(part=" + f.Part + ", message=" + f.Message + ")"
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+func (f *Fault) HashCode() int {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+	result := rt.HashString(f.Part)
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+	result = result*31 + rt.HashString(f.Message)
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+	return int(int32(result))
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+func (f *Fault) Equals(other any) bool {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+	o, ok := other.(*Fault)
+//line ../../../src/main/kotlin/eva/sys/Model.kt:137:1
+	return ok && (f == o || f.Part == o.Part && f.Message == o.Message)
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:139:1
+func FaultOf(part string, e rt.Exception) *Fault {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:139:62
+	_t1 := e.Message()
+//line ../../../src/main/kotlin/eva/sys/Model.kt:139:62
+	var _t2 string
+//line ../../../src/main/kotlin/eva/sys/Model.kt:139:62
+	if _t1 == nil {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:139:75
+		_t2 = "unknown error"
+	} else {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:139:62
+		_t2 = *_t1
+	}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:139:91
+	return NewFault(part, _t2)
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:140:1
+
+// How many samples in a row a part must fail before the user is told: a single failure is a race in /proc or a vanished mount.
+const FAULT_SAMPLES = 3
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:143:1
+
+// Counts the failures in a row of every part; [observe] is called once per sample.
+type FaultStreaks struct {
+	streaks map[string]int
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:145:1
+func NewFaultStreaks() *FaultStreaks {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:145:1
+	f := &FaultStreaks{}
+	f.streaks = map[string]int{}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:145:1
+	return f
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:147:1
+
+// The text to show for the parts of [faults] that failed [FAULT_SAMPLES] times in a row, "" for none.
+func (f *FaultStreaks) Observe(faults []*Fault) string {
+	next := map[string]int{}
+	for _, f_ := range faults {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:151:43
+		_t1, ok := f.streaks[f_.Part]
+//line ../../../src/main/kotlin/eva/sys/Model.kt:151:43
+		var _t2 int
+//line ../../../src/main/kotlin/eva/sys/Model.kt:151:43
+		if !ok {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:151:62
+			_t2 = 0
+		} else {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:151:43
+			_t2 = _t1
+		}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:151:27
+		next[f_.Part] = _t2 + 1
+	}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:152:9
+	f.streaks = next
+	lasting := []*Fault{}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:153:30
+	for _, it := range faults {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:153:40
+		_t3, ok_1 := next[it.Part]
+//line ../../../src/main/kotlin/eva/sys/Model.kt:153:40
+		var _t4 int
+//line ../../../src/main/kotlin/eva/sys/Model.kt:153:40
+		if !ok_1 {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:153:57
+			_t4 = 0
+		} else {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:153:40
+			_t4 = _t3
+		}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:153:30
+		if _t4 >= FAULT_SAMPLES {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:153:30
+			lasting = append(lasting, it)
+		}
+	}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:154:13
+	if len(lasting) == 0 {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:154:32
+		return ""
+	}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:155:9
+	first := lasting[0]
+	var more string
+//line ../../../src/main/kotlin/eva/sys/Model.kt:156:24
+	if len(lasting) > 1 {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:156:42
+		more = " (+" + strconv.Itoa(len(lasting)-1) + " MORE)"
+	} else {
+//line ../../../src/main/kotlin/eva/sys/Model.kt:156:96
+		more = ""
+	}
+//line ../../../src/main/kotlin/eva/sys/Model.kt:157:9
+	return "SAMPLE FAILED // " + first.Part + more + ": " + strings.ToUpper(strings.ReplaceAll(first.Message, string('\n'), string(' ')))
+}
+
+//line ../../../src/main/kotlin/eva/sys/Model.kt:160:1
 
 // A state letter in words.
 func StateName(s string) string {
-//line ../../../src/main/kotlin/eva/sys/Model.kt:135:36
+//line ../../../src/main/kotlin/eva/sys/Model.kt:162:36
 	switch s {
 	case "R":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:136:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:163:12
 		return "RUNNING"
 	case "S":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:137:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:164:12
 		return "SLEEPING"
 	case "D":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:138:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:165:12
 		return "DISK WAIT"
 	case "Z":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:139:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:166:12
 		return "ZOMBIE"
 	case "T":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:140:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:167:12
 		return "STOPPED"
 	case "t":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:141:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:168:12
 		return "TRACED"
 	case "I":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:142:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:169:12
 		return "IDLE"
 	case "W":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:143:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:170:12
 		return "PAGING"
 	case "X":
-//line ../../../src/main/kotlin/eva/sys/Model.kt:144:12
+//line ../../../src/main/kotlin/eva/sys/Model.kt:171:12
 		return "DEAD"
 	default:
-//line ../../../src/main/kotlin/eva/sys/Model.kt:145:17
+//line ../../../src/main/kotlin/eva/sys/Model.kt:172:17
 		if len(s) == 0 {
-//line ../../../src/main/kotlin/eva/sys/Model.kt:145:30
+//line ../../../src/main/kotlin/eva/sys/Model.kt:172:30
 			return "UNKNOWN"
 		}
-//line ../../../src/main/kotlin/eva/sys/Model.kt:145:47
+//line ../../../src/main/kotlin/eva/sys/Model.kt:172:47
 		return strings.ToUpper(s)
 	}
 }

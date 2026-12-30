@@ -35,7 +35,7 @@ Without blank lines, comments and tests, counted by `scripts/loc.sh` in each pro
 | gokt-realworld | 1,097 | 2,044 | 0.54 | 2,286 | 1.12 |
 | gokt-mqqt | 3,075 | 6,144 | 0.50 | 6,927 | 1.13 |
 | nats-gokt, shared features | 1,771 | 3,831 | 0.46 | 2,820 | 0.74 |
-| eva-absolute-monitor | 6,900 |  |  | 12,206 |  |
+| eva-absolute-monitor | 6,948 |  |  | 12,329 |  |
 | gokt-physics | 2,002 |  |  | 3,899 |  |
 | 3d-transform | 735 |  |  | 1,824 |  |
 | ray-trace | 426 |  |  | 997 |  |

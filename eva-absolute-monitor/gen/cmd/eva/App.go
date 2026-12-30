@@ -333,6 +333,8 @@ type App struct {
 	// [clock] when the eased values started towards the current sample.
 	easeStart float64
 	LastError string
+	// What fails in every sample ([Feed.fault]), "" while sampling works.
+	SampleFault string
 }
 
 //line ../../../src/main/kotlin/eva/App.kt:80:10
@@ -342,7 +344,7 @@ func NewApp(initial *settings.Settings, settingsPath *string, feed *sys.Feed, de
 //line ../../../src/main/kotlin/eva/App.kt:87:5
 	ap.Settings = settings.Settings_normalized(initial)
 //line ../../../src/main/kotlin/eva/App.kt:90:5
-	ap.Snap = sys.NewSnapshot(0, "", "", "", 0.0, []float64{}, sys.NewMemInfo(0, 0, 0, 0, 0, 0, 0, 0, 0), []*sys.DiskInfo{}, 0.0, 0.0, []*sys.NetIface{}, 0.0, 0.0, []*sys.ProcInfo{}, 0, 0.0, 0.0, 0.0, -1)
+	ap.Snap = sys.NewSnapshot(0, "", "", "", 0.0, []float64{}, sys.NewMemInfo(0, 0, 0, 0, 0, 0, 0, 0, 0), []*sys.DiskInfo{}, 0.0, 0.0, []*sys.NetIface{}, 0.0, 0.0, []*sys.ProcInfo{}, 0, 0.0, 0.0, 0.0, -1, []*sys.Fault{})
 //line ../../../src/main/kotlin/eva/App.kt:95:5
 	ap.CpuHist = sys.NewHistory(HISTORY)
 	ap.MemHist = sys.NewHistory(HISTORY)
@@ -369,21 +371,21 @@ func NewApp(initial *settings.Settings, settingsPath *string, feed *sys.Feed, de
 	return ap
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:151:26
+//line ../../../src/main/kotlin/eva/App.kt:155:26
 func (ap *App) Palette() *theme.Palette {
-//line ../../../src/main/kotlin/eva/App.kt:151:72
+//line ../../../src/main/kotlin/eva/App.kt:155:72
 	return theme.Themes().ByNameOrDefault(ap.Settings.Theme)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:152:1
+//line ../../../src/main/kotlin/eva/App.kt:156:1
 
 // The CPU warning (total above 90 %).
 func (ap *App) CpuAlert() bool {
-//line ../../../src/main/kotlin/eva/App.kt:154:49
+//line ../../../src/main/kotlin/eva/App.kt:158:49
 	return ap.CpuShown > 0.9
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:157:1
+//line ../../../src/main/kotlin/eva/App.kt:161:1
 
 // Takes a new snapshot into the histories and the table.
 func (ap *App) Receive(s *sys.Snapshot) {
@@ -397,95 +399,96 @@ func (ap *App) Receive(s *sys.Snapshot) {
 	ap.DiskReadHist.Push(s.DiskRead)
 	ap.DiskWriteHist.Push(s.DiskWrite)
 	if len(ap.CoreHist) != len(s.Cores) {
-//line ../../../src/main/kotlin/eva/App.kt:169:63
+//line ../../../src/main/kotlin/eva/App.kt:173:63
 		result := make([]*sys.History, 0, len(s.Cores))
-//line ../../../src/main/kotlin/eva/App.kt:169:63
+//line ../../../src/main/kotlin/eva/App.kt:173:63
 		for range s.Cores {
-//line ../../../src/main/kotlin/eva/App.kt:169:63
+//line ../../../src/main/kotlin/eva/App.kt:173:63
 			result = append(result, sys.NewHistory(HISTORY))
 		}
-//line ../../../src/main/kotlin/eva/App.kt:169:44
+//line ../../../src/main/kotlin/eva/App.kt:173:44
 		ap.CoreHist = result
 	}
-//line ../../../src/main/kotlin/eva/App.kt:170:27
+//line ../../../src/main/kotlin/eva/App.kt:174:27
 	_t1 := len(s.Cores)
-//line ../../../src/main/kotlin/eva/App.kt:170:9
+//line ../../../src/main/kotlin/eva/App.kt:174:9
 	for i := 0; i < _t1; i++ {
-//line ../../../src/main/kotlin/eva/App.kt:170:48
+//line ../../../src/main/kotlin/eva/App.kt:174:48
 		ap.CoreHist[i].Push(s.Cores[i])
 	}
-//line ../../../src/main/kotlin/eva/App.kt:171:13
+//line ../../../src/main/kotlin/eva/App.kt:175:13
 	if len(ap.CoresShown) != len(s.Cores) {
-//line ../../../src/main/kotlin/eva/App.kt:171:46
+//line ../../../src/main/kotlin/eva/App.kt:175:46
 		ap.CoresShown = s.Cores
 	}
-//line ../../../src/main/kotlin/eva/App.kt:172:9
+//line ../../../src/main/kotlin/eva/App.kt:176:9
 	ap.refreshRows()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:175:13
+//line ../../../src/main/kotlin/eva/App.kt:179:13
 func (ap *App) refreshRows() {
 	ap.Rows = sys.QueryProcs(ap.Snap.Procs, ap.Query)
 	ap.Scroll = sys.ClampScroll(ap.Scroll, len(ap.Rows), ap.VisibleRows)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:180:5
+//line ../../../src/main/kotlin/eva/App.kt:184:5
 func (ap *App) ProcByPid(pid int) *sys.ProcInfo {
-//line ../../../src/main/kotlin/eva/App.kt:180:53
+//line ../../../src/main/kotlin/eva/App.kt:184:53
 	var first *sys.ProcInfo
-//line ../../../src/main/kotlin/eva/App.kt:180:53
+//line ../../../src/main/kotlin/eva/App.kt:184:53
 	for _, it := range ap.Snap.Procs {
-//line ../../../src/main/kotlin/eva/App.kt:180:53
+//line ../../../src/main/kotlin/eva/App.kt:184:53
 		if it.Pid == pid {
-//line ../../../src/main/kotlin/eva/App.kt:180:53
+//line ../../../src/main/kotlin/eva/App.kt:184:53
 			first = it
-//line ../../../src/main/kotlin/eva/App.kt:180:53
+//line ../../../src/main/kotlin/eva/App.kt:184:53
 			break
 		}
 	}
-//line ../../../src/main/kotlin/eva/App.kt:180:82
+//line ../../../src/main/kotlin/eva/App.kt:184:82
 	return first
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:182:5
+//line ../../../src/main/kotlin/eva/App.kt:186:5
 func (ap *App) IsOwn(p *sys.ProcInfo) bool {
-//line ../../../src/main/kotlin/eva/App.kt:182:77
+//line ../../../src/main/kotlin/eva/App.kt:186:77
 	return ap.Snap.MyUid >= 0 && p.Uid == ap.Snap.MyUid
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:186:14
+//line ../../../src/main/kotlin/eva/App.kt:190:14
 func (ap *App) Colors() *theme.Palette {
-//line ../../../src/main/kotlin/eva/App.kt:186:45
+//line ../../../src/main/kotlin/eva/App.kt:190:45
 	return ap.Palette()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:188:14
+//line ../../../src/main/kotlin/eva/App.kt:192:14
 func (ap *App) View(u *hud.Ui) {
 	Ui_screen(u, ap)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:192:14
+//line ../../../src/main/kotlin/eva/App.kt:196:14
 func (ap *App) DrawBackground(f *hud.HudFrame, a *hud.Area) {
 	p := f.Painter
 	c := f.Colors
 	switch ap.Settings.Preset() {
 	case settings.LayoutPresetFull:
-//line ../../../src/main/kotlin/eva/App.kt:196:36
+//line ../../../src/main/kotlin/eva/App.kt:200:36
 		hud.Painter_hexGrid(p, a, 26.0, c.Background, c.Grid.Alpha(0.75))
 	case settings.LayoutPresetProcess:
-//line ../../../src/main/kotlin/eva/App.kt:197:39
+//line ../../../src/main/kotlin/eva/App.kt:201:39
 		hud.Painter_dotGrid(p, a, 18.0, c.Grid.Mix(c.Frame, 0.35))
 	case settings.LayoutPresetMinimal:
-//line ../../../src/main/kotlin/eva/App.kt:198:39
+//line ../../../src/main/kotlin/eva/App.kt:202:39
 		hud.Painter_squareGrid(p, a, 60.0, c.Grid.Mix(c.Frame, 0.22))
 	}
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:202:14
+//line ../../../src/main/kotlin/eva/App.kt:206:14
 func (ap *App) Tick(dt float64) bool {
 	ap.Clock += dt
 	f := ap.Feed
 	if f != nil {
+		ap.SampleFault = f.Fault()
 		s := f.Take()
 		if s != nil {
 			ap.Receive(s)
@@ -504,15 +507,15 @@ func (ap *App) Tick(dt float64) bool {
 	} else {
 		// Exponential easing; at the latest EASE_BOUND_S after the sample the values jump to it.
 		var k float64
-//line ../../../src/main/kotlin/eva/App.kt:223:25
+//line ../../../src/main/kotlin/eva/App.kt:228:25
 		if ap.Clock-ap.easeStart >= EASE_BOUND_S {
-//line ../../../src/main/kotlin/eva/App.kt:223:60
+//line ../../../src/main/kotlin/eva/App.kt:228:60
 			k = 1.0
 		} else {
-//line ../../../src/main/kotlin/eva/App.kt:223:69
+//line ../../../src/main/kotlin/eva/App.kt:228:69
 			k = 1.0 - math.Exp(-7.0*dt)
 		}
-//line ../../../src/main/kotlin/eva/App.kt:224:13
+//line ../../../src/main/kotlin/eva/App.kt:229:13
 		ap.CpuShown = ap.ease(ap.CpuShown, ap.Snap.CpuTotal, k, EASE_EPS)
 		ap.MemShown = ap.ease(ap.MemShown, ap.Snap.Mem.UsedShare(), k, EASE_EPS)
 		ap.SwapShown = ap.ease(ap.SwapShown, ap.Snap.Mem.SwapShare(), k, EASE_EPS)
@@ -520,22 +523,22 @@ func (ap *App) Tick(dt float64) bool {
 		if !ap.sameValues(ap.CoresShown, ap.Snap.Cores) {
 			cs := []float64{}
 			_t1 := len(ap.Snap.Cores)
-//line ../../../src/main/kotlin/eva/App.kt:230:17
+//line ../../../src/main/kotlin/eva/App.kt:235:17
 			for i := 0; i < _t1; i++ {
-//line ../../../src/main/kotlin/eva/App.kt:230:59
+//line ../../../src/main/kotlin/eva/App.kt:235:59
 				var _t2 float64
-//line ../../../src/main/kotlin/eva/App.kt:230:63
+//line ../../../src/main/kotlin/eva/App.kt:235:63
 				if i < len(ap.CoresShown) {
-//line ../../../src/main/kotlin/eva/App.kt:230:84
+//line ../../../src/main/kotlin/eva/App.kt:235:84
 					_t2 = ap.CoresShown[i]
 				} else {
-//line ../../../src/main/kotlin/eva/App.kt:230:103
+//line ../../../src/main/kotlin/eva/App.kt:235:103
 					_t2 = 0.0
 				}
-//line ../../../src/main/kotlin/eva/App.kt:230:50
+//line ../../../src/main/kotlin/eva/App.kt:235:50
 				cs = append(cs, ap.ease(_t2, ap.Snap.Cores[i], k, EASE_EPS_CORE))
 			}
-//line ../../../src/main/kotlin/eva/App.kt:231:17
+//line ../../../src/main/kotlin/eva/App.kt:236:17
 			ap.CoresShown = cs
 			coresMoving = !ap.sameValues(cs, ap.Snap.Cores)
 		}
@@ -552,176 +555,176 @@ func (ap *App) Tick(dt float64) bool {
 	return moving || blinking || confirming || ap.saveDue >= 0.0 || scanning
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:246:1
+//line ../../../src/main/kotlin/eva/App.kt:251:1
 
 // One easing step from [from] towards [to]; within [eps] (or at [k] = 1) it lands exactly on [to].
 func (ap *App) ease(from float64, to float64, k float64, eps float64) float64 {
 	if k >= 1.0 || from-to < eps && to-from < eps {
-//line ../../../src/main/kotlin/eva/App.kt:249:67
+//line ../../../src/main/kotlin/eva/App.kt:254:67
 		return to
 	}
-//line ../../../src/main/kotlin/eva/App.kt:250:9
+//line ../../../src/main/kotlin/eva/App.kt:255:9
 	next := from + (to-from)*k
 	if next-to < eps && to-next < eps {
-//line ../../../src/main/kotlin/eva/App.kt:251:60
+//line ../../../src/main/kotlin/eva/App.kt:256:60
 		return to
 	}
-//line ../../../src/main/kotlin/eva/App.kt:251:68
+//line ../../../src/main/kotlin/eva/App.kt:256:68
 	return next
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:254:13
+//line ../../../src/main/kotlin/eva/App.kt:259:13
 func (ap *App) sameValues(a []float64, b []float64) bool {
 	if len(a) != len(b) {
-//line ../../../src/main/kotlin/eva/App.kt:255:31
+//line ../../../src/main/kotlin/eva/App.kt:260:31
 		return false
 	}
-//line ../../../src/main/kotlin/eva/App.kt:256:21
+//line ../../../src/main/kotlin/eva/App.kt:261:21
 	_t1 := len(a)
-//line ../../../src/main/kotlin/eva/App.kt:256:9
+//line ../../../src/main/kotlin/eva/App.kt:261:9
 	for i := 0; i < _t1; i++ {
-//line ../../../src/main/kotlin/eva/App.kt:256:34
+//line ../../../src/main/kotlin/eva/App.kt:261:34
 		if a[i] != b[i] {
-//line ../../../src/main/kotlin/eva/App.kt:256:48
+//line ../../../src/main/kotlin/eva/App.kt:261:48
 			return false
 		}
 	}
-//line ../../../src/main/kotlin/eva/App.kt:257:9
+//line ../../../src/main/kotlin/eva/App.kt:262:9
 	return true
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:262:5
+//line ../../../src/main/kotlin/eva/App.kt:267:5
 func (ap *App) Update(s *settings.Settings) {
 	old := ap.Settings
 	ap.Settings = settings.Settings_normalized(s)
 	if ap.Settings.RefreshMs != old.RefreshMs {
-//line ../../../src/main/kotlin/eva/App.kt:265:56
+//line ../../../src/main/kotlin/eva/App.kt:270:56
 		if ap.Feed != nil {
-//line ../../../src/main/kotlin/eva/App.kt:265:56
+//line ../../../src/main/kotlin/eva/App.kt:270:56
 			ap.Feed.SetRefresh(ap.Settings.RefreshMs)
 		}
 	}
-//line ../../../src/main/kotlin/eva/App.kt:266:9
+//line ../../../src/main/kotlin/eva/App.kt:271:9
 	ap.scheduleSave()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:269:5
+//line ../../../src/main/kotlin/eva/App.kt:274:5
 func (ap *App) SetTheme(name string) {
-//line ../../../src/main/kotlin/eva/App.kt:269:41
+//line ../../../src/main/kotlin/eva/App.kt:274:41
 	_t1 := ap.Settings
-//line ../../../src/main/kotlin/eva/App.kt:269:34
+//line ../../../src/main/kotlin/eva/App.kt:274:34
 	ap.Update(_t1.Copy(name, _t1.RefreshMs, _t1.Layout, _t1.Panels, rt.OrEmptyMap(_t1.Splits)))
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:271:5
+//line ../../../src/main/kotlin/eva/App.kt:276:5
 func (ap *App) CycleTheme() {
-//line ../../../src/main/kotlin/eva/App.kt:271:24
+//line ../../../src/main/kotlin/eva/App.kt:276:24
 	ap.SetTheme(theme.Themes().Next(ap.Settings.Theme).Name)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:273:5
+//line ../../../src/main/kotlin/eva/App.kt:278:5
 func (ap *App) SetLayout(p settings.LayoutPreset) {
-//line ../../../src/main/kotlin/eva/App.kt:273:45
+//line ../../../src/main/kotlin/eva/App.kt:278:45
 	_t1 := ap.Settings
-//line ../../../src/main/kotlin/eva/App.kt:273:38
+//line ../../../src/main/kotlin/eva/App.kt:278:38
 	ap.Update(_t1.Copy(_t1.Theme, _t1.RefreshMs, p.Id(), _t1.Panels, rt.OrEmptyMap(_t1.Splits)))
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:275:5
+//line ../../../src/main/kotlin/eva/App.kt:280:5
 func (ap *App) TogglePanel(p settings.PanelId) {
-//line ../../../src/main/kotlin/eva/App.kt:275:42
+//line ../../../src/main/kotlin/eva/App.kt:280:42
 	_t1 := ap.Settings
-//line ../../../src/main/kotlin/eva/App.kt:275:90
+//line ../../../src/main/kotlin/eva/App.kt:280:90
 	_t2 := ap.Settings.PanelsOrDefault().Toggled(p)
-//line ../../../src/main/kotlin/eva/App.kt:275:35
+//line ../../../src/main/kotlin/eva/App.kt:280:35
 	ap.Update(_t1.Copy(_t1.Theme, _t1.RefreshMs, _t1.Layout, _t2, rt.OrEmptyMap(_t1.Splits)))
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:277:5
+//line ../../../src/main/kotlin/eva/App.kt:282:5
 func (ap *App) SetRefresh(ms int) {
-//line ../../../src/main/kotlin/eva/App.kt:277:38
+//line ../../../src/main/kotlin/eva/App.kt:282:38
 	_t1 := ap.Settings
-//line ../../../src/main/kotlin/eva/App.kt:277:31
+//line ../../../src/main/kotlin/eva/App.kt:282:31
 	ap.Update(_t1.Copy(_t1.Theme, ms, _t1.Layout, _t1.Panels, rt.OrEmptyMap(_t1.Splits)))
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:279:5
+//line ../../../src/main/kotlin/eva/App.kt:284:5
 func (ap *App) StepRefresh(delta int) {
 	i := slices.Index(settings.REFRESH_STEPS, ap.Settings.RefreshMs)
 	j := max(0, min(len(settings.REFRESH_STEPS)-1, i+delta))
 	ap.SetRefresh(settings.REFRESH_STEPS[j])
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:285:5
+//line ../../../src/main/kotlin/eva/App.kt:290:5
 func (ap *App) Split(id string, default_ float64) float32 {
-//line ../../../src/main/kotlin/eva/App.kt:285:90
+//line ../../../src/main/kotlin/eva/App.kt:290:90
 	return float32(ap.Settings.Split(id, default_))
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:287:5
+//line ../../../src/main/kotlin/eva/App.kt:292:5
 func (ap *App) SetSplit(id string, ratio float32) {
 	m := map[string]float64{}
-//line ../../../src/main/kotlin/eva/App.kt:288:33
+//line ../../../src/main/kotlin/eva/App.kt:293:33
 	for key, value := range ap.Settings.Splits {
-//line ../../../src/main/kotlin/eva/App.kt:288:33
+//line ../../../src/main/kotlin/eva/App.kt:293:33
 		m[key] = value
 	}
-//line ../../../src/main/kotlin/eva/App.kt:289:9
+//line ../../../src/main/kotlin/eva/App.kt:294:9
 	m[id] = float64(ratio)
 	_t1 := ap.Settings
-//line ../../../src/main/kotlin/eva/App.kt:290:9
+//line ../../../src/main/kotlin/eva/App.kt:295:9
 	ap.Settings = settings.Settings_normalized(_t1.Copy(_t1.Theme, _t1.RefreshMs, _t1.Layout, _t1.Panels, m))
 	ap.scheduleSave()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:294:13
+//line ../../../src/main/kotlin/eva/App.kt:299:13
 func (ap *App) scheduleSave() {
 	if ap.SettingsPath != nil {
-//line ../../../src/main/kotlin/eva/App.kt:295:35
+//line ../../../src/main/kotlin/eva/App.kt:300:35
 		ap.saveDue = ap.Clock + 0.6
 	}
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:298:13
+//line ../../../src/main/kotlin/eva/App.kt:303:13
 func (ap *App) persist() {
 	if ap.SettingsPath == nil {
-//line ../../../src/main/kotlin/eva/App.kt:299:36
+//line ../../../src/main/kotlin/eva/App.kt:304:36
 		return
 	}
-//line ../../../src/main/kotlin/eva/App.kt:299:9
+//line ../../../src/main/kotlin/eva/App.kt:304:9
 	path := *ap.SettingsPath
 	defer func() {
-//line ../../../src/main/kotlin/eva/App.kt:300:9
+//line ../../../src/main/kotlin/eva/App.kt:305:9
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/eva/App.kt:300:9
+//line ../../../src/main/kotlin/eva/App.kt:305:9
 			switch e := rt.ToThrowable(_t1).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/eva/App.kt:304:53
+//line ../../../src/main/kotlin/eva/App.kt:309:53
 				_t2 := e.Message()
-//line ../../../src/main/kotlin/eva/App.kt:304:53
+//line ../../../src/main/kotlin/eva/App.kt:309:53
 				var _t3 string
-//line ../../../src/main/kotlin/eva/App.kt:304:53
+//line ../../../src/main/kotlin/eva/App.kt:309:53
 				if _t2 == nil {
-//line ../../../src/main/kotlin/eva/App.kt:304:66
+//line ../../../src/main/kotlin/eva/App.kt:309:66
 					_t3 = ""
 				} else {
-//line ../../../src/main/kotlin/eva/App.kt:304:53
+//line ../../../src/main/kotlin/eva/App.kt:309:53
 					_t3 = *_t2
 				}
-//line ../../../src/main/kotlin/eva/App.kt:304:13
+//line ../../../src/main/kotlin/eva/App.kt:309:13
 				ap.LastError = "SETTINGS NOT SAVED // " + _t3
 			default:
-//line ../../../src/main/kotlin/eva/App.kt:300:9
+//line ../../../src/main/kotlin/eva/App.kt:305:9
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/eva/App.kt:300:9
+//line ../../../src/main/kotlin/eva/App.kt:305:9
 	}()
 	settings.SaveSettings(path, ap.Settings)
 	ap.LastError = ""
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:307:1
+//line ../../../src/main/kotlin/eva/App.kt:312:1
 
 // Writes pending settings now (on quit).
 func (ap *App) Flush() {
@@ -731,7 +734,7 @@ func (ap *App) Flush() {
 	}
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:317:1
+//line ../../../src/main/kotlin/eva/App.kt:322:1
 
 // Shows the scan view and starts the scan of ~ unless one is running or done.
 func (ap *App) OpenScan() {
@@ -739,7 +742,7 @@ func (ap *App) OpenScan() {
 	ap.Scan.EnsureStarted()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:323:1
+//line ../../../src/main/kotlin/eva/App.kt:328:1
 
 // Back to the monitor; a running scan is cancelled.
 func (ap *App) CloseScan() {
@@ -747,84 +750,84 @@ func (ap *App) CloseScan() {
 	ap.Scan.Leave()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:330:5
+//line ../../../src/main/kotlin/eva/App.kt:335:5
 func (ap *App) ToggleScan() {
-//line ../../../src/main/kotlin/eva/App.kt:330:28
+//line ../../../src/main/kotlin/eva/App.kt:335:28
 	if ap.Mode == AppModeScan {
-//line ../../../src/main/kotlin/eva/App.kt:330:50
+//line ../../../src/main/kotlin/eva/App.kt:335:50
 		ap.CloseScan()
 	} else {
-//line ../../../src/main/kotlin/eva/App.kt:330:67
+//line ../../../src/main/kotlin/eva/App.kt:335:67
 		ap.OpenScan()
 	}
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:332:13
+//line ../../../src/main/kotlin/eva/App.kt:337:13
 func (ap *App) scanKey(k event.Key, ch rune) bool {
 	// A navigation key during the replay ends it and does nothing else.
 	navigation := k == event.KeyBackspace || k == event.KeyEscape || k == event.KeyEnter || k == event.KeyUp || k == event.KeyDown || k == event.KeyPageUp || k == event.KeyPageDown || k == event.KeyHome || k == event.KeyEnd || ch == 'o' || ch == 'f'
-//line ../../../src/main/kotlin/eva/App.kt:336:13
+//line ../../../src/main/kotlin/eva/App.kt:341:13
 	if navigation && ap.Scan.EndReplay() {
-//line ../../../src/main/kotlin/eva/App.kt:336:45
+//line ../../../src/main/kotlin/eva/App.kt:341:45
 		return true
 	}
 	if k == event.KeyBackspace {
-//line ../../../src/main/kotlin/eva/App.kt:338:39
+//line ../../../src/main/kotlin/eva/App.kt:343:39
 		ap.Scan.Up()
 	} else if k == event.KeyEscape {
-//line ../../../src/main/kotlin/eva/App.kt:339:35
+//line ../../../src/main/kotlin/eva/App.kt:344:35
 		if !ap.Scan.Up() {
-//line ../../../src/main/kotlin/eva/App.kt:339:47
+//line ../../../src/main/kotlin/eva/App.kt:344:47
 			ap.CloseScan()
 		}
 	} else if ch == 'a' || k == event.KeyF3 {
-//line ../../../src/main/kotlin/eva/App.kt:340:40
+//line ../../../src/main/kotlin/eva/App.kt:345:40
 		ap.CloseScan()
 	} else if ch == 'r' {
-//line ../../../src/main/kotlin/eva/App.kt:341:31
+//line ../../../src/main/kotlin/eva/App.kt:346:31
 		ap.Scan.Rescan()
 	} else if ch == 'o' {
-//line ../../../src/main/kotlin/eva/App.kt:342:31
+//line ../../../src/main/kotlin/eva/App.kt:347:31
 		ap.Scan.CycleSort()
 	} else if ch == 'f' {
-//line ../../../src/main/kotlin/eva/App.kt:343:31
+//line ../../../src/main/kotlin/eva/App.kt:348:31
 		ap.Scan.ShowFindings(!ap.Scan.FindingsTab)
 	} else if k == event.KeyUp {
-//line ../../../src/main/kotlin/eva/App.kt:344:32
+//line ../../../src/main/kotlin/eva/App.kt:349:32
 		ap.Scan.MoveSelection(-1)
 	} else if k == event.KeyDown {
-//line ../../../src/main/kotlin/eva/App.kt:345:34
+//line ../../../src/main/kotlin/eva/App.kt:350:34
 		ap.Scan.MoveSelection(1)
 	} else if k == event.KeyPageUp {
-//line ../../../src/main/kotlin/eva/App.kt:346:36
+//line ../../../src/main/kotlin/eva/App.kt:351:36
 		ap.Scan.MoveSelection(-max(1, ap.Scan.VisibleRows-1))
 	} else if k == event.KeyPageDown {
-//line ../../../src/main/kotlin/eva/App.kt:347:38
+//line ../../../src/main/kotlin/eva/App.kt:352:38
 		ap.Scan.MoveSelection(max(1, ap.Scan.VisibleRows-1))
 	} else if k == event.KeyHome {
-//line ../../../src/main/kotlin/eva/App.kt:348:34
+//line ../../../src/main/kotlin/eva/App.kt:353:34
 		ap.Scan.MoveSelection(-1_000_000)
 	} else if k == event.KeyEnd {
-//line ../../../src/main/kotlin/eva/App.kt:349:33
+//line ../../../src/main/kotlin/eva/App.kt:354:33
 		ap.Scan.MoveSelection(1_000_000)
 	} else if k == event.KeyEnter {
-//line ../../../src/main/kotlin/eva/App.kt:350:30
+//line ../../../src/main/kotlin/eva/App.kt:355:30
 		return ap.Scan.OpenSelected()
 	} else if ch == '1' || ch == '2' || ch == '3' {
 		ap.CloseScan()
 		var _t1 settings.LayoutPreset
-//line ../../../src/main/kotlin/eva/App.kt:353:31
+//line ../../../src/main/kotlin/eva/App.kt:358:31
 		if ch == '1' {
-//line ../../../src/main/kotlin/eva/App.kt:353:55
+//line ../../../src/main/kotlin/eva/App.kt:358:55
 			_t1 = settings.LayoutPresetFull
 		} else if ch == '2' {
-//line ../../../src/main/kotlin/eva/App.kt:353:93
+//line ../../../src/main/kotlin/eva/App.kt:358:93
 			_t1 = settings.LayoutPresetProcess
 		} else {
-//line ../../../src/main/kotlin/eva/App.kt:353:119
+//line ../../../src/main/kotlin/eva/App.kt:358:119
 			_t1 = settings.LayoutPresetMinimal
 		}
-//line ../../../src/main/kotlin/eva/App.kt:353:17
+//line ../../../src/main/kotlin/eva/App.kt:358:17
 		ap.SetLayout(_t1)
 	} else {
 		return false
@@ -832,114 +835,114 @@ func (ap *App) scanKey(k event.Key, ch rune) bool {
 	return true
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:362:5
+//line ../../../src/main/kotlin/eva/App.kt:367:5
 func (ap *App) SortBy(key sys.SortKey) {
 	ap.Query = ap.Query.Toggled(key)
 	ap.refreshRows()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:367:5
+//line ../../../src/main/kotlin/eva/App.kt:372:5
 func (ap *App) ToggleTree() {
 	_t1 := ap.Query
-//line ../../../src/main/kotlin/eva/App.kt:368:9
+//line ../../../src/main/kotlin/eva/App.kt:373:9
 	ap.Query = _t1.Copy(_t1.Sort, _t1.Descending, _t1.Filter, !ap.Query.Tree)
 	ap.refreshRows()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:372:5
+//line ../../../src/main/kotlin/eva/App.kt:377:5
 func (ap *App) SetFilter(f string) {
 	_t1 := ap.Query
-//line ../../../src/main/kotlin/eva/App.kt:373:9
+//line ../../../src/main/kotlin/eva/App.kt:378:9
 	ap.Query = _t1.Copy(_t1.Sort, _t1.Descending, f, _t1.Tree)
 	ap.Scroll = 0
 	ap.refreshRows()
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:378:5
+//line ../../../src/main/kotlin/eva/App.kt:383:5
 func (ap *App) StartFilter() {
 	ap.Filtering = true
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:382:5
+//line ../../../src/main/kotlin/eva/App.kt:387:5
 func (ap *App) ScrollBy(rowsDelta int) {
 	ap.Scroll = sys.ClampScroll(ap.Scroll+rowsDelta, len(ap.Rows), ap.VisibleRows)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:386:5
+//line ../../../src/main/kotlin/eva/App.kt:391:5
 func (ap *App) OnTableRows(n int) {
 	ap.VisibleRows = n
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:390:5
+//line ../../../src/main/kotlin/eva/App.kt:395:5
 func (ap *App) Select(pid int) {
 	ap.SelectedPid = pid
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:393:1
+//line ../../../src/main/kotlin/eva/App.kt:398:1
 
 // Moves the selection by [delta] rows and keeps it in view.
 func (ap *App) MoveSelection(delta int) {
 	if len(ap.Rows) == 0 {
-//line ../../../src/main/kotlin/eva/App.kt:396:29
+//line ../../../src/main/kotlin/eva/App.kt:401:29
 		return
 	}
-//line ../../../src/main/kotlin/eva/App.kt:397:22
+//line ../../../src/main/kotlin/eva/App.kt:402:22
 	_t1 := ap.Rows
-//line ../../../src/main/kotlin/eva/App.kt:397:22
+//line ../../../src/main/kotlin/eva/App.kt:402:22
 	index := -1
-//line ../../../src/main/kotlin/eva/App.kt:397:22
+//line ../../../src/main/kotlin/eva/App.kt:402:22
 	_t2 := len(_t1)
-//line ../../../src/main/kotlin/eva/App.kt:397:22
+//line ../../../src/main/kotlin/eva/App.kt:402:22
 	for i_1 := 0; i_1 < _t2; i_1++ {
-//line ../../../src/main/kotlin/eva/App.kt:397:22
+//line ../../../src/main/kotlin/eva/App.kt:402:22
 		if _t1[i_1].Proc.Pid == ap.SelectedPid {
-//line ../../../src/main/kotlin/eva/App.kt:397:22
+//line ../../../src/main/kotlin/eva/App.kt:402:22
 			index = i_1
-//line ../../../src/main/kotlin/eva/App.kt:397:22
+//line ../../../src/main/kotlin/eva/App.kt:402:22
 			break
 		}
 	}
-//line ../../../src/main/kotlin/eva/App.kt:397:9
+//line ../../../src/main/kotlin/eva/App.kt:402:9
 	i := index
 	if i < 0 {
-//line ../../../src/main/kotlin/eva/App.kt:398:24
+//line ../../../src/main/kotlin/eva/App.kt:403:24
 		i = 0
 	} else {
-//line ../../../src/main/kotlin/eva/App.kt:398:31
+//line ../../../src/main/kotlin/eva/App.kt:403:31
 		i = max(0, min(len(ap.Rows)-1, i+delta))
 	}
-//line ../../../src/main/kotlin/eva/App.kt:399:9
+//line ../../../src/main/kotlin/eva/App.kt:404:9
 	ap.SelectedPid = ap.Rows[i].Proc.Pid
 	if i < ap.Scroll {
-//line ../../../src/main/kotlin/eva/App.kt:400:25
+//line ../../../src/main/kotlin/eva/App.kt:405:25
 		ap.Scroll = i
 	}
-//line ../../../src/main/kotlin/eva/App.kt:401:13
+//line ../../../src/main/kotlin/eva/App.kt:406:13
 	if i >= ap.Scroll+ap.VisibleRows {
-//line ../../../src/main/kotlin/eva/App.kt:401:40
+//line ../../../src/main/kotlin/eva/App.kt:406:40
 		ap.Scroll = i - ap.VisibleRows + 1
 	}
-//line ../../../src/main/kotlin/eva/App.kt:402:9
+//line ../../../src/main/kotlin/eva/App.kt:407:9
 	ap.Scroll = sys.ClampScroll(ap.Scroll, len(ap.Rows), ap.VisibleRows)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:407:5
+//line ../../../src/main/kotlin/eva/App.kt:412:5
 func (ap *App) Open(o Overlay) {
 	ap.Overlay = o
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:411:5
+//line ../../../src/main/kotlin/eva/App.kt:416:5
 func (ap *App) Close() {
 	ap.Overlay = nil
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:415:5
+//line ../../../src/main/kotlin/eva/App.kt:420:5
 func (ap *App) OpenProcess(pid int) {
 	ap.SelectedPid = pid
 	ap.Overlay = NewProcessDetail(pid)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:419:1
+//line ../../../src/main/kotlin/eva/App.kt:424:1
 
 // Step 1 of termination; refused right away for another user's process.
 func (ap *App) RequestKill(pid int) {
@@ -955,251 +958,251 @@ func (ap *App) RequestKill(pid int) {
 	ap.Overlay = NewKillConfirm(pid, p.Name, 1)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:433:1
+//line ../../../src/main/kotlin/eva/App.kt:438:1
 
 // Step 2, or the signal itself when already on step 2.
 func (ap *App) ConfirmKill() {
 	o := ap.Overlay
 	if !rt.Is[*KillConfirm](o) {
-//line ../../../src/main/kotlin/eva/App.kt:437:32
+//line ../../../src/main/kotlin/eva/App.kt:442:32
 		return
 	}
-//line ../../../src/main/kotlin/eva/App.kt:438:13
+//line ../../../src/main/kotlin/eva/App.kt:443:13
 	if o.(*KillConfirm).Step == 1 {
 		_t1 := o.(*KillConfirm)
-//line ../../../src/main/kotlin/eva/App.kt:439:13
+//line ../../../src/main/kotlin/eva/App.kt:444:13
 		ap.Overlay = _t1.Copy(_t1.Pid, _t1.Name, 2)
 		return
 	}
 	var r *sys.KillResult
-//line ../../../src/main/kotlin/eva/App.kt:442:21
+//line ../../../src/main/kotlin/eva/App.kt:447:21
 	if ap.Demo {
-//line ../../../src/main/kotlin/eva/App.kt:442:27
+//line ../../../src/main/kotlin/eva/App.kt:447:27
 		r = sys.NewKillResult(false, "DEMO MODE // NO SIGNAL SENT TO "+strconv.Itoa(o.(*KillConfirm).Pid))
 	} else {
-//line ../../../src/main/kotlin/eva/App.kt:442:93
+//line ../../../src/main/kotlin/eva/App.kt:447:93
 		r = sys.Terminate(o.(*KillConfirm).Pid)
 	}
-//line ../../../src/main/kotlin/eva/App.kt:443:26
+//line ../../../src/main/kotlin/eva/App.kt:448:26
 	var _t2 string
-//line ../../../src/main/kotlin/eva/App.kt:443:30
+//line ../../../src/main/kotlin/eva/App.kt:448:30
 	if r.Sent {
-//line ../../../src/main/kotlin/eva/App.kt:443:38
+//line ../../../src/main/kotlin/eva/App.kt:448:38
 		_t2 = "SIGNAL SENT"
 	} else {
-//line ../../../src/main/kotlin/eva/App.kt:443:57
+//line ../../../src/main/kotlin/eva/App.kt:448:57
 		_t2 = "NO SIGNAL"
 	}
-//line ../../../src/main/kotlin/eva/App.kt:443:9
+//line ../../../src/main/kotlin/eva/App.kt:448:9
 	ap.Overlay = NewNotice(_t2, []string{r.Message, "PROCESS: " + strings.ToUpper(o.(*KillConfirm).Name)}, r.Sent)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:448:14
+//line ../../../src/main/kotlin/eva/App.kt:453:14
 func (ap *App) OnKey(e *event.KeyEvent) bool {
 	k := e.Key
 	ch := e.Rune
 	if ap.Filtering {
-//line ../../../src/main/kotlin/eva/App.kt:453:17
+//line ../../../src/main/kotlin/eva/App.kt:458:17
 		if k == event.KeyEscape {
 			ap.Filtering = false
 			ap.SetFilter("")
 		} else if k == event.KeyEnter {
 			ap.Filtering = false
 		} else if k == event.KeyBackspace {
-//line ../../../src/main/kotlin/eva/App.kt:458:37
+//line ../../../src/main/kotlin/eva/App.kt:463:37
 			if len(ap.Query.Filter) != 0 {
-//line ../../../src/main/kotlin/eva/App.kt:458:64
+//line ../../../src/main/kotlin/eva/App.kt:463:64
 				ap.SetFilter(strutil.DropLast(ap.Query.Filter, 1))
 			}
 		} else {
-//line ../../../src/main/kotlin/eva/App.kt:459:29
+//line ../../../src/main/kotlin/eva/App.kt:464:29
 			if int(ch) >= 32 && int(ch) != 127 {
-//line ../../../src/main/kotlin/eva/App.kt:459:62
+//line ../../../src/main/kotlin/eva/App.kt:464:62
 				ap.SetFilter(ap.Query.Filter + string(ch))
 			} else {
-//line ../../../src/main/kotlin/eva/App.kt:459:107
+//line ../../../src/main/kotlin/eva/App.kt:464:107
 				return false
 			}
 		}
-//line ../../../src/main/kotlin/eva/App.kt:461:13
+//line ../../../src/main/kotlin/eva/App.kt:466:13
 		return true
 	}
 	o := ap.Overlay
 	if o != nil {
-//line ../../../src/main/kotlin/eva/App.kt:466:17
+//line ../../../src/main/kotlin/eva/App.kt:471:17
 		if k == event.KeyEscape {
-//line ../../../src/main/kotlin/eva/App.kt:466:35
+//line ../../../src/main/kotlin/eva/App.kt:471:35
 			ap.Close()
 		} else if rt.Is[*KillConfirm](o) && k == event.KeyEnter {
-//line ../../../src/main/kotlin/eva/App.kt:467:54
+//line ../../../src/main/kotlin/eva/App.kt:472:54
 			ap.ConfirmKill()
 		} else if rt.Is[*ProcessDetail](o) && (k == event.KeyDelete || ch == 'k') {
-//line ../../../src/main/kotlin/eva/App.kt:468:72
+//line ../../../src/main/kotlin/eva/App.kt:473:72
 			ap.RequestKill(o.(*ProcessDetail).Pid)
 		} else if rt.Is[*SettingsOverlayType](o) {
-//line ../../../src/main/kotlin/eva/App.kt:469:41
+//line ../../../src/main/kotlin/eva/App.kt:474:41
 			return ap.settingsKey(ch)
 		} else if k == event.KeyEnter {
-//line ../../../src/main/kotlin/eva/App.kt:470:34
+//line ../../../src/main/kotlin/eva/App.kt:475:34
 			ap.Close()
 		} else {
-//line ../../../src/main/kotlin/eva/App.kt:471:25
+//line ../../../src/main/kotlin/eva/App.kt:476:25
 			return false
 		}
 		return true
 	}
 	if ap.Mode == AppModeScan {
-//line ../../../src/main/kotlin/eva/App.kt:477:17
+//line ../../../src/main/kotlin/eva/App.kt:482:17
 		if k == event.KeyF1 || ch == '?' {
-//line ../../../src/main/kotlin/eva/App.kt:477:44
+//line ../../../src/main/kotlin/eva/App.kt:482:44
 			ap.Open(HelpOverlay)
 		} else if k == event.KeyF2 || ch == 's' {
-//line ../../../src/main/kotlin/eva/App.kt:478:44
+//line ../../../src/main/kotlin/eva/App.kt:483:44
 			ap.Open(SettingsOverlay)
 		} else if ch == 'q' {
-//line ../../../src/main/kotlin/eva/App.kt:479:30
+//line ../../../src/main/kotlin/eva/App.kt:484:30
 			ap.OnQuit()
 		} else if ch == 'c' {
-//line ../../../src/main/kotlin/eva/App.kt:480:30
+//line ../../../src/main/kotlin/eva/App.kt:485:30
 			ap.CycleTheme()
 		} else {
-//line ../../../src/main/kotlin/eva/App.kt:481:25
+//line ../../../src/main/kotlin/eva/App.kt:486:25
 			return ap.scanKey(k, ch)
 		}
 		return true
 	}
-//line ../../../src/main/kotlin/eva/App.kt:486:13
+//line ../../../src/main/kotlin/eva/App.kt:491:13
 	if k == event.KeyEscape {
-//line ../../../src/main/kotlin/eva/App.kt:486:35
+//line ../../../src/main/kotlin/eva/App.kt:491:35
 		if len(ap.Query.Filter) != 0 {
-//line ../../../src/main/kotlin/eva/App.kt:486:62
+//line ../../../src/main/kotlin/eva/App.kt:491:62
 			ap.SetFilter("")
 		} else {
-//line ../../../src/main/kotlin/eva/App.kt:486:81
+//line ../../../src/main/kotlin/eva/App.kt:491:81
 			return false
 		}
 	} else if ch == 'a' || k == event.KeyF3 {
-//line ../../../src/main/kotlin/eva/App.kt:487:40
+//line ../../../src/main/kotlin/eva/App.kt:492:40
 		ap.OpenScan()
 	} else if k == event.KeyF1 || ch == '?' {
-//line ../../../src/main/kotlin/eva/App.kt:488:40
+//line ../../../src/main/kotlin/eva/App.kt:493:40
 		ap.Open(HelpOverlay)
 	} else if k == event.KeyF2 || ch == 's' {
-//line ../../../src/main/kotlin/eva/App.kt:489:40
+//line ../../../src/main/kotlin/eva/App.kt:494:40
 		ap.Open(SettingsOverlay)
 	} else if ch == 'q' {
-//line ../../../src/main/kotlin/eva/App.kt:490:26
+//line ../../../src/main/kotlin/eva/App.kt:495:26
 		ap.OnQuit()
 	} else if ch == '/' {
-//line ../../../src/main/kotlin/eva/App.kt:491:26
+//line ../../../src/main/kotlin/eva/App.kt:496:26
 		ap.StartFilter()
 	} else if ch == 't' {
-//line ../../../src/main/kotlin/eva/App.kt:492:26
+//line ../../../src/main/kotlin/eva/App.kt:497:26
 		ap.ToggleTree()
 	} else if ch == 'c' {
-//line ../../../src/main/kotlin/eva/App.kt:493:26
+//line ../../../src/main/kotlin/eva/App.kt:498:26
 		ap.CycleTheme()
 	} else if ch == '1' {
-//line ../../../src/main/kotlin/eva/App.kt:494:26
+//line ../../../src/main/kotlin/eva/App.kt:499:26
 		ap.SetLayout(settings.LayoutPresetFull)
 	} else if ch == '2' {
-//line ../../../src/main/kotlin/eva/App.kt:495:26
+//line ../../../src/main/kotlin/eva/App.kt:500:26
 		ap.SetLayout(settings.LayoutPresetProcess)
 	} else if ch == '3' {
-//line ../../../src/main/kotlin/eva/App.kt:496:26
+//line ../../../src/main/kotlin/eva/App.kt:501:26
 		ap.SetLayout(settings.LayoutPresetMinimal)
 	} else if ch == '+' {
-//line ../../../src/main/kotlin/eva/App.kt:497:26
+//line ../../../src/main/kotlin/eva/App.kt:502:26
 		ap.StepRefresh(1)
 	} else if ch == '-' {
-//line ../../../src/main/kotlin/eva/App.kt:498:26
+//line ../../../src/main/kotlin/eva/App.kt:503:26
 		ap.StepRefresh(-1)
 	} else if k == event.KeyUp {
-//line ../../../src/main/kotlin/eva/App.kt:499:27
+//line ../../../src/main/kotlin/eva/App.kt:504:27
 		ap.MoveSelection(-1)
 	} else if k == event.KeyDown {
-//line ../../../src/main/kotlin/eva/App.kt:500:29
+//line ../../../src/main/kotlin/eva/App.kt:505:29
 		ap.MoveSelection(1)
 	} else if k == event.KeyPageUp {
-//line ../../../src/main/kotlin/eva/App.kt:501:31
+//line ../../../src/main/kotlin/eva/App.kt:506:31
 		ap.MoveSelection(-max(1, ap.VisibleRows-1))
 	} else if k == event.KeyPageDown {
-//line ../../../src/main/kotlin/eva/App.kt:502:33
+//line ../../../src/main/kotlin/eva/App.kt:507:33
 		ap.MoveSelection(max(1, ap.VisibleRows-1))
 	} else if k == event.KeyHome {
-//line ../../../src/main/kotlin/eva/App.kt:503:29
+//line ../../../src/main/kotlin/eva/App.kt:508:29
 		ap.MoveSelection(-len(ap.Rows))
 	} else if k == event.KeyEnd {
-//line ../../../src/main/kotlin/eva/App.kt:504:28
+//line ../../../src/main/kotlin/eva/App.kt:509:28
 		ap.MoveSelection(len(ap.Rows))
 	} else if k == event.KeyEnter {
-//line ../../../src/main/kotlin/eva/App.kt:505:34
+//line ../../../src/main/kotlin/eva/App.kt:510:34
 		if ap.SelectedPid >= 0 {
-//line ../../../src/main/kotlin/eva/App.kt:505:52
+//line ../../../src/main/kotlin/eva/App.kt:510:52
 			ap.OpenProcess(ap.SelectedPid)
 		} else {
-//line ../../../src/main/kotlin/eva/App.kt:505:82
+//line ../../../src/main/kotlin/eva/App.kt:510:82
 			return false
 		}
 	} else if k == event.KeyDelete || ch == 'k' {
-//line ../../../src/main/kotlin/eva/App.kt:506:48
+//line ../../../src/main/kotlin/eva/App.kt:511:48
 		if ap.SelectedPid >= 0 {
-//line ../../../src/main/kotlin/eva/App.kt:506:66
+//line ../../../src/main/kotlin/eva/App.kt:511:66
 			ap.RequestKill(ap.SelectedPid)
 		} else {
-//line ../../../src/main/kotlin/eva/App.kt:506:96
+//line ../../../src/main/kotlin/eva/App.kt:511:96
 			return false
 		}
 	} else {
-//line ../../../src/main/kotlin/eva/App.kt:507:21
+//line ../../../src/main/kotlin/eva/App.kt:512:21
 		return false
 	}
 	return true
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:512:14
+//line ../../../src/main/kotlin/eva/App.kt:517:14
 func (ap *App) OnBack() bool {
 	if ap.Overlay != nil {
 		ap.Close()
 		return true
 	}
 	if ap.Mode == AppModeScan {
-//line ../../../src/main/kotlin/eva/App.kt:517:35
+//line ../../../src/main/kotlin/eva/App.kt:522:35
 		return ap.Scan.EndReplay() || ap.Scan.Up()
 	}
-//line ../../../src/main/kotlin/eva/App.kt:518:9
+//line ../../../src/main/kotlin/eva/App.kt:523:9
 	return false
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:521:14
+//line ../../../src/main/kotlin/eva/App.kt:526:14
 func (ap *App) OnPointer(x float32, y float32, inside bool) bool {
-//line ../../../src/main/kotlin/eva/App.kt:521:126
+//line ../../../src/main/kotlin/eva/App.kt:526:126
 	return ap.Mode == AppModeScan && ap.Scan.Pointer(x, y, inside)
 }
 
-//line ../../../src/main/kotlin/eva/App.kt:523:13
+//line ../../../src/main/kotlin/eva/App.kt:528:13
 func (ap *App) settingsKey(ch rune) bool {
 	switch ch {
 	case 'c':
-//line ../../../src/main/kotlin/eva/App.kt:525:20
+//line ../../../src/main/kotlin/eva/App.kt:530:20
 		ap.CycleTheme()
 	case '1':
-//line ../../../src/main/kotlin/eva/App.kt:526:20
+//line ../../../src/main/kotlin/eva/App.kt:531:20
 		ap.SetLayout(settings.LayoutPresetFull)
 	case '2':
-//line ../../../src/main/kotlin/eva/App.kt:527:20
+//line ../../../src/main/kotlin/eva/App.kt:532:20
 		ap.SetLayout(settings.LayoutPresetProcess)
 	case '3':
-//line ../../../src/main/kotlin/eva/App.kt:528:20
+//line ../../../src/main/kotlin/eva/App.kt:533:20
 		ap.SetLayout(settings.LayoutPresetMinimal)
 	case '+':
-//line ../../../src/main/kotlin/eva/App.kt:529:20
+//line ../../../src/main/kotlin/eva/App.kt:534:20
 		ap.StepRefresh(1)
 	case '-':
-//line ../../../src/main/kotlin/eva/App.kt:530:20
+//line ../../../src/main/kotlin/eva/App.kt:535:20
 		ap.StepRefresh(-1)
 	default:
-//line ../../../src/main/kotlin/eva/App.kt:531:21
+//line ../../../src/main/kotlin/eva/App.kt:536:21
 		return false
 	}
 	return true

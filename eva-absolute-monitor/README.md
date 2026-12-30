@@ -68,13 +68,13 @@ Without blank lines and comments, counted by `scripts/loc.sh`:
 
 | Part | Kotlin | generated Go |
 |---|---:|---:|
-| app and views | 2092 | 3648 |
+| app and views | 2097 | 3653 |
 | HUD toolkit | 2287 | 3766 |
 | disk scan | 1423 | 2284 |
-| system data | 844 | 1873 |
+| system data | 887 | 1991 |
 | settings and theme | 254 | 635 |
-| total | 6900 | 12206 |
-| tests (135) | 1814 | |
+| total | 6948 | 12329 |
+| tests (138) | 1872 | |
 
 The numbers of all projects are in the [overview](../README.md).
 

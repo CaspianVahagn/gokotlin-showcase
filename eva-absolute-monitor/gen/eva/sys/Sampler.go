@@ -92,110 +92,118 @@ func (s *SystemSource) Sample() *Snapshot {
 		s.loadStatic()
 	}
 	// CPU: total and per core from cumulative times.
+	faults := &[]*Fault{}
 	total := 0.0
 	cores := []float64{}
 	func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:57:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:58:9
 		defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:57:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:58:9
 			if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:57:9
-				switch rt.ToThrowable(_t1).(type) {
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:58:9
+				switch e := rt.ToThrowable(_t1).(type) {
 				case rt.Exception:
+					// No CPU data this round; the panel shows zeros.
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:74:20
+					*faults = append(*faults, FaultOf("CPU", e))
 				default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:57:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:58:9
 					panic(_t1)
 				}
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:57:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:58:9
 		}()
 		all := rt.PtrAll(rt.Must(cpu.Times(false)))
 		if len(all) > 0 {
 			cur := toTimes(all[0])
 			prev := s.prevTotal
 			if prev != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:62:35
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:63:35
 				total = CpuUsage(prev, cur)
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:63:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:64:17
 			s.prevTotal = cur
 		}
 		per := rt.PtrAll(rt.Must(cpu.Times(true)))
 		curCores := make([]*CpuTimes, 0, len(per))
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:66:32
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:67:32
 		for _, it := range per {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:66:32
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:67:32
 			curCores = append(curCores, toTimes(it))
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:67:32
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:68:32
 		_t2 := len(curCores)
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:67:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:68:13
 		for i := 0; i < _t2; i++ {
 			var _t3 float64
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:68:31
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:69:31
 			if i < len(s.prevCores) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:68:51
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:69:51
 				_t3 = CpuUsage(s.prevCores[i], curCores[i])
 			} else {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:68:92
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:69:92
 				_t3 = 0.0
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:68:23
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:69:23
 			cores = append(cores, _t3)
 		}
 		s.prevCores = curCores
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:57:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:58:9
 	}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:75:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:77:9
 	mem_ := NewMemInfo(0, 0, 0, 0, 0, 0, 0, 0, 0)
 	func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:76:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:78:9
 		defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:76:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:78:9
 			if _t4 := recover(); _t4 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:76:9
-				switch rt.ToThrowable(_t4).(type) {
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:78:9
+				switch e := rt.ToThrowable(_t4).(type) {
 				case rt.Exception:
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:93:20
+					*faults = append(*faults, FaultOf("MEMORY", e))
 				default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:76:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:78:9
 					panic(_t4)
 				}
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:76:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:78:9
 		}()
 		vm := rt.NonNil(rt.Must(mem.VirtualMemory()), "mem.VirtualMemory")
 		sw := rt.NonNil(rt.Must(mem.SwapMemory()), "mem.SwapMemory")
 		mem_ = NewMemInfo(int64(vm.Total), int64(vm.Used), int64(vm.Available), int64(vm.Free), int64(vm.Cached), int64(vm.Buffers), int64(vm.Shared), int64(sw.Total), int64(sw.Used))
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:76:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:78:9
 	}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:93:9
-	disks := s.readDisks()
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:96:9
+	disks := s.readDisks(faults)
 	readRate := 0.0
 	writeRate := 0.0
 	func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:96:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:99:9
 		defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:96:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:99:9
 			if _t5 := recover(); _t5 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:96:9
-				switch rt.ToThrowable(_t5).(type) {
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:99:9
+				switch e := rt.ToThrowable(_t5).(type) {
 				case rt.Exception:
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:115:20
+					*faults = append(*faults, FaultOf("DISK IO", e))
 				default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:96:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:99:9
 					panic(_t5)
 				}
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:96:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:99:9
 		}()
 		var r int64 = 0
 		var w int64 = 0
 		for name, c := range rt.PtrValues(rt.Must(disk.IOCounters())) {
 			// Whole devices only: partitions (sda1, nvme0n1p1) would count twice.
 			if IsPartitionName(name) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:101:44
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:104:44
 				continue
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:102:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:105:17
 			r += int64(c.ReadBytes)
 			w += int64(c.WriteBytes)
 		}
@@ -205,464 +213,471 @@ func (s *SystemSource) Sample() *Snapshot {
 		}
 		s.prevDiskRead = r
 		s.prevDiskWrite = w
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:96:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:99:9
 	}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:114:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:118:9
 	ifaces := []*NetIface{}
 	up := 0.0
 	down := 0.0
 	func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:117:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:121:9
 		defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:117:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:121:9
 			if _t6 := recover(); _t6 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:117:9
-				switch rt.ToThrowable(_t6).(type) {
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:121:9
+				switch e := rt.ToThrowable(_t6).(type) {
 				case rt.Exception:
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:137:20
+					*faults = append(*faults, FaultOf("NETWORK", e))
 				default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:117:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:121:9
 					panic(_t6)
 				}
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:117:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:121:9
 		}()
 		for _, c := range rt.PtrAll(rt.Must(net.IOCounters(true))) {
 			if !IsPhysicalNic(c.Name) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:119:45
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:123:45
 				continue
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:120:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:124:17
 			sent := int64(c.BytesSent)
 			recv := int64(c.BytesRecv)
 			ps, ok := s.prevNet[c.Name+"/tx"]
 			pr, ok_1 := s.prevNet[c.Name+"/rx"]
 			var u float64
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:124:29
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:128:29
 			if ok {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:124:41
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:128:41
 				u = Rate(ps, sent, seconds)
 			} else {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:124:70
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:128:70
 				u = 0.0
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:125:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:129:17
 			var d float64
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:125:29
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:129:29
 			if ok_1 {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:125:41
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:129:41
 				d = Rate(pr, recv, seconds)
 			} else {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:125:70
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:129:70
 				d = 0.0
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:126:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:130:17
 			s.prevNet[c.Name+"/tx"] = sent
 			s.prevNet[c.Name+"/rx"] = recv
 			up += u
 			down += d
 			ifaces = append(ifaces, NewNetIface(c.Name, u, d, sent, recv))
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:117:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:121:9
 	}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:135:9
-	procs := s.readProcs(seconds)
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:137:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:140:9
+	procs := s.readProcs(seconds, faults)
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:142:9
 	var up1 int64 = 0
 	l1 := 0.0
 	l5 := 0.0
 	l15 := 0.0
 	func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:141:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:146:9
 		defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:141:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:146:9
 			if _t7 := recover(); _t7 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:141:9
-				switch rt.ToThrowable(_t7).(type) {
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:146:9
+				switch e := rt.ToThrowable(_t7).(type) {
 				case rt.Exception:
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:153:20
+					*faults = append(*faults, FaultOf("LOAD", e))
 				default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:141:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:146:9
 					panic(_t7)
 				}
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:141:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:146:9
 		}()
 		up1 = int64(rt.Must(host.Uptime()))
 		l := rt.NonNil(rt.Must(load.Avg()), "load.Avg")
 		l1 = l.Load1
 		l5 = l.Load5
 		l15 = l.Load15
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:141:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:146:9
 	}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:152:24
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:158:24
 	_t8 := s.hostname
 	_t9 := s.kernel
 	_t10 := s.cpuModel
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 	result_1 := append([]*NetIface{}, ifaces...)
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 	slices.SortStableFunc(result_1, func(a *NetIface, b *NetIface) int {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 		x := a.Name
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 		y := b.Name
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 		if x < y {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 			return -1
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 		if x > y {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 			return 1
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:161:26
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:167:26
 		return 0
 	})
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:150:9
-	return NewSnapshot(now, _t8, _t9, _t10, total, cores, mem_, disks, readRate, writeRate, result_1, up, down, procs, up1, l1, l5, l15, s.myUid)
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:156:9
+	return NewSnapshot(now, _t8, _t9, _t10, total, cores, mem_, disks, readRate, writeRate, result_1, up, down, procs, up1, l1, l5, l15, s.myUid, *faults)
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:173:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:180:13
 func (s *SystemSource) loadStatic() {
 	func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:174:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:181:9
 		defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:174:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:181:9
 			if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:174:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:181:9
 				switch rt.ToThrowable(_t1).(type) {
 				case rt.Exception:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:178:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:185:13
 					s.cpuModel = "CPU"
 				default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:174:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:181:9
 					panic(_t1)
 				}
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:174:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:181:9
 		}()
 		infos := rt.PtrAll(rt.Must(cpu.Info()))
 		var _t2 string
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:176:28
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:183:28
 		if len(infos) > 0 {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:176:67
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:183:67
 			_t2 = strutil.Trim(infos[0].ModelName)
 		} else {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:176:79
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:183:79
 			_t2 = "CPU"
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:176:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:183:13
 		s.cpuModel = _t2
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:174:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:181:9
 	}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:180:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:187:9
 	defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:180:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:187:9
 		if _t3 := recover(); _t3 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:180:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:187:9
 			switch rt.ToThrowable(_t3).(type) {
 			case rt.Exception:
 			default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:180:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:187:9
 				panic(_t3)
 			}
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:180:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:187:9
 	}()
 	h := rt.NonNil(rt.Must(host.Info()), "host.Info")
 	s.hostname = h.Hostname
 	s.kernel = h.KernelVersion
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:188:13
-func (s *SystemSource) readDisks() []*DiskInfo {
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:195:13
+func (s *SystemSource) readDisks(faults *[]*Fault) []*DiskInfo {
 	out := []*DiskInfo{}
 	func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:190:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:197:9
 		defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:190:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:197:9
 			if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:190:9
-				switch rt.ToThrowable(_t1).(type) {
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:197:9
+				switch e := rt.ToThrowable(_t1).(type) {
 				case rt.Exception:
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:212:20
+					*faults = append(*faults, FaultOf("STORAGE", e))
 				default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:190:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:197:9
 					panic(_t1)
 				}
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:190:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:197:9
 		}()
 		seen := map[string]struct{}{}
 		for _, p := range rt.PtrAll(rt.Must(disk.Partitions(false))) {
 			if !IsRealFs(p.Fstype, p.Mountpoint) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:193:56
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:200:56
 				continue
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:194:21
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:201:21
 			if _, ok := seen[p.Device]; ok {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:194:39
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:201:39
 				continue
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:195:22
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:202:22
 			seen[p.Device] = struct{}{}
 			var _t2 bool
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:196:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:203:17
 			func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:196:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:203:17
 				defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:196:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:203:17
 					if _t3 := recover(); _t3 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:196:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:203:17
 						switch rt.ToThrowable(_t3).(type) {
 						case rt.Exception:
 						default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:196:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:203:17
 							panic(_t3)
 						}
 					}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:196:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:203:17
 				}()
 				u := rt.NonNil(rt.Must(disk.Usage(p.Mountpoint)), "disk.Usage")
 				if int64(u.Total) <= 0 {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:198:49
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:205:49
 					_t2 = true
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:198:49
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:205:49
 					return
 				}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:199:25
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:25
 				out = append(out, NewDiskInfo(p.Mountpoint, p.Device, p.Fstype, int64(u.Total), int64(u.Used)))
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:196:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:203:17
 			}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:198:49
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:205:49
 			if _t2 {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:198:49
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:205:49
 				continue
 			}
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:190:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:197:9
 	}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 	result := append([]*DiskInfo{}, out...)
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 	slices.SortStableFunc(result, func(a *DiskInfo, b *DiskInfo) int {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 		x := a.Mount
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 		y := b.Mount
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 		if x < y {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 			return -1
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 		if x > y {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 			return 1
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:20
 		return 0
 	})
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:206:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:214:9
 	return result
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:210:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:218:1
 
 // One sample of every process: `/proc/<pid>/stat` and `/proc/<pid>/status` are read once each, the
 // command line only when the PID is new, its start time changed (the PID was reused) or its name
 // changed (an exec), and again while the process is younger than [SETTLE_MS] (programs that rewrite
 // their argv do it right after the start). A process can exit between the listing and any read: it is
 // skipped then.
-func (s *SystemSource) readProcs(seconds float64) []*ProcInfo {
+func (s *SystemSource) readProcs(seconds float64, faults *[]*Fault) []*ProcInfo {
 	out := []*ProcInfo{}
 	seen := map[int]struct{}{}
 	var _t1 []int
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
 	var _t2 bool
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
 	var _t3 []*ProcInfo
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
 	func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
 		defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
 			if _t4 := recover(); _t4 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
-				switch rt.ToThrowable(_t4).(type) {
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
+				switch e := rt.ToThrowable(_t4).(type) {
 				case rt.Exception:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:222:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:230:20
+					*faults = append(*faults, FaultOf("PROCESSES", e))
 					_t3 = out
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:222:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:231:13
 					_t2 = true
 				default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
 					panic(_t4)
 				}
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
 		}()
 		_t1 = rt.ConvertNums[int](rt.Must(process.Pids()))
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:20
 	}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:222:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:231:13
 	if _t2 {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:222:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:231:13
 		return _t3
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:219:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:227:9
 	list := _t1
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:224:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:233:13
 	if s.boot < 0 {
 		var _t5 int64
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:225:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:20
 		func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:225:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:20
 			defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:225:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:20
 				if _t6 := recover(); _t6 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:225:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:20
 					switch rt.ToThrowable(_t6).(type) {
 					case rt.Exception:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:228:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:237:17
 						_t5 = 0
 					default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:225:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:20
 						panic(_t6)
 					}
 				}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:225:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:20
 			}()
 			_t5 = int64(rt.Must(host.BootTime()))
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:225:20
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:20
 		}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:225:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:13
 		s.boot = _t5
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:231:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:9
 	nowMs := time.Now().UnixMilli()
 	for _, pid := range list {
 		dir := "/proc/" + strconv.Itoa(pid)
 		var _t7 *string
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 		func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 			defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 				if _t8 := recover(); _t8 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 					switch e_1 := rt.ToThrowable(_t8).(type) {
 					case rt.GoError:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 						if errors.Is(rt.ErrorOf(e_1), fs.ErrNotExist) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 							_t7 = nil
 						} else {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 							panic(e_1)
 						}
 					default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 						panic(_t8)
 					}
 				}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 			}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 			_t7 = rt.Ptr(string(rt.ValidUTF8(rt.Must(os.ReadFile(dir + "/stat")))))
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 		}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:36
 		if _t7 == nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:67
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:67
 			continue
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:13
 		st := ParseProcStat(*_t7)
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:22
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:22
 		if st == nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:234:80
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:243:80
 			continue
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 		var _t9 *string
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 		func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 			defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 				if _t10 := recover(); _t10 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 					switch e_2 := rt.ToThrowable(_t10).(type) {
 					case rt.GoError:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 						if errors.Is(rt.ErrorOf(e_2), fs.ErrNotExist) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 							_t9 = nil
 						} else {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 							panic(e_2)
 						}
 					default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 						panic(_t10)
 					}
 				}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 			}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 			_t9 = rt.Ptr(string(rt.ValidUTF8(rt.Must(os.ReadFile(dir + "/status")))))
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 		}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:42
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:42
 		if _t9 == nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:75
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:75
 			continue
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:235:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:244:13
 		status := ParseProcStatus(*_t9)
 		e := s.procCache[pid]
 		// A reused PID is another process: its CPU time does not continue the old one's.
 		if e != nil && e.StartTicks != st.StartTicks {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:238:73
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:247:73
 			delete(s.prevProcCpu, pid)
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:239:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:248:17
 		if e == nil || e.StartTicks != st.StartTicks || e.Comm != status.Name || !e.Settled {
 			var _t11 *string
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 			func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 				defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 					if _t12 := recover(); _t12 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 						switch e_3 := rt.ToThrowable(_t12).(type) {
 						case rt.GoError:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 							if errors.Is(rt.ErrorOf(e_3), fs.ErrNotExist) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 								_t11 = nil
 							} else {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 								panic(e_3)
 							}
 						default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 							panic(_t12)
 						}
 					}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 				}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 				_t11 = rt.Ptr(string(rt.ValidUTF8(rt.Must(os.ReadFile(dir + "/cmdline")))))
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 			}()
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:27
 			if _t11 == nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:61
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:61
 				continue
 			}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:240:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:249:17
 			raw := *_t11
 			started := st.StartedMs(s.boot)
 			e = newProcEntry(st.StartTicks, status.Name, ProcName(status.Name, raw), CmdlineOf(raw), started, nowMs-started >= SETTLE_MS)
@@ -671,71 +686,71 @@ func (s *SystemSource) readProcs(seconds float64) []*ProcInfo {
 		cpuSec := st.CpuSeconds()
 		prev := rt.Lookup(s.prevProcCpu, pid)
 		var cpu float64
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:247:27
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:256:27
 		if prev != nil && seconds > 0.0 && cpuSec >= *prev {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:247:76
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:256:76
 			cpu = (cpuSec - *prev) / seconds * 100.0
 		} else {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:247:115
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:256:115
 			cpu = 0.0
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:248:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:257:13
 		s.prevProcCpu[pid] = cpuSec
 		seen[pid] = struct{}{}
 		// Names are looked up once per UID (gopsutil's Username would parse /etc/passwd for every process on every sample).
 		uid := status.Uid
 		if _, ok := s.users[uid]; !ok {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:252:30
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:261:30
 			s.users[uid] = lookupUser(uid)
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:252:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:261:13
 		user := s.users[uid]
 		out = append(out, NewProcInfo(pid, st.Ppid, e.Name, user, uid, cpu, status.Rss, status.Vms, status.Threads, StateLetterOf(st.State), e.Cmdline, e.Started))
 	}
 	// Forget exited processes, so a reused PID starts fresh.
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:271:37
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:280:37
 	gone := []int{}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:271:37
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:280:37
 	for it := range s.prevProcCpu {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:271:37
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:280:37
 		if _, ok := seen[it]; !ok {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:271:37
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:280:37
 			gone = append(gone, it)
 		}
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:272:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:281:9
 	for _, pid := range gone {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:272:39
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:281:39
 		delete(s.prevProcCpu, pid)
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:273:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:282:36
 	stale := []int{}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:273:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:282:36
 	for it := range s.procCache {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:273:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:282:36
 		if _, ok := seen[it]; !ok {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:273:36
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:282:36
 			stale = append(stale, it)
 		}
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:274:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:283:9
 	for _, pid := range stale {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:274:38
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:283:38
 		delete(s.procCache, pid)
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:275:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:284:9
 	return out
 }
 
 //line ../../../src/main/kotlin/eva/sys/Sampler.kt:28:1
 func (s *SystemSource) IsSource_() {}
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:278:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:287:1
 
 // A process younger than this (ms) has its command line read again on every sample.
 const SETTLE_MS int64 = 5000
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:281:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:290:1
 
 // The stable part of a process, valid while its start time ([startTicks]) and kernel name ([comm]) stay the same.
 type procEntry struct {
@@ -747,156 +762,156 @@ type procEntry struct {
 	Settled    bool
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:283:24
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:292:24
 func newProcEntry(startTicks int64, comm string, name string, cmdline string, started int64, settled bool) *procEntry {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:283:24
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:292:24
 	return &procEntry{StartTicks: startTicks, Comm: comm, Name: name, Cmdline: cmdline, Started: started, Settled: settled}
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:283:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:292:1
 func init() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:283:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:292:1
 	rt.RegisterClassName(new(procEntry), "ProcEntry")
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:285:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:294:9
 func toTimes(t *cpu.TimesStat) *CpuTimes {
 	idle := t.Idle + t.Iowait
 	total := t.User + t.Nice + t.System + t.Idle + t.Iowait + t.Irq + t.Softirq + t.Steal
 	return NewCpuTimes(total-idle, total)
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:291:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:300:9
 func lookupUser(uid int) (result string) {
 	if uid < 0 {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:292:18
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:301:18
 		return "?"
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:293:12
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:302:12
 	defer func() {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:293:12
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:302:12
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:293:12
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:302:12
 			switch rt.ToThrowable(_t1).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:296:13
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:305:13
 				result = strconv.Itoa(uid)
 			default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:293:12
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:302:12
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:293:12
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:302:12
 	}()
 	return rt.NonNil(rt.Must(user.LookupId(strconv.Itoa(uid))), "user.LookupId").Username
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:299:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:308:1
 
 // gopsutil reports states as words ("running", "sleep", ...); this is their letter (the sampler reads the kernel's letter itself, see [stateLetterOf]; used to compare with gopsutil).
 func StateLetter(s string) string {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:301:38
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:310:38
 	switch s {
 	case "running":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:302:18
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:311:18
 		return "R"
 	case "sleep":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:303:16
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:312:16
 		return "S"
 	case "disk-sleep":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:304:21
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:313:21
 		return "D"
 	case "zombie":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:305:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:314:17
 		return "Z"
 	case "stop":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:306:15
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:315:15
 		return "T"
 	case "idle":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:307:15
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:316:15
 		return "I"
 	case "wait":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:308:15
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:317:15
 		return "W"
 	case "lock":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:309:15
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:318:15
 		return "L"
 	case "dead":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:310:15
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:319:15
 		return "X"
 	case "":
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:311:11
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:320:11
 		return "?"
 	default:
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:312:17
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:321:17
 		if len(s) == 1 {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:312:32
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:321:32
 			return s
 		}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:312:57
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:321:57
 		return strings.ToUpper(s[0:1])
 	}
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:314:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:323:1
 
 // Filesystems worth a bar: not virtual, not a snap / container image mount.
 func IsRealFs(fsType string, mount string) bool {
 	virtual := []string{"tmpfs", "devtmpfs", "squashfs", "overlay", "proc", "sysfs", "cgroup", "cgroup2", "autofs", "efivarfs", "ramfs", "nsfs", "fuse.portal"}
 	if slices.Contains(virtual, fsType) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:318:28
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:327:28
 		return false
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:319:5
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:328:5
 	skip := []string{"/snap/", "/run/", "/sys/", "/proc/", "/dev/", "/var/lib/docker/"}
 	for _, s := range skip {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:320:25
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:329:25
 		if strings.HasPrefix(mount, s) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:320:46
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:329:46
 			return false
 		}
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:321:5
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:330:5
 	return true
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:323:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:332:1
 
 // `sda1`, `nvme0n1p2`, `mmcblk0p1` are partitions; `sda`, `nvme0n1` are devices. Loop and ram devices are skipped too.
 func IsPartitionName(name string) bool {
 	if strings.HasPrefix(name, "loop") || strings.HasPrefix(name, "ram") || strings.HasPrefix(name, "zram") || strings.HasPrefix(name, "dm-") {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:326:113
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:335:113
 		return true
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:327:9
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:336:9
 	if strings.HasPrefix(name, "nvme") || strings.HasPrefix(name, "mmcblk") {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:327:63
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:336:63
 		return strings.Contains(name, "p") && strings.LastIndex(name, string('p')) > strings.LastIndex(name, string('n'))
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:328:5
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:337:5
 	last := strutil.CharAt(name, len(name)-1)
 	return last >= '0' && last <= '9' && (strings.HasPrefix(name, "sd") || strings.HasPrefix(name, "vd") || strings.HasPrefix(name, "hd") || strings.HasPrefix(name, "xvd"))
 }
 
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:333:1
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:342:1
 
 // Whether [name] is an interface whose traffic counts towards the totals: not loopback and not the
 // virtual ends of containers and bridges (their bytes also cross a real interface, so they would
 // count twice).
 func IsPhysicalNic(name string) bool {
 	if name == "lo" {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:338:23
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:347:23
 		return false
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:339:5
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:348:5
 	for _, prefix := range VIRTUAL_NIC_PREFIXES {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:339:46
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:348:46
 		if strings.HasPrefix(name, prefix) {
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:339:71
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:348:71
 			return false
 		}
 	}
-//line ../../../src/main/kotlin/eva/sys/Sampler.kt:340:5
+//line ../../../src/main/kotlin/eva/sys/Sampler.kt:349:5
 	return true
 }
 

@@ -82,9 +82,11 @@ fun Ui.footer(app: App) {
         val left = when {
             app.lastError.isNotEmpty() -> app.lastError
             app.filtering -> "FILTER INPUT // " + app.query.filter + "_"
+            app.sampleFault.isNotEmpty() -> app.sampleFault
             else -> "REFRESH " + app.settings.refreshMs.toString() + " MS // " + app.rows.size.toString() + " ENTITIES"
         }
-        text(left, w(360), textXs, fg(if (app.lastError.isNotEmpty()) Danger else Muted))
+        val failed = left == app.lastError || left == app.sampleFault
+        text(left, w(360), textXs, fg(if (failed) Danger else Muted))
         text(
             "[F1] HELP // [F2] SETTINGS // [A] SCAN // [/] FILTER // [T] TREE // [C] THEME // [1-3] LAYOUT // [ENTER] DETAIL // [DEL] SIGTERM // [Q] EMERGENCY_EXIT",
             grow, textXs, textCenter, fg(Danger),

@@ -103,6 +103,8 @@ While the scan runs, the board is empty and a scan line moves up and down over i
 | `Ctrl+C`, `COPY` | Copy the tooltip, the text under the pointer, a path or the suggested command |
 | `a` / `F3` / `1` `2` `3` | Back to the monitor |
 
+A part of the system that cannot be read is left empty. When it fails in three samples in a row, the footer says which one and why (`SAMPLE FAILED // NETWORK: ...`) until a sample succeeds again.
+
 ## Architecture
 
 ```mermaid

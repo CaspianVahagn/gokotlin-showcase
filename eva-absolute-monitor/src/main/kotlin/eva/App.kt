@@ -148,6 +148,10 @@ class App(
     var lastError: String = ""
         private set
 
+    /** What fails in every sample ([Feed.fault]), "" while sampling works. */
+    var sampleFault: String = ""
+        private set
+
     val palette: Palette get() = Themes.byNameOrDefault(settings.theme)
 
     /** The CPU warning (total above 90 %). */
@@ -203,6 +207,7 @@ class App(
         clock += dt
         val f = feed
         if (f != null) {
+            sampleFault = f.fault()
             val s = f.take()
             if (s != null) {
                 receive(s)

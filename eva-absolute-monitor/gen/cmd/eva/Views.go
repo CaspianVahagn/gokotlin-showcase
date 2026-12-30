@@ -121,28 +121,32 @@ func Ui_footer(u *hud.Ui, app *App) {
 		} else if app.Filtering {
 //line ../../../src/main/kotlin/eva/Views.kt:84:30
 			left = "FILTER INPUT // " + app.Query.Filter + "_"
+		} else if len(app.SampleFault) != 0 {
+//line ../../../src/main/kotlin/eva/Views.kt:85:49
+			left = app.SampleFault
 		} else {
-//line ../../../src/main/kotlin/eva/Views.kt:85:21
+//line ../../../src/main/kotlin/eva/Views.kt:86:21
 			left = "REFRESH " + strconv.Itoa(app.Settings.RefreshMs) + " MS // " + strconv.Itoa(len(app.Rows)) + " ENTITIES"
 		}
+		failed := left == app.LastError || left == app.SampleFault
 		var _t1 theme.Role
-//line ../../../src/main/kotlin/eva/Views.kt:87:43
-		if len(app.LastError) != 0 {
-//line ../../../src/main/kotlin/eva/Views.kt:87:71
+//line ../../../src/main/kotlin/eva/Views.kt:89:43
+		if failed {
+//line ../../../src/main/kotlin/eva/Views.kt:89:51
 			_t1 = theme.RoleDanger
 		} else {
-//line ../../../src/main/kotlin/eva/Views.kt:87:83
+//line ../../../src/main/kotlin/eva/Views.kt:89:63
 			_t1 = theme.RoleMuted
 		}
-//line ../../../src/main/kotlin/eva/Views.kt:87:9
+//line ../../../src/main/kotlin/eva/Views.kt:89:9
 		hud.Ui_text(this, left, []hud.Style{hud.W(360), hud.TextXs, hud.Fg(_t1, 1.0)}, nil, nil)
 		hud.Ui_text(this, "[F1] HELP // [F2] SETTINGS // [A] SCAN // [/] FILTER // [T] TREE // [C] THEME // [1-3] LAYOUT // [ENTER] DETAIL // [DEL] SIGTERM // [Q] EMERGENCY_EXIT", []hud.Style{hud.Grow, hud.TextXs, hud.TextCenter, hud.Fg(theme.RoleDanger, 1.0)}, nil, nil)
-//line ../../../src/main/kotlin/eva/Views.kt:92:9
+//line ../../../src/main/kotlin/eva/Views.kt:94:9
 		hud.Ui_spacer(this, hud.W(360))
 	})
 }
 
-//line ../../../src/main/kotlin/eva/Views.kt:95:1
+//line ../../../src/main/kotlin/eva/Views.kt:97:1
 
 // Preset "full HUD": CPU, memory and status on top; processes, network and storage below. Both splits drag.
 func Ui_fullHud(u *hud.Ui, app *App) {
@@ -150,22 +154,22 @@ func Ui_fullHud(u *hud.Ui, app *App) {
 	hud.Ui_split(u, app.Split("full.v", 0.55), func(it float32) {
 		app.SetSplit("full.v", it)
 	}, []hud.Style{hud.Grow}, false, 240, 200, func(this *hud.Ui) {
-//line ../../../src/main/kotlin/eva/Views.kt:103:17
+//line ../../../src/main/kotlin/eva/Views.kt:105:17
 		if pn.Cpu || pn.Memory || pn.Status {
 			hud.Ui_row(this, []hud.Style{hud.Gap(10)}, nil, nil, nil, func(_this1 *hud.Ui) {
 				if pn.Cpu {
-//line ../../../src/main/kotlin/eva/Views.kt:105:33
+//line ../../../src/main/kotlin/eva/Views.kt:107:33
 					Ui_cpuPanel(_this1, app, false, hud.GrowBy(5))
 				}
-//line ../../../src/main/kotlin/eva/Views.kt:106:25
+//line ../../../src/main/kotlin/eva/Views.kt:108:25
 				if pn.Memory {
-//line ../../../src/main/kotlin/eva/Views.kt:106:36
+//line ../../../src/main/kotlin/eva/Views.kt:108:36
 					Ui_memoryPanel(_this1, app, false, hud.GrowBy(5))
 				}
 				// Narrow windows drop the status column: uptime and load are in the header too.
-//line ../../../src/main/kotlin/eva/Views.kt:108:25
+//line ../../../src/main/kotlin/eva/Views.kt:110:25
 				if pn.Status && hud.Ui_wide(_this1, 1150) {
-//line ../../../src/main/kotlin/eva/Views.kt:108:50
+//line ../../../src/main/kotlin/eva/Views.kt:110:50
 					Ui_statusPanel(_this1, app, hud.W(270))
 				}
 			})
@@ -175,20 +179,20 @@ func Ui_fullHud(u *hud.Ui, app *App) {
 			app.SetSplit("full.h", it)
 		}, []hud.Style{}, true, 420, 300, func(_this1 *hud.Ui) {
 			if pn.Processes {
-//line ../../../src/main/kotlin/eva/Views.kt:116:45
+//line ../../../src/main/kotlin/eva/Views.kt:118:45
 				Ui_processPanel(_this1, app, hud.Grow)
 			}
 		}, func(_this1 *hud.Ui) {
-//line ../../../src/main/kotlin/eva/Views.kt:118:25
+//line ../../../src/main/kotlin/eva/Views.kt:120:25
 			if pn.Network || pn.Disk {
 				hud.Ui_col(_this1, []hud.Style{hud.Gap(10)}, nil, nil, nil, func(_this2 *hud.Ui) {
 					if pn.Network {
-//line ../../../src/main/kotlin/eva/Views.kt:120:45
+//line ../../../src/main/kotlin/eva/Views.kt:122:45
 						Ui_networkPanel(_this2, app, hud.Grow)
 					}
-//line ../../../src/main/kotlin/eva/Views.kt:121:33
+//line ../../../src/main/kotlin/eva/Views.kt:123:33
 					if pn.Disk {
-//line ../../../src/main/kotlin/eva/Views.kt:121:42
+//line ../../../src/main/kotlin/eva/Views.kt:123:42
 						Ui_storagePanel(_this2, app, hud.Grow)
 					}
 				})
@@ -197,7 +201,7 @@ func Ui_fullHud(u *hud.Ui, app *App) {
 	})
 }
 
-//line ../../../src/main/kotlin/eva/Views.kt:129:1
+//line ../../../src/main/kotlin/eva/Views.kt:131:1
 
 // Preset "process focus": the table takes most of the width; compact gauges beside it.
 func Ui_processFocus(u *hud.Ui, app *App) {
@@ -206,30 +210,30 @@ func Ui_processFocus(u *hud.Ui, app *App) {
 		app.SetSplit("process.h", it)
 	}, []hud.Style{hud.Grow}, true, 520, 300, func(this *hud.Ui) {
 		if pn.Processes {
-//line ../../../src/main/kotlin/eva/Views.kt:136:37
+//line ../../../src/main/kotlin/eva/Views.kt:138:37
 			Ui_processPanel(this, app, hud.Grow)
 		}
 	}, func(this *hud.Ui) {
-//line ../../../src/main/kotlin/eva/Views.kt:138:17
+//line ../../../src/main/kotlin/eva/Views.kt:140:17
 		if pn.Cpu || pn.Memory || pn.Network || pn.Status {
 			hud.Ui_col(this, []hud.Style{hud.Gap(10)}, nil, nil, nil, func(_this1 *hud.Ui) {
 				if pn.Cpu {
-//line ../../../src/main/kotlin/eva/Views.kt:140:33
+//line ../../../src/main/kotlin/eva/Views.kt:142:33
 					Ui_cpuPanel(_this1, app, true, hud.GrowBy(3))
 				}
-//line ../../../src/main/kotlin/eva/Views.kt:141:25
+//line ../../../src/main/kotlin/eva/Views.kt:143:25
 				if pn.Memory {
-//line ../../../src/main/kotlin/eva/Views.kt:141:36
+//line ../../../src/main/kotlin/eva/Views.kt:143:36
 					Ui_memoryPanel(_this1, app, true, hud.GrowBy(3))
 				}
-//line ../../../src/main/kotlin/eva/Views.kt:142:25
+//line ../../../src/main/kotlin/eva/Views.kt:144:25
 				if pn.Network {
-//line ../../../src/main/kotlin/eva/Views.kt:142:37
+//line ../../../src/main/kotlin/eva/Views.kt:144:37
 					Ui_networkPanel(_this1, app, hud.GrowBy(2))
 				}
-//line ../../../src/main/kotlin/eva/Views.kt:143:25
+//line ../../../src/main/kotlin/eva/Views.kt:145:25
 				if pn.Status {
-//line ../../../src/main/kotlin/eva/Views.kt:143:36
+//line ../../../src/main/kotlin/eva/Views.kt:145:36
 					Ui_statusStrip(_this1, app, hud.H(86))
 				}
 			})
@@ -237,7 +241,7 @@ func Ui_processFocus(u *hud.Ui, app *App) {
 	})
 }
 
-//line ../../../src/main/kotlin/eva/Views.kt:149:1
+//line ../../../src/main/kotlin/eva/Views.kt:151:1
 
 // Preset "minimal": the reactor core alone, with a control column (the hex-core reference).
 func Ui_minimal(u *hud.Ui, app *App) {
@@ -246,12 +250,12 @@ func Ui_minimal(u *hud.Ui, app *App) {
 		if pn.Cpu {
 			hud.Ui_box(this, []hud.Style{hud.Grow}, nil, nil, nil, func(_this1 *hud.Ui) {
 				hud.Ui_hexCluster(_this1, app.CoresShown, app.CpuShown, []hud.Style{}, func(i int) {
-//line ../../../src/main/kotlin/eva/Views.kt:156:78
+//line ../../../src/main/kotlin/eva/Views.kt:158:78
 					app.Open(NewCoreDetail(i))
 				})
 			})
 		}
-//line ../../../src/main/kotlin/eva/Views.kt:159:9
+//line ../../../src/main/kotlin/eva/Views.kt:161:9
 		Ui_reactorControl(this, app, hud.W(400))
 	})
 }

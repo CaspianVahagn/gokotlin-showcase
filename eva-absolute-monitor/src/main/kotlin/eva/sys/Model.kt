@@ -129,7 +129,34 @@ data class Snapshot(
     val load5: Double = 0.0,
     val load15: Double = 0.0,
     val myUid: Int = -1,
+    /** The parts of this sample that could not be read; their values are empty or zero. */
+    val faults: List<Fault> = emptyList(),
 )
+
+/** A part of a sample that could not be read, and why. */
+data class Fault(val part: String, val message: String)
+
+fun faultOf(part: String, e: Exception): Fault = Fault(part, e.message ?: "unknown error")
+
+/** How many samples in a row a part must fail before the user is told: a single failure is a race in /proc or a vanished mount. */
+const val FAULT_SAMPLES = 3
+
+/** Counts the failures in a row of every part; [observe] is called once per sample. */
+class FaultStreaks {
+    private var streaks: Map<String, Int> = emptyMap()
+
+    /** The text to show for the parts of [faults] that failed [FAULT_SAMPLES] times in a row, "" for none. */
+    fun observe(faults: List<Fault>): String {
+        val next = mutableMapOf<String, Int>()
+        for (f in faults) next[f.part] = (streaks[f.part] ?: 0) + 1
+        streaks = next
+        val lasting = faults.filter { (next[it.part] ?: 0) >= FAULT_SAMPLES }
+        if (lasting.isEmpty()) return ""
+        val first = lasting[0]
+        val more = if (lasting.size > 1) " (+" + (lasting.size - 1).toString() + " MORE)" else ""
+        return "SAMPLE FAILED // " + first.part + more + ": " + first.message.replace('\n', ' ').uppercase()
+    }
+}
 
 /** A state letter in words. */
 fun stateName(s: String): String = when (s) {

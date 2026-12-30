@@ -52,6 +52,7 @@ class SystemSource : Source {
         if (cpuModel.isEmpty()) loadStatic()
 
         // CPU: total and per core from cumulative times.
+        val faults = mutableListOf<Fault>()
         var total = 0.0
         val cores = mutableListOf<Double>()
         try {
@@ -70,6 +71,7 @@ class SystemSource : Source {
             prevCores = curCores
         } catch (e: Exception) {
             // No CPU data this round; the panel shows zeros.
+            faults.add(faultOf("CPU", e))
         }
 
         var mem = MemInfo()
@@ -88,9 +90,10 @@ class SystemSource : Source {
                 swapUsed = sw.used.toLong(),
             )
         } catch (e: Exception) {
+            faults.add(faultOf("MEMORY", e))
         }
 
-        val disks = readDisks()
+        val disks = readDisks(faults)
         var readRate = 0.0
         var writeRate = 0.0
         try {
@@ -109,6 +112,7 @@ class SystemSource : Source {
             prevDiskRead = r
             prevDiskWrite = w
         } catch (e: Exception) {
+            faults.add(faultOf("DISK IO", e))
         }
 
         val ifaces = mutableListOf<NetIface>()
@@ -130,9 +134,10 @@ class SystemSource : Source {
                 ifaces.add(NetIface(c.name, u, d, sent, recv))
             }
         } catch (e: Exception) {
+            faults.add(faultOf("NETWORK", e))
         }
 
-        val procs = readProcs(seconds)
+        val procs = readProcs(seconds, faults)
 
         var up1 = 0L
         var l1 = 0.0
@@ -145,6 +150,7 @@ class SystemSource : Source {
             l5 = l.load5
             l15 = l.load15
         } catch (e: Exception) {
+            faults.add(faultOf("LOAD", e))
         }
 
         return Snapshot(
@@ -167,6 +173,7 @@ class SystemSource : Source {
             load5 = l5,
             load15 = l15,
             myUid = myUid,
+            faults = faults,
         )
     }
 
@@ -185,7 +192,7 @@ class SystemSource : Source {
         }
     }
 
-    private fun readDisks(): List<DiskInfo> {
+    private fun readDisks(faults: MutableList<Fault>): List<DiskInfo> {
         val out = mutableListOf<DiskInfo>()
         try {
             val seen = mutableSetOf<String>()
@@ -202,6 +209,7 @@ class SystemSource : Source {
                 }
             }
         } catch (e: Exception) {
+            faults.add(faultOf("STORAGE", e))
         }
         return out.sortedBy { it.mount }
     }
@@ -213,12 +221,13 @@ class SystemSource : Source {
      * their argv do it right after the start). A process can exit between the listing and any read: it is
      * skipped then.
      */
-    private fun readProcs(seconds: Double): List<ProcInfo> {
+    private fun readProcs(seconds: Double, faults: MutableList<Fault>): List<ProcInfo> {
         val out = mutableListOf<ProcInfo>()
         val seen = mutableSetOf<Int>()
         val list = try {
             pids()
         } catch (e: Exception) {
+            faults.add(faultOf("PROCESSES", e))
             return out
         }
         if (boot < 0L) {
