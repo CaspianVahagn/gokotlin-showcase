@@ -3,6 +3,7 @@
 import auth.parseToken
 import go.bytes.replace
 import go.context.Context
+import go.context.background
 import go.context.withValue
 import go.database.sql.DB
 import go.database.sql.open
@@ -18,6 +19,7 @@ import go.net.http.*
 import go.net.http.pprof
 import go.os.args
 import go.os.exit
+import go.os.getenv
 import go.os.signal.notifyContext
 import go.os.stderr
 import go.os.stdout
@@ -77,8 +79,13 @@ fun run(parent: Context, w: Writer, args: List<String>, version: String) {
     val db = open("sqlite", if (dbPath.isNotEmpty()) dbPath else ":memory:")
     try {
         // one connection: SQLite locks, and an in-memory database lives in a single connection
-        db.setMaxOpenConns(1)
-        db.exec("PRAGMA foreign_keys=ON")
+        val connections = getenv("REALWORLD_CONNECTIONS")
+        if (connections.isEmpty()) {
+            db.setMaxOpenConns(1)
+            db.exec("PRAGMA foreign_keys=ON")
+        } else {
+            openConnections(db, connections)
+        }
         db.exec(ddl)
 
         val server = Server()
@@ -111,6 +118,27 @@ fun run(parent: Context, w: Writer, args: List<String>, version: String) {
         }
     } finally {
         db.close()
+    }
+}
+
+/**
+ * `REALWORLD_CONNECTIONS=N`, for measurements: N connections to a database file in WAL mode, all with the same settings, so that several
+ * requests can read at once. The pool keeps all of them open. realworld-kmp does the same.
+ */
+private fun openConnections(db: DB, value: String) {
+    val n = value.toIntOrNull()?.takeIf { it > 0 } ?: throw IllegalArgumentException("REALWORLD_CONNECTIONS is not a number of connections: $value")
+    db.setMaxOpenConns(n)
+    db.setMaxIdleConns(n)
+    val ctx = background()
+    val connections = List(n) { db.conn(ctx) }
+    var journal = ""
+    connections.first().queryRowContext(ctx, "PRAGMA journal_mode=WAL").scan(ptr(journal))
+    if (n > 1 && journal != "wal") throw IllegalArgumentException("REALWORLD_CONNECTIONS=$n needs a database file")
+    for (connection in connections) {
+        for (setting in listOf("foreign_keys=ON", "synchronous=NORMAL", "busy_timeout=5000", "cache_size=-2000", "mmap_size=0")) {
+            connection.execContext(ctx, "PRAGMA $setting")
+        }
+        connection.close()
     }
 }
 

@@ -63,9 +63,9 @@ Without blank lines and comments, counted by `scripts/loc.sh` (run `scripts/fetc
 
 | | original Go and SQL | Kotlin | generated Go |
 |---|---:|---:|---:|
-| handlers, main, auth | 1909 | 770 | 1710 |
-| queries (`query.sql` / `Queries.kt`) | 135 | 300 | 528 |
-| total | 2044 | 1070 | 2238 |
+| handlers, main, auth | 1909 | 793 | 1754 |
+| queries (`query.sql` / `Queries.kt`) | 135 | 304 | 532 |
+| total | 2044 | 1097 | 2286 |
 
 The original also has 952 lines of Go that sqlc generates from `query.sql`.
 
@@ -88,6 +88,7 @@ See the [overview](../README.md) for all projects.
 ## Differences and limits
 
 - One known difference on the wire: for `{"user": 5}` both answer 400, and the message names the Go type of the field, an anonymous struct in the original and a named class in the port.
+- `REALWORLD_CONNECTIONS=N` is not in the original: N connections to a database file in WAL mode, for the measurements of [realworld-kmp](../realworld-kmp/). Without it there is one connection, as in the original.
 - Handlers run their reads in one transaction, where the original sends many of them one statement at a time. This costs a begin and a commit per request and holds the single connection longer.
 - An error response is a panic that `guarded` recovers, where the original returns early.
 - The generated Go is longer than the original's hand written Go and SQL: closures for blocks, checks for failing calls, and constructors.

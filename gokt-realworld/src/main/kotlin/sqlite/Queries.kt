@@ -18,6 +18,8 @@ class User(
     val password: String,
     val bio: String?,
     val image: String?,
+    val createdAt: Time,
+    val updatedAt: Time,
 )
 
 class Tag(val id: Long, val name: String)
@@ -72,7 +74,9 @@ class ArticleTag(val articleId: Long, val name: String)
 
 class FavoriteCount(val articleId: Long, val count: Long)
 
-private const val USER_COLUMNS = "id, username, email, password, bio, image"
+// All columns of the table, as sqlc selects them. Not only for the fields: modernc.org/sqlite v1.40.1 maps and unmaps a page of memory
+// for every query of 5, 6 or 7 columns, which costs a login about 15 of 120 microseconds.
+private const val USER_COLUMNS = "id, username, email, password, bio, image, created_at, updated_at"
 private const val ARTICLE_COLUMNS = "id, slug, title, description, body, author_id, created_at, updated_at"
 private const val LIST_COLUMNS = """a.id, a.slug, a.title, a.description, a.created_at, a.updated_at, a.author_id,
     u.username, u.bio, u.image"""
@@ -87,8 +91,10 @@ fun Rows.user(): User {
     var password = ""
     var bio: String? = null
     var image: String? = null
-    scan(ptr(id), ptr(username), ptr(email), ptr(password), ptr(bio), ptr(image))
-    return User(id, username, email, password, bio, image)
+    var createdAt = Time()
+    var updatedAt = Time()
+    scan(ptr(id), ptr(username), ptr(email), ptr(password), ptr(bio), ptr(image), ptr(createdAt), ptr(updatedAt))
+    return User(id, username, email, password, bio, image, createdAt, updatedAt)
 }
 
 fun Rows.articleRow(): ArticleRow {
