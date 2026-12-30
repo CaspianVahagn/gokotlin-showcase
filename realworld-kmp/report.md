@@ -224,13 +224,13 @@ HTTP/1.1 server, routing, URL and query parsing, clean paths, JSON input with po
 - An exception that leaves a coroutine ends the whole program, where the JVM only prints it. The server catches everything that a broken connection can throw.
 - The signal handler had to be C, see [Signals](#signals).
 - The toolchain (compiler, LLVM, a sysroot) is downloaded on the first build. It lives in the Docker volume `realworld-kmp-konan`.
-- The program needs glibc 2.14 or newer and runs on old distributions.
+- The program needs only glibc 2.14 or newer, as Kotlin/Native links against an old sysroot.
 
 ### GraalVM native image
 
 - The image was built and passed on the first try, because the metadata came first: the tracing agent of GraalVM recorded it while the jar answered a few hundred requests. It covers the classes that the SQLite library calls through JNI and the library itself as a resource. The agent sees only what happens during the recording, so a new library or a new path needs a new recording.
 - Like the jar, the program copies its SQLite library to a temporary file at start and loads it, so it is not entirely one file.
-- It is linked against the glibc of the build image and needs 2.34 or newer.
+- It is linked against the glibc of the build image and needs 2.34 or newer, and zlib.
 - The defaults of `native-image` were kept, with `-O2` and `--no-fallback`.
 
 ## Acceptance
