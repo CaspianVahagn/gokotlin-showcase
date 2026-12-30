@@ -1,0 +1,23 @@
+package = conduit.signals
+---
+#include <signal.h>
+#include <unistd.h>
+
+static int signal_pipe[2];
+
+// Only async-signal-safe calls: Kotlin code must not run in a signal handler.
+static void on_signal(int number) {
+    char c = (char)number;
+    (void)!write(signal_pipe[1], &c, 1);
+}
+
+// SIGINT and SIGTERM write a byte into a pipe; returns its read end, or -1.
+static int signals_open(void) {
+    if (pipe(signal_pipe) != 0) return -1;
+    struct sigaction action = {0};
+    action.sa_handler = on_signal;
+    action.sa_flags = SA_RESTART;
+    sigaction(SIGINT, &action, 0);
+    sigaction(SIGTERM, &action, 0);
+    return signal_pipe[0];
+}
