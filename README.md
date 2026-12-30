@@ -70,9 +70,9 @@ Original and port in turns on the same machine, a Ryzen 7 3700X (8 cores, 16 thr
 |  | r4, own number parser | 4.5 s | 4.3 to 4.4 s | 1.02 to 1.04 |
 |  | r8, all cores | 1.83 to 1.99 s | 3.02 to 3.08 s | 0.59 to 0.66 |
 |  | r10, the fastest one, all cores | 0.20 to 0.22 s | 0.23 to 0.25 s | 0.84 to 0.94 |
-| gokt-realworld | list of articles, requests | 1,305 to 1,388/s | 1,211 to 1,407/s | 0.88 to 1.07 |
-|  | one article, requests | 3,395 to 3,577/s | 3,650 to 3,715/s | 1.04 to 1.08 |
-|  | login, requests | 7,203 to 7,443/s | 8,627 to 9,996/s | 1.16 to 1.36 |
+| gokt-realworld | list of articles, requests | 1,363 to 1,441/s | 1,260 to 1,367/s | 0.91 to 1.00 |
+|  | one article, requests | 3,460 to 3,643/s | 3,785 to 3,904/s | 1.07 to 1.09 |
+|  | login, requests | 7,292 to 7,927/s | 7,464 to 8,138/s | 0.95 to 1.12 |
 | gokt-mqqt | one to one, QoS 0 | 26,170 to 31,230/s | 25,270 to 31,550/s | 0.85 to 1.21 |
 |  | one to one, QoS 1 | 26,570 to 26,780/s | 27,180 to 27,370/s | 1.02 to 1.03 |
 |  | one to one, QoS 2 | 13,720 to 14,090/s | 9,980 to 10,140/s | 0.71 to 0.73 (equal window: 0.97 to 0.99) |

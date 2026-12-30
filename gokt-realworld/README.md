@@ -76,9 +76,9 @@ The original also has 952 lines of Go that sqlc generates from `query.sql`.
 
 | Request | realworld.go | gokt-realworld | Speed of the port | p50, original / port | p99, original / port |
 |---|---:|---:|---:|---:|---:|
-| list of articles | 1,305 to 1,388/s | 1,211 to 1,407/s | 0.88 to 1.07 | 10.9 / 8.9 ms | 30 / 54 ms |
-| one article | 3,395 to 3,577/s | 3,650 to 3,715/s | 1.04 to 1.08 | 4.3 / 3.1 ms | 10 / 19 ms |
-| login | 7,203 to 7,443/s | 8,627 to 9,996/s | 1.16 to 1.36 | 1.6 / 1.3 ms | 9 / 8 ms |
+| list of articles | 1,363 to 1,441/s | 1,260 to 1,367/s | 0.91 to 1.00 | 10.4 / 8.7 ms | 29 / 54 ms |
+| one article | 3,460 to 3,643/s | 3,785 to 3,904/s | 1.07 to 1.09 | 4.2 / 3.0 ms | 10 / 18 ms |
+| login | 7,292 to 7,927/s | 7,464 to 8,138/s | 0.95 to 1.12 | 1.5 / 1.5 ms | 9 / 9 ms |
 
 16 clients, SQLite in memory. Both stripped programs have 11 MiB.
 <!-- /numbers -->
