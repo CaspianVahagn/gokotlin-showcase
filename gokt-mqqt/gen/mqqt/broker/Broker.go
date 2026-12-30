@@ -28,11 +28,15 @@ import (
 // The broker: the client and session tables, the subscription trie and the retained messages. [serve] runs it until its
 // context ends; everything else is called by the connections' goroutines.
 type Broker struct {
-	Options       *config.BrokerOptions
-	Store         store.Store
-	lock          *sync.Mutex
-	delayedWills  map[string]*time.Timer
-	online        map[string]*Connection
+	Options      *config.BrokerOptions
+	Store        store.Store
+	lock         *sync.Mutex
+	delayedWills map[string]*time.Timer
+	online       map[string]*Connection
+	// Every connection from the start of [Connection.serve] to its end, with or without CONNECT; under the lock.
+	connections map[*Connection]struct{}
+	// Where [report] writes its lines; `internal` for the tests.
+	Log           func(string)
 	sessions      map[string]*session.Session
 	Subscriptions *topic.SubscriptionTrie[*session.Session]
 	Retained      *topic.RetainedTree[*session.Message]
@@ -58,32 +62,40 @@ func NewBroker(options *config.BrokerOptions, store_ store.Store) *Broker {
 	b.lock = &sync.Mutex{}
 	b.delayedWills = map[string]*time.Timer{}
 	b.online = map[string]*Connection{}
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:71:13
+	b.connections = map[*Connection]struct{}{}
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:74:14
+	b.Log = func(it string) {
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:74:51
+		rt.Must(os.Stderr.WriteString(it + "\n"))
+	}
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:75:13
 	b.sessions = map[string]*session.Session{}
 	b.Subscriptions = topic.NewSubscriptionTrie[*session.Session]()
 	b.Retained = topic.NewRetainedTree[*session.Message]()
 	b.Stats = NewStats()
 	b.bound = &[]net.Listener{}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:75:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:81:13
 	b.stopping = &atomic.Bool{}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:78:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:84:13
 	b.stopped = make(chan struct{})
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:80:48
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:86:48
 	_t1 := b.Options.Limits
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:80:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:86:13
 	b.sessionLimits = session.NewSessionLimits(_t1.MaxInflight, _t1.OfflineQueue, _t1.OnFullQueue != config.OnFullQueueDisconnect, _t1.OnFullQueue != config.OnFullQueueDrop)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:93:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:99:13
 	b.ackAfterCommit = b.Options.Store.AckAfterCommit && b.Store.CommitsLater()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:96:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:102:13
 	b.maxSessionExpiry = rt.DoubleToLong(b.Options.Store.SessionExpiry.Seconds())
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:99:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:105:9
 	b.recover_()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:365:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:381:13
 	b.pendingWills = map[string]func(){}
 //line ../../../src/main/kotlin/mqqt/broker/Broker.kt:65:13
 	return b
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:101:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:107:1
 
 // Loads what the store kept: retained messages and persistent sessions with their subscriptions and messages.
 func (b *Broker) recover_() {
@@ -91,31 +103,31 @@ func (b *Broker) recover_() {
 	at := time.Now().UnixMilli()
 	for _, m := range state.Retained {
 		if m.IsExpired(at) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:107:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:113:40
 			b.Store.RetainedDeleted(m.Topic)
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:107:79
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:113:79
 			b.Retained.Set(m.Topic, rt.OptNil(m))
 		}
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:109:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:115:9
 	for _, stored := range state.Sessions {
 		r := stored.Record
 		session_ := session.NewSession(r.ClientId, b.sessionLimits)
 		session_.EndsWithConnection = false
 		session_.ExpirySeconds = r.Expiry
 		// 0: online when the broker stopped
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:114:34
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:120:34
 		var _t1 int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:114:38
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:120:38
 		if r.DisconnectedAt > 0 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:114:63
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:120:63
 			_t1 = r.DisconnectedAt
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:114:83
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:120:83
 			_t1 = at
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:114:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:120:21
 		session_.OfflineSince(_t1)
 		if session_.IsExpired(at) {
 			b.Store.SessionDeleted(r.ClientId)
@@ -124,24 +136,24 @@ func (b *Broker) recover_() {
 		session_.Restore(stored.Inflight, stored.Queued, stored.Qos2)
 		for _, sr := range stored.Subscriptions {
 			filter := topic.TopicFilterParse(sr.Request.Filter)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:121:30
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:127:30
 			if filter == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:121:70
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:127:70
 				continue
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:122:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:128:17
 			sub := topic.NewSubscription(session_, r.ClientId, filter, sr.Request, sr.Identifier)
 			b.Subscriptions.Subscribe(sub)
 			session_.Lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:124:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:130:25
 			func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:124:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:130:25
 				defer session_.Lock.Unlock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:124:45
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:130:45
 				session_.Subscriptions[filter.Raw] = sub
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:124:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:130:25
 				session_.SubscriptionTotal.Store(int64(len(session_.Subscriptions)))
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:124:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:130:25
 			}()
 		}
 		session_.PersistTo(b.Store)
@@ -149,38 +161,38 @@ func (b *Broker) recover_() {
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:130:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:136:1
 
 // Removes the persistent sessions whose expiry passed ([MQTT-3.1.2-23]); runs on an interval, tests call it with a clock.
 func (b *Broker) ExpireSessions(nowMillis int64) int {
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:133:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:139:28
 	var _t1 []*session.Session
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:133:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:139:28
 	func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:133:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:139:28
 		defer b.lock.Unlock()
 		gone := []*session.Session{}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:134:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:140:40
 		for _, it := range b.sessions {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:134:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:140:40
 			if b.online[it.ClientId] == nil && it.IsExpired(nowMillis) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:134:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:140:40
 				gone = append(gone, it)
 			}
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:135:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:141:13
 		for _, s := range gone {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:135:38
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:141:38
 			delete(b.sessions, s.ClientId)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:136:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:142:13
 		_t1 = gone
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:133:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:139:28
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:133:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:139:9
 	expired := _t1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:138:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:144:9
 	for _, s := range expired {
 		b.dropSubscriptions(s)
 		s.Clear()
@@ -189,288 +201,338 @@ func (b *Broker) ExpireSessions(nowMillis int64) int {
 	return len(expired)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:146:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:152:13
 func (b *Broker) runExpiry(ctx context.Context) {
 	t := time.NewTicker(time.Second * 5)
 	defer t.Stop()
 	for {
 		select {
 		case <-t.C:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:151:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:157:33
 			b.ExpireSessions(time.Now().UnixMilli())
 		case <-ctx.Done():
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:152:35
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:158:35
 			return
 		}
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:159:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:165:1
 
 // Opens the listeners (so that `:0` gets a port before [serve]); the bound addresses, in the order of the options.
 func (b *Broker) Bind() []string {
 	if len(*b.bound) == 0 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:162:30
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:30
 		for _, l := range b.Options.Listeners {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:162:69
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:69
 			_t1 := rt.NonNil(rt.Must(net.Listen("tcp", l.Address())), "net.Listen")
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:162:65
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:65
 			*b.bound = append(*b.bound, _t1)
 		}
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:163:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:169:13
 	if b.httpListener == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:163:56
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:169:56
 		if b.Options.HttpAddress != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:163:62
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:169:62
 			b.httpListener = rt.NonNil(rt.Must(net.Listen("tcp", *b.Options.HttpAddress)), "net.Listen")
 		}
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:164:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:170:22
 	_t2 := *b.bound
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:164:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:170:22
 	result := make([]string, 0, len(_t2))
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:164:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:170:22
 	for _, it := range _t2 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:164:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:170:22
 		result = append(result, rt.NonNil(it.Addr(), "net.Listener.Addr").String())
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:164:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:170:9
 	return result
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:166:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:172:1
 
 // The bound address of the HTTP server (after [bind]), `null` without `http(..)`.
 func (b *Broker) HttpAddress() *string {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:38
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:174:38
 	_t1 := b.httpListener
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:52
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:174:52
 	var _t2 net.Addr
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:52
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:174:52
 	if _t1 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:52
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:174:52
 		_t2 = rt.NonNil(_t1.Addr(), "net.Listener.Addr")
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:60
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:174:60
 	if _t2 == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:60
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:174:60
 		return nil
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:168:60
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:174:60
 	return rt.Ptr(_t2.String())
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:169:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:175:1
 
 // Accepts clients until [ctx] ends, then closes the listeners and every connection and waits for them.
 func (b *Broker) Serve(ctx context.Context) {
 	b.Bind()
 	{
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 		g_1 := rt.NewGroup(ctx)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 		func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 			defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 				g_1.Release()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 			}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 			gctx := g_1.Context()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 			{
 				g := g_1
 				for _, ln := range *b.bound {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:175:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:181:31
 					g_1.Go(func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:175:36
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:181:36
 						b.AcceptLoop(ln, g)
 					})
 				}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:176:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:182:17
 				if b.Options.SysInterval > time.Second*0 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:176:50
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:182:50
 					g_1.Go(func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:176:55
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:182:55
 						Broker_runSys(b, gctx, b.Options.SysInterval)
 					})
 				}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:177:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:183:13
 				_t1 := b.httpListener
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:177:27
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:183:27
 				if _t1 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:177:27
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:183:27
 					_t2 := _t1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:177:39
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:183:39
 					g_1.Go(func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:177:44
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:183:44
 						Broker_runHttp(b, gctx, _t2)
 					})
 				}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:178:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:184:13
 				g_1.Go(func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:178:18
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:184:18
 					b.runExpiry(gctx)
 				})
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:185:13
 				g_1.Go(func() {
 					select {
 					case <-gctx.Done():
 					}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:181:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:187:17
 					b.Shutdown()
 				})
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 			g_1.Wait()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:173:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:179:9
 		}()
 	}
 	// every connection has ended: the last writes are flushed
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:184:15
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:190:15
 	b.Store.Close()
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:186:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:192:1
 
 // Serves one connection that the embedding program accepted itself (any `net.Conn`: a pipe, a TLS or WebSocket stream). Blocks.
 func (b *Broker) Accept(conn net.Conn) {
 	NewConnection(b, conn).Serve()
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:191:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:197:1
 
 // Serves what [ln] accepts in [g] until the broker stops or the listener is closed; `internal` for its test.
 func (b *Broker) AcceptLoop(ln net.Listener, g *rt.Group) {
 	pause := newAcceptPause(b.stopped)
 	for !b.stopping.Load() {
 		var _t1 net.Conn
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:21
 		var _t2 int
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:21
 		func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:21
 			defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:21
 				if _t3 := recover(); _t3 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:21
 					switch e := rt.ToThrowable(_t3).(type) {
 					case rt.Exception:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:199:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:205:21
 						if b.stopping.Load() || rt.Is[rt.GoError](e) && errors.Is(rt.ErrorOf(e.(rt.GoError)), net.ErrClosed) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:199:78
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:205:78
 							_t2 = 1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:199:78
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:205:78
 							return
 						}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:200:23
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:206:23
 						pause.After(e)
 						_t2 = 2
 					default:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:21
 						panic(_t3)
 					}
 				}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:21
 			}()
 			_t1 = rt.NonNil(rt.Must(ln.Accept()), "net.Listener.Accept")
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:21
 		}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:199:78
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:205:78
 		if _t2 == 1 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:199:78
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:205:78
 			return
 		}
 		if _t2 == 2 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:201:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:207:17
 			continue
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:196:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:202:13
 		c := _t1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:203:19
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:209:19
 		pause.Reset()
 		g.Go(func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:204:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:210:40
 			NewConnection(b, c).Serve()
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:209:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:215:1
 
 // Stops accepting and closes every connection. Their wills are published (the server closed the network connection,
 // 5.0 3.1.2.5), delayed wills at once: after the shutdown nothing would send them.
 func (b *Broker) Shutdown() {
 	if !b.stopping.CompareAndSwap(false, true) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:213:52
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:219:52
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:214:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:220:17
 	close(b.stopped)
 	// a second close is an error that nobody needs
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:215:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:221:9
 	for _, ln := range *b.bound {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:215:30
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:221:30
 		_ = ln.Close()
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:216:24
+	// [stopping] is set before this lock is taken: a connection is either in the snapshot or [register] refuses it
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:24
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:216:24
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:24
 	var _t1 []*Connection
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:216:24
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:24
 	func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:216:24
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:24
 		defer b.lock.Unlock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:216:49
-		_t1 = append([]*Connection{}, rt.Values(b.online)...)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:216:24
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:47
+		_t2 := b.connections
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:47
+		result := make([]*Connection, 0, len(_t2))
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:47
+		for element := range _t2 {
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:47
+			result = append(result, element)
+		}
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:47
+		_t1 = result
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:24
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:216:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:9
 	all := _t1
 	for _, c := range all {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:217:26
-		c.Close(rt.Ptr(codec.ReasonCodeServerShuttingDown))
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:224:26
+		c.Stop()
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:218:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:225:28
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:218:28
-	var _t2 []string
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:218:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:225:28
+	var _t3 []string
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:225:28
 	func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:218:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:225:28
 		defer b.lock.Unlock()
 		ids := rt.SortedKeys(rt.Keys(b.delayedWills))
 		for _, id := range ids {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:220:29
-			_t3 := b.delayedWills[id]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:220:47
-			if _t3 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:220:47
-				_t3.Stop()
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:227:29
+			_t4 := b.delayedWills[id]
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:227:47
+			if _t4 != nil {
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:227:47
+				_t4.Stop()
 			}
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:221:13
-		_t2 = ids
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:218:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:228:13
+		_t3 = ids
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:225:28
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:218:9
-	delayed := _t2
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:225:9
+	delayed := _t3
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:230:9
 	for _, id := range delayed {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:223:29
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:230:29
 		b.firePendingWill(id)
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:226:29
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:233:29
 func (b *Broker) IsStopping() bool {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:226:52
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:233:52
 	return b.stopping.Load()
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:231:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:234:1
+
+// Tracks [conn] so that [shutdown] can close it; `false` when the broker stops already.
+func (b *Broker) Register(conn *Connection) bool {
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:236:61
+	b.lock.Lock()
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:236:61
+	defer b.lock.Unlock()
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:236:72
+	if !b.stopping.Load() {
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:236:104
+		_t1 := !rt.HasKey(b.connections, conn)
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:236:104
+		b.connections[conn] = struct{}{}
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:236:104
+		return _t1
+	}
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:236:104
+	return false
+}
+
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:238:14
+func (b *Broker) Unregister(conn *Connection) {
+	b.lock.Lock()
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:239:14
+	defer b.lock.Unlock()
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:239:37
+	delete(b.connections, conn)
+}
+
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:242:39
+func (b *Broker) ConnectionCount() int {
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:242:52
+	b.lock.Lock()
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:242:52
+	defer b.lock.Unlock()
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:242:75
+	return len(b.connections)
+}
+
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:247:1
 
 // Checks a CONNECT and hands the session over: `null` when it is refused (the CONNACK went out already). A client id
 // that is online is taken over ([MQTT-3.1.4-3]): the old connection is closed and its end awaited before the session moves.
@@ -479,162 +541,162 @@ func (b *Broker) Connect(conn *Connection, c *codec.Connect) *session.Session {
 	refuse := func(reason codec.ReasonCode) *session.Session {
 		// 5.0: mochi-mqtt's refusal carries the reason string and its Receive Maximum
 		var props *codec.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:238:29
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:29
 		if v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:238:57
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:57
 			_t1 := codec.NewProperties()
 			_t1.ReasonString = rt.Ptr(reason.Text())
 			_t1.ReceiveMaximum = rt.Ptr(b.Options.Mqtt5.ReceiveMaximum)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:238:57
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:57
 			props = _t1
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:242:18
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:258:18
 		conn.WriteNow(codec.NewConnAck(false, reason, props))
 		return nil
 	}
 	if _, ok := b.Options.Protocols[c.Version]; !ok {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:245:46
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:261:46
 		return refuse(codec.ReasonCodeUnsupportedProtocolVersion)
 	}
 	// [MQTT-3.1.3-8]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:246:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:262:13
 	if len(c.ClientId) == 0 && !c.Clean && !v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:246:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:262:54
 		return refuse(codec.ReasonCodeClientIdentifierNotValid)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:247:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:263:13
 	if !b.Options.Authenticator.Check(c.Username, c.Password) {
 		// 3.1.1 return code 5 "not authorized", as mochi-mqtt answers a wrong password; 5.0 0x86
 		var _t1 codec.ReasonCode
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:249:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:265:31
 		if v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:249:46
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:265:46
 			_t1 = codec.ReasonCodeBadUserNameOrPassword
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:249:84
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:265:84
 			_t1 = codec.ReasonCodeNotAuthorized
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:249:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:265:13
 		return refuse(_t1)
 	}
 	// no enhanced auth (4.12)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:13
 	var _t2 bool
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:13
 	if v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:33
 		var _t3 *string
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:33
 		if c.Properties != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:33
 			_t3 = c.Properties.AuthenticationMethod
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:19
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:19
 		_t2 = _t3 != nil
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:19
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:19
 		_t2 = false
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:13
 	if _t2 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:251:63
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:267:63
 		return refuse(codec.ReasonCodeBadAuthenticationMethod)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:252:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:268:13
 	if b.IsStopping() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:252:39
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:268:39
 		var _t4 codec.ReasonCode
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:252:43
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:268:43
 		if v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:252:58
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:268:58
 			_t4 = codec.ReasonCodeServerShuttingDown
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:252:93
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:268:93
 			_t4 = codec.ReasonCodeServerUnavailable
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:252:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:268:25
 		return refuse(_t4)
 	}
 	// 5.0 Session Expiry Interval ([MQTT-3.1.2-23]), at most the store's limit; 3.1.1: clean session 0 keeps the session that long
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:9
 	var requested int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:29
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:29
 	if v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:47
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:47
 		var _t5 *int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:47
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:47
 		if c.Properties != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:47
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:47
 			_t5 = c.Properties.SessionExpiry
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:33
 		if _t5 == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:64
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:64
 			requested = 0
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:33
 			requested = *_t5
 		}
 	} else if c.Clean {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:85
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:85
 		requested = 0
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:254:93
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:270:93
 		requested = b.maxSessionExpiry
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:255:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:271:9
 	expiry := min(requested, b.maxSessionExpiry)
 	assigned := len(c.ClientId) == 0
 	// [MQTT-3.1.3-6]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:257:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:273:9
 	var id string
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:257:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:273:22
 	if assigned {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:257:32
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:273:32
 		id = b.newClientId()
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:257:53
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:273:53
 		id = c.ClientId
 	}
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:259:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:275:26
 	var _t6 *brokerClaim
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:259:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:275:26
 	func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:259:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:275:26
 		defer b.lock.Unlock()
 		if len(b.online) >= b.Options.Limits.MaxClients && b.online[id] == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:260:81
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:276:81
 			_t6 = nil
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:260:91
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:276:91
 			_t6 = b.claimLocked(conn, c, id, expiry)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:259:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:275:26
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:259:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:275:9
 	claim := _t6
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:262:14
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:278:14
 	conn.SessionExpiry = expiry
 	if claim == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:263:42
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:279:42
 		var _t7 codec.ReasonCode
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:263:46
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:279:46
 		if v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:263:61
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:279:61
 			_t7 = codec.ReasonCodeServerBusy
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:263:88
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:279:88
 			_t7 = codec.ReasonCodeServerUnavailable
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:263:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:279:28
 		return refuse(_t7)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:264:15
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:280:15
 	_t8 := claim.Previous
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:264:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:280:25
 	if _t8 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:264:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:280:25
 		_t9 := _t8
 		_t9.Close(rt.Ptr(codec.ReasonCodeSessionTakenOver))
 		select {
@@ -644,71 +706,71 @@ func (b *Broker) Connect(conn *Connection, c *codec.Connect) *session.Session {
 	}
 	b.Stats.Connected()
 	var props *codec.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:272:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:288:25
 	if v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:272:53
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:288:53
 		properties_1 := codec.NewProperties()
 		// 3.2.2.3.3, always sent as mochi-mqtt does
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:273:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:289:13
 		properties_1.ReceiveMaximum = rt.Ptr(b.Options.Mqtt5.ReceiveMaximum)
 		if b.Options.Mqtt5.TopicAliasMaximum > 0 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:274:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:290:54
 			properties_1.TopicAliasMaximum = rt.Ptr(b.Options.Mqtt5.TopicAliasMaximum)
 		}
 		// [MQTT-3.2.2-13]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:275:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:291:17
 		if !b.Options.Retained.Enabled {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:275:44
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:291:44
 			properties_1.RetainAvailable = rt.Ptr(0)
 		}
 		// [MQTT-3.2.2-16]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:276:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:292:17
 		if assigned {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:276:27
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:292:27
 			properties_1.AssignedClientId = rt.Ptr(id)
 		}
 		// [MQTT-3.2.2-21]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:277:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:293:28
 		_t10 := b.Options.Limits.ServerKeepAlive
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:277:45
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:293:45
 		if _t10 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:277:51
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:293:51
 			properties_1.ServerKeepAlive = rt.Ptr(*_t10)
 		}
 		// the broker's limit is lower than the request
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:278:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:294:17
 		if requested > expiry {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:278:37
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:294:37
 			properties_1.SessionExpiry = rt.Ptr(expiry)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:272:53
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:288:53
 		props = properties_1
 	}
 	// the writer does not run yet and the queue is empty: offer, not reply (a takeover's close may take the free slot)
 	// [MQTT-3.2.2-1..3]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:281:14
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:297:14
 	conn.Offer(codec.NewConnAck(claim.Present, codec.ReasonCodeSuccess, props))
 	return claim.Session
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:287:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:303:1
 
 // Under the broker's lock: [conn] takes the client id [id], with the session it continues or a new one.
 func (b *Broker) claimLocked(conn *Connection, c *codec.Connect, id string, expiry int64) *brokerClaim {
 	previous := b.online[id]
 	b.online[id] = conn
 	// [MQTT-3.1.3-9]: the client is back before its will delay passed
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:292:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:308:22
 	_t1 := b.delayedWills[id]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:292:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:308:22
 	delete(b.delayedWills, id)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:292:34
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:308:34
 	if _t1 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:292:34
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:308:34
 		_t1.Stop()
 	}
 	// also when the timer has fired and waits for the lock
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:293:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:309:22
 	delete(b.pendingWills, id)
 	s := b.sessions[id]
 	// [MQTT-3.1.2-6] / [MQTT-3.1.2-4]: a clean session / clean start starts over, so does an expired session
@@ -716,27 +778,27 @@ func (b *Broker) claimLocked(conn *Connection, c *codec.Connect, id string, expi
 		b.dropSubscriptions(s)
 		s.Clear()
 		if s.IsPersisted() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:299:38
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:315:38
 			b.Store.SessionDeleted(id)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:300:15
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:15
 		s.PersistTo(nil)
 		s = nil
 	}
 	var session_ *session.Session
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:303:23
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:319:23
 	if s == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:303:55
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:319:55
 		_t2 := session.NewSession(id, b.sessionLimits)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:303:62
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:319:62
 		b.sessions[id] = _t2
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:303:55
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:319:55
 		session_ = _t2
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:303:23
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:319:23
 		session_ = s
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:304:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:320:17
 	session_.EndsWithConnection = expiry == 0
 	session_.ExpirySeconds = expiry
 	if expiry > 0 {
@@ -746,275 +808,275 @@ func (b *Broker) claimLocked(conn *Connection, c *codec.Connect, id string, expi
 	return newBrokerClaim(session_, s != nil, previous)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:312:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:328:1
 
 // The CONNACK is queued: resend what is in flight and start delivering.
 func (b *Broker) Attached(conn *Connection, session_ *session.Session) {
 	session_.Attach(conn, conn.ReceiveMaximum)
 	if b.Options.Hooks.IsEmpty() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:9
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:9
 	defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:9
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:9
 			switch rt.ToThrowable(_t1).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:9
 				b.Stats.HookFailures.Add(1)
 			default:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:9
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:9
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:16
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:16
 	for _, h := range b.Options.Hooks.OnConnect {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:316:51
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:332:51
 		h(conn.Info)
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:330:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:346:1
 
 // The connection ended. [will] is the will to publish (an abrupt close, [MQTT-3.1.2-8]), `null` after DISCONNECT
 // ([MQTT-3.14.4-3]) or at shutdown. A connection that was taken over leaves the session alone.
 func (b *Broker) Disconnected(conn *Connection, will *codec.Will) {
 	b.Stats.ClientsConnected.Add(-1)
 	session_ := conn.Session
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:335:23
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:351:23
 	if session_ == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:335:39
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:351:39
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:336:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:352:9
 	var expiry int64 = 0
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:337:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:353:31
 	var _t1 bool
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:337:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:353:31
 	func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:337:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:353:31
 		defer b.lock.Unlock()
 		if session_.EndsWithConnection {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:338:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:354:54
 			expiry = 0
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:338:70
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:354:70
 			expiry = session_.ExpirySeconds
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:339:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:355:17
 		if b.online[session_.ClientId] == conn {
 			delete(b.online, session_.ClientId)
 			if session_.EndsWithConnection {
 				// [MQTT-3.1.2-6]: a clean session ends with its connection
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:342:30
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:30
 				delete(b.sessions, session_.ClientId)
 				b.dropSubscriptions(session_)
 				session_.Clear()
 				// its expiry became 0 at DISCONNECT
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:345:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:361:25
 				if session_.IsPersisted() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:345:52
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:361:52
 					b.Store.SessionDeleted(session_.ClientId)
 				}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:346:29
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:29
 				session_.PersistTo(nil)
 			}
 		}
 		_t1 = session_.IsPersisted()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:337:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:353:31
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:337:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:353:9
 	persistent := _t1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:351:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:367:9
 	at := time.Now().UnixMilli()
 	session_.Detach(conn, at)
 	if persistent {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:353:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:369:31
 		b.Store.SessionSaved(store.NewSessionRecord(session_.ClientId, expiry, at))
 	}
 	// the will goes out whenever the network connection closed without DISCONNECT: also on a takeover and on shutdown
 	// (5.0 3.1.2.5 "the Server closes the Network Connection"; mochi-mqtt does the same), so a retained will survives a restart
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:356:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:372:13
 	if will != nil {
 		// 5.0 Will Delay Interval (3.1.3.2.2): later, unless the client comes back; at the latest when the session ends
 		_t2 := will.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:48
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:48
 		var _t3 *int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:48
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:48
 		if _t2 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:48
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:48
 			_t3 = _t2.WillDelay
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:31
 		var _t4 int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:31
 		if _t3 == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:61
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:61
 			_t4 = 0
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:31
 			_t4 = *_t3
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:358:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:13
 		delay := min(_t4, expiry)
 		if delay > 0 && !b.IsStopping() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:359:44
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:375:44
 			b.delayWill(conn.Info, session_.ClientId, will, delay)
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:360:18
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:376:18
 			b.publishWill(conn.Info, session_.ClientId, will)
 		}
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:9
 	if b.Options.Hooks.IsEmpty() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:9
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:9
 	defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:9
 		if _t5 := recover(); _t5 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:9
 			switch rt.ToThrowable(_t5).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:9
 				b.Stats.HookFailures.Add(1)
 			default:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:9
 				panic(_t5)
 			}
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:9
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:16
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:16
 	for _, h := range b.Options.Hooks.OnDisconnect {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:362:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:378:54
 		h(conn.Info)
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:367:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:383:13
 func (b *Broker) delayWill(info *session.ClientInfo, clientId string, will *codec.Will, delay int64) {
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:368:14
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:384:14
 	defer b.lock.Unlock()
 	// the client was back before the end of its old connection was noticed
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:369:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:385:17
 	if b.online[clientId] != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:369:43
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:385:43
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:370:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:386:13
 	b.pendingWills[clientId] = func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:370:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:386:40
 		b.publishWill(info, clientId, will)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:371:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:387:13
 	b.delayedWills[clientId] = rt.NotNilPtr(time.AfterFunc(time.Second*time.Duration(delay), func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:371:65
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:387:65
 		b.firePendingWill(clientId)
 	}))
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:374:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:390:1
 
 // Publishes the delayed will of [clientId] unless the client came back in the meantime.
 func (b *Broker) firePendingWill(clientId string) {
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:377:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:393:28
 	var _t1 func()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:377:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:393:28
 	func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:377:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:393:28
 		defer b.lock.Unlock()
 		delete(b.delayedWills, clientId)
 		_t2 := b.pendingWills[clientId]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:379:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:395:26
 		delete(b.pendingWills, clientId)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:379:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:395:26
 		_t1 = _t2
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:377:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:393:28
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:377:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:393:9
 	publish := _t1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:381:18
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:397:18
 	if publish != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:381:18
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:397:18
 		publish()
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:384:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:400:13
 func (b *Broker) publishWill(info *session.ClientInfo, clientId string, will *codec.Will) {
 	// the will is a publish of its client: the same ACL
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:385:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:401:13
 	if !b.Options.Acl.CanPublish(info, will.Topic) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:385:56
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:401:56
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:386:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:402:9
 	at := time.Now().UnixMilli()
 	props := will.Properties
 	var _t1 *int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:95
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:95
 	if props != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:95
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:95
 		_t1 = props.MessageExpiry
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:110
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:110
 	var _t2 *int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:110
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:110
 	if _t1 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:116
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:116
 		_t2 = rt.Ptr(at + *_t1*1000)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:141
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:141
 	var _t3 *codec.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:141
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:141
 	if props != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:141
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:141
 		_t3 = codec.Properties_forwardedOrNull(props)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:388:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:404:9
 	m := session.NewMessage(will.Topic, will.Payload, will.Qos, will.Retain, clientId, at, _t2, _t3)
 	if will.Retain {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:389:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:405:26
 		b.retain(m)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:390:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:406:9
 	b.Route(m, &[]*topic.Subscription[*session.Session]{})
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:392:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:408:1
 
 // A DISCONNECT changed the session expiry ([MQTT-3.14.2-2]: not from 0 to more).
 func (b *Broker) ExpiryChanged(conn *Connection, session_ *session.Session, requested int64) {
 	if conn.SessionExpiry == 0 && requested != 0 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:395:58
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:411:58
 		panic(codec.NewPacketException(codec.ReasonCodeProtocolError, "session expiry set at DISCONNECT"))
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:396:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:412:9
 	expiry := min(requested, b.maxSessionExpiry)
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:397:14
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:413:14
 	defer b.lock.Unlock()
 	session_.ExpirySeconds = expiry
 	session_.EndsWithConnection = expiry == 0
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:403:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:419:13
 func (b *Broker) newClientId() string {
 	b_ := make([]int8, 9)
 	rt.Must(rand.Read(rt.Bytes(b_)))
 	return "gk" + hex.EncodeToString(rt.Bytes(b_))
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:412:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:428:1
 
 // An inbound PUBLISH: acknowledge and route it. Without a store that commits later the ack goes out first (the order of
 // mochi-mqtt: the publisher sees its ack first). With one, a message that the store keeps (retained, queued for an offline
@@ -1023,191 +1085,191 @@ func (b *Broker) newClientId() string {
 func (b *Broker) Publish(conn *Connection, session_ *session.Session, p *codec.Publish) {
 	b.Stats.MessagesReceived.Add(1)
 	// [MQTT-3.3.2-2]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:419:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:435:21
 	_t1 := topic.TopicNameOf(p.Topic)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:419:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:435:21
 	if _t1 == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:419:46
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:435:46
 		panic(codec.NewPacketException(codec.ReasonCodeTopicNameInvalid, "topic name '"+p.Topic+"'"))
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:419:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:435:9
 	topic_ := *_t1
 	id := p.PacketId
 	// [MQTT-3.3.5-2]: an unauthorized PUBLISH is acknowledged as usual (3.1.1) and dropped; 5.0 says why in the ack
 	allowed := b.Options.Acl.CanPublish(conn.Info, p.Topic)
 	var reason codec.ReasonCode
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:423:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:439:26
 	if allowed || !conn.Version().IsV5() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:423:68
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:439:68
 		reason = codec.ReasonCodeSuccess
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:423:92
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:439:92
 		reason = codec.ReasonCodeNotAuthorized
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:424:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:440:9
 	v5 := conn.Version().IsV5()
 	// [MQTT-3.3.1-13]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:425:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:441:13
 	if p.Retain && v5 && !b.Options.Retained.Enabled {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:425:58
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:441:58
 		panic(codec.NewPacketException(codec.ReasonCodeRetainNotSupported, "retain"))
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:426:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:442:9
 	fresh := true
 	// before the first write of this PUBLISH: a commit that fails from here on may have held one of them
 	var failedBefore int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:428:32
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:444:32
 	if b.ackAfterCommit {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:428:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:444:54
 		failedBefore = b.Store.FailedCommits()
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:428:73
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:444:73
 		failedBefore = 0
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:429:19
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:445:19
 	var _t2 codec.Ack
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:429:19
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:445:19
 	switch p.Qos {
 	case codec.QosAtMostOnce:
 	case codec.QosAtLeastOnce:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:431:32
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:447:32
 		_t2 = codec.NewPubAck(rt.Deref(id), reason, nil)
 	default:
 		// a resent QoS 2 PUBLISH before PUBREL is not routed again
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:433:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:449:17
 		fresh = session_.ReceiveQos2(rt.Deref(id))
 		// [MQTT-3.3.4-8]: more unreleased QoS 2 PUBLISH than the Receive Maximum the broker announced
 		if v5 && fresh && session_.Qos2Count() > b.Options.Mqtt5.ReceiveMaximum {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:435:86
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:451:86
 			panic(codec.NewPacketException(codec.ReasonCodeReceiveMaximumExceeded, "receive maximum"))
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:436:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:452:17
 		_t2 = codec.NewPubRec(*id, reason, nil)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:429:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:445:9
 	ack := _t2
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:439:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:455:13
 	if ack != nil && !b.ackAfterCommit {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:439:50
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:455:50
 		conn.Reply(ack)
 	}
 	// 4.7.2: clients do not publish into $SYS (mochi-mqtt drops them too)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:441:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
 	stored := allowed && fresh && !topic_.IsSystem() && b.forward(conn, session_, p, v5)
 	if ack != nil && b.ackAfterCommit {
 		// a failed commit is no ack: the client sends the message again after it reconnects
 		if stored && !b.Store.AwaitCommit(conn.Commits, failedBefore) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:444:75
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:460:75
 			panic(codec.NewPacketException(codec.ReasonCodeUnspecifiedError, "store commit failed"))
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:445:18
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:461:18
 		conn.Reply(ack)
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:448:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:464:1
 
 // Retains and routes an accepted PUBLISH and runs the publish hooks; `true` when the store got a write for it.
 func (b *Broker) forward(conn *Connection, session_ *session.Session, p *codec.Publish, v5 bool) bool {
 	at := time.Now().UnixMilli()
 	var props *codec.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:452:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:468:25
 	if v5 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:452:31
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:468:31
 		props = p.Properties
 	}
 	// 5.0: the properties for the subscribers ([MQTT-3.3.2-17], [MQTT-3.3.2-20], user properties [MQTT-3.3.2-18]) and the expiry
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:91
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:91
 	var _t1 *int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:91
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:91
 	if props != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:91
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:91
 		_t1 = props.MessageExpiry
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:106
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:106
 	var _t2 *int64
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:106
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:106
 	if _t1 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:112
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:112
 		_t2 = rt.Ptr(at + *_t1*1000)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:137
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:137
 	var _t3 *codec.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:137
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:137
 	if props != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:137
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:137
 		_t3 = codec.Properties_forwardedOrNull(props)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:454:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:9
 	m := session.NewMessage(p.Topic, p.Payload, p.Qos, p.Retain, session_.ClientId, at, _t2, _t3)
 	// [MQTT-3.3.1-5]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:455:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:471:9
 	retainStored := p.Retain && b.retain(m)
 	routeStored := b.Route(m, conn.Matches)
 	if !b.Options.Hooks.IsEmpty() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:9
 		func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:9
 			defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:9
 				if _t4 := recover(); _t4 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:9
 					switch rt.ToThrowable(_t4).(type) {
 					case rt.Exception:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:9
 						b.Stats.HookFailures.Add(1)
 					default:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:9
 						panic(_t4)
 					}
 				}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:9
 			}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:16
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:16
 			for _, h := range b.Options.Hooks.OnPublish {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:55
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:55
 				if h.Wants(m.Topic) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:75
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:75
 					h.Block(m)
 				}
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:457:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:473:9
 		}()
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:458:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:474:9
 	return retainStored || routeStored
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:460:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:476:1
 
 // Stores or clears ([MQTT-3.3.1-10]: an empty payload) the retained message of a topic; `true` when the store got a write.
 func (b *Broker) retain(m *session.Message) bool {
 	if !b.Options.Retained.Enabled {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:463:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:479:40
 		return false
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:464:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:480:13
 	if len(m.Payload) == 0 {
 		known := b.Retained.Get(m.Topic).Value() != nil
 		if known {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:466:30
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:482:30
 			b.Store.RetainedDeleted(m.Topic)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:467:22
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:22
 		b.Retained.Set(m.Topic, rt.None[*session.Message]())
 		return known
 	}
 	if b.Retained.Size() >= b.Options.Retained.MaxMessages && b.Retained.Get(m.Topic).Value() == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:470:93
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:486:93
 		return false
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:471:18
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:487:18
 	b.Retained.Set(m.Topic, rt.OptNil(m))
 	b.Store.RetainedSaved(m)
 	return true
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:477:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:493:1
 
 // Delivers [m] to every matching subscription ([matches] is the caller's scratch list). A client whose subscriptions
 // overlap gets the message once, at the highest QoS of its matching subscriptions. `true` when a delivery was written
@@ -1215,57 +1277,57 @@ func (b *Broker) retain(m *session.Message) bool {
 func (b *Broker) Route(m *session.Message, matches *[]*topic.Subscription[*session.Session]) bool {
 	b.Subscriptions.Match(m.Topic, matches)
 	var _t1 bool
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:13
 	if len(*matches) > 1 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:41
 		found := false
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:41
 		for _, it := range *matches {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:41
 			if it.Subscriber.SubscriptionCount() > int64(1) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:41
 				found = true
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:41
 				break
 			}
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:41
 		_t1 = found
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:41
 		_t1 = false
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:13
 	if _t1 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:483:86
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:499:86
 		b.mergeOverlapping(matches)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:484:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:500:9
 	stored := false
 	for _, sub := range *matches {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:485:34
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:501:34
 		if b.deliver(sub, m, codec.MinOf(m.Qos, sub.Qos()), false) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:485:81
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:501:81
 			stored = true
 		}
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:486:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:502:17
 	*matches = slices.Delete(*matches, 0, len(*matches))
 	return stored
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:489:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:505:1
 
 // Delivers [m] to one subscription; `true` when the session wrote it to its journal ([Delivery.Stored]).
 func (b *Broker) deliver(sub *topic.Subscription[*session.Session], m *session.Message, qos codec.Qos, retainedCopy bool) bool {
 	// [MQTT-3.8.3-3]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:492:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:508:13
 	if sub.Options.NoLocal && m.Origin == sub.ClientId {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:492:62
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:508:62
 		return false
 	}
 	// [MQTT-3.3.1-9]: a live message goes out with retain 0, unless 5.0 "retain as published"; a retained copy keeps it
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:494:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:510:9
 	retain := retainedCopy || sub.Options.RetainAsPublished && m.Retain
 	switch sub.Subscriber.Deliver(m, qos, retain, sub.Identifier) {
 	case session.DeliveryDropped:
@@ -1274,12 +1336,12 @@ func (b *Broker) deliver(sub *topic.Subscription[*session.Session], m *session.M
 	case session.DeliveryStored:
 		return true
 	default:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:501:47
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:517:47
 		return false
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:504:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:520:1
 
 // Keeps one entry per client: the subscription with the highest QoS.
 func (b *Broker) mergeOverlapping(matches *[]*topic.Subscription[*session.Session]) {
@@ -1287,25 +1349,25 @@ func (b *Broker) mergeOverlapping(matches *[]*topic.Subscription[*session.Sessio
 	for i < len(*matches) {
 		s := (*matches)[i]
 		first := -1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:510:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:526:33
 		_t1 := len(*matches)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:510:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:526:33
 		for i_1 := 0; i_1 < _t1; i_1++ {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:510:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:526:33
 			if (*matches)[i_1].Subscriber == s.Subscriber {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:510:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:526:33
 				first = i_1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:510:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:526:33
 				break
 			}
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:511:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:527:17
 		if first < i {
 			if s.Qos().Code() > (*matches)[first].Qos().Code() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:512:59
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:528:59
 				(*matches)[first] = s
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:513:25
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:529:25
 			*matches = slices.Delete(*matches, i, i+1)
 		} else {
 			i++
@@ -1313,296 +1375,296 @@ func (b *Broker) mergeOverlapping(matches *[]*topic.Subscription[*session.Sessio
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:522:5
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:538:5
 func (b *Broker) Subscribe(conn *Connection, session_ *session.Session, p *codec.Subscribe) {
 	granted := []codec.ReasonCode{}
 	// the accepted ones that get the retained messages
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:524:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:540:9
 	withRetained := []*topic.Subscription[*session.Session]{}
 	for _, req := range p.Subscriptions {
 		filter := topic.TopicFilterParse(req.Filter)
 		var reason codec.ReasonCode
 		if filter == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:528:46
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:544:46
 			reason = codec.ReasonCodeTopicFilterInvalid
 		} else if filter.IsShared() && req.NoLocal {
 			// [MQTT-3.8.3-4]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:529:62
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:545:62
 			reason = codec.ReasonCodeProtocolError
 		} else if !b.Options.Acl.CanSubscribe(conn.Info, filter.Filter) {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:530:83
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:83
 			reason = codec.ReasonCodeNotAuthorized
 		} else {
 			// [MQTT-3.9.3-1] the requested QoS (the broker supports QoS 2)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:531:36
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:547:36
 			reason = codec.ReasonCodeGranted(req.Qos)
 		}
 		granted = append(granted, reason)
 		if filter == nil || reason.IsError() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:534:51
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:550:51
 			continue
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:90
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:90
 		var _t1 *[]int
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:90
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:90
 		if p.Properties != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:90
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:90
 			_t1 = p.Properties.SubscriptionIdentifiers
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:115
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:115
 		var _t2 *int
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:115
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:115
 		if _t1 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:115
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:115
 			_t3 := *_t1
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:115
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:115
 			var _t4 *int
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:115
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:115
 			if len(_t3) != 0 {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:115
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:115
 				_t4 = rt.Ptr(_t3[0])
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:115
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:115
 			_t2 = _t4
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:535:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:551:13
 		sub := topic.NewSubscription(session_, session_.ClientId, filter, req, _t2)
 		// [MQTT-3.8.4-3] replaces an existing one
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:536:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:552:13
 		isNew := b.Subscriptions.Subscribe(sub)
 		session_.Lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:537:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:553:21
 		func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:537:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:553:21
 			defer session_.Lock.Unlock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:537:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:553:41
 			session_.Subscriptions[filter.Raw] = sub
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:537:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:553:21
 			session_.SubscriptionTotal.Store(int64(len(session_.Subscriptions)))
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:537:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:553:21
 		}()
 		if session_.IsPersisted() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:538:44
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:554:44
 			b.Store.SubscriptionSaved(session_.ClientId, store.NewSubscriptionRecord(req, sub.Identifier))
 		}
 		// [MQTT-3.8.4-4]; 4.8.2: none for a shared subscription; 5.0 retain handling (3.8.3.1)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:540:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:556:13
 		var sendRetained bool
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:540:32
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:556:32
 		if !filter.IsShared() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:540:52
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:556:52
 			switch req.RetainHandling {
 			case codec.RetainHandlingSendOnSubscribe:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:541:51
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:557:51
 				sendRetained = true
 			case codec.RetainHandlingSendOnNewSubscribe:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:542:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:558:54
 				sendRetained = isNew
 			default:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:543:45
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:559:45
 				sendRetained = false
 			}
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:540:52
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:556:52
 			sendRetained = false
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:545:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:561:17
 		if sendRetained {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:545:44
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:561:44
 			withRetained = append(withRetained, sub)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 		if !b.Options.Hooks.IsEmpty() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 			func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 				defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 					if _t5 := recover(); _t5 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 						switch rt.ToThrowable(_t5).(type) {
 						case rt.Exception:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 							b.Stats.HookFailures.Add(1)
 						default:
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 							panic(_t5)
 						}
 					}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 				}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:20
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:20
 				for _, h := range b.Options.Hooks.OnSubscribe {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:57
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:57
 					h(conn.Info, filter.Raw)
 				}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:546:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:562:13
 			}()
 		}
 	}
 	// 5.0: the user properties of the SUBSCRIBE come back in the SUBACK, as mochi-mqtt does (allowed unless [MQTT-3.1.2-29])
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:34
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:34
 	var _t6 *[]*codec.UserProperty
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:34
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:34
 	if p.Properties != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:34
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:34
 		_t6 = p.Properties.User
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:9
 	var echo *[]*codec.UserProperty
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:40
 	if _t6 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:40
 		_t7 := _t6
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:40
 		if len(*_t7) > 0 && conn.ProblemInformation {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:40
 			echo = _t7
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:549:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:40
 			echo = nil
 		}
 	}
 	// [MQTT-3.8.4-1]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:550:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:566:54
 	var _t8 *codec.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:550:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:566:54
 	if echo != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:550:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:566:54
 		u_1 := echo
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:550:78
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:566:78
 		_t9 := codec.NewProperties()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:550:91
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:566:91
 		*_t9.User = append(*_t9.User, *u_1...)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:550:78
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:566:78
 		_t8 = _t9
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:550:14
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:566:14
 	conn.Reply(codec.NewSubAck(p.PacketId, granted, _t8))
 	found := &[]*session.Message{}
 	for _, sub := range withRetained {
 		b.Retained.Matching(sub.Filter.Filter, found)
 		for _, m := range *found {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:554:30
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:570:30
 			b.deliver(sub, m, codec.MinOf(m.Qos, sub.Qos()), true)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:555:19
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:571:19
 		*found = slices.Delete(*found, 0, len(*found))
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:559:5
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:575:5
 func (b *Broker) Unsubscribe(conn *Connection, session_ *session.Session, p *codec.Unsubscribe) {
 	reasons := make([]codec.ReasonCode, 0, len(p.Filters))
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:560:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:576:33
 	for _, raw := range p.Filters {
 		filter := topic.TopicFilterParse(raw)
 		removed := filter != nil && b.Subscriptions.Unsubscribe(session_.ClientId, filter)
 		session_.Lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:563:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:21
 		func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:563:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:21
 			defer session_.Lock.Unlock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:563:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:21
 			result := session_.Subscriptions[raw]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:563:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:21
 			_ = result
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:563:44
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:44
 			delete(session_.Subscriptions, raw)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:563:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:21
 			session_.SubscriptionTotal.Store(int64(len(session_.Subscriptions)))
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:563:21
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:21
 		}()
 		if removed && session_.IsPersisted() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:564:55
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:580:55
 			b.Store.SubscriptionDeleted(session_.ClientId, raw)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:13
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:581:13
 		var _t1 codec.ReasonCode
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:17
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:581:17
 		if removed {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:37
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:581:37
 			_t1 = codec.ReasonCodeSuccess
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:565:61
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:581:61
 			_t1 = codec.ReasonCodeNoSubscriptionExisted
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:560:33
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:576:33
 		reasons = append(reasons, _t1)
 	}
 	// [MQTT-3.10.4-4]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:567:41
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:583:41
 	var _t2 []codec.ReasonCode
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:567:45
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:583:45
 	if conn.Version().IsV5() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:567:64
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:583:64
 		_t2 = reasons
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:567:77
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:583:77
 		_t2 = []codec.ReasonCode{}
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:567:14
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:583:14
 	conn.Reply(codec.NewUnsubAck(p.PacketId, _t2, nil))
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:569:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:585:1
 
 // Removes every subscription of [session] from the trie (clean session, takeover by a clean connection).
 func (b *Broker) dropSubscriptions(session_ *session.Session) {
 	session_.Lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:572:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:28
 	var _t1 []*topic.Subscription[*session.Session]
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:572:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:28
 	func() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:572:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:28
 		defer session_.Lock.Unlock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:572:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:28
 		result := append([]*topic.Subscription[*session.Session]{}, rt.Values(session_.Subscriptions)...)
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:572:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:28
 		session_.SubscriptionTotal.Store(int64(len(session_.Subscriptions)))
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:572:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:28
 		_t1 = result
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:572:28
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:28
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:572:9
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:9
 	subs := _t1
 	for _, s := range subs {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:573:39
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:589:39
 		b.Subscriptions.Unsubscribe(session_.ClientId, s.Filter)
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:578:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:594:26
 func (b *Broker) OnlineCount() int {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:578:39
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:594:39
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:578:39
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:594:39
 	defer b.lock.Unlock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:578:57
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:594:57
 	return len(b.online)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:27
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:595:27
 func (b *Broker) SessionCount() int {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:595:40
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:40
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:595:40
 	defer b.lock.Unlock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:579:60
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:595:60
 	return len(b.sessions)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:581:5
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:597:5
 func (b *Broker) SessionOf(clientId string) *session.Session {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:581:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:597:54
 	b.lock.Lock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:581:54
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:597:54
 	defer b.lock.Unlock()
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:581:65
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:597:65
 	return b.sessions[clientId]
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:284:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:300:1
 
 // What a CONNECT claimed under the broker's lock: its session, whether that existed, and the connection it takes over.
 type brokerClaim struct {
@@ -1611,19 +1673,19 @@ type brokerClaim struct {
 	Previous *Connection
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:286:24
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:302:24
 func newBrokerClaim(session_ *session.Session, present bool, previous *Connection) *brokerClaim {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:286:24
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:302:24
 	return &brokerClaim{Session: session_, Present: present, Previous: previous}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:286:5
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:302:5
 func init() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:286:5
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:302:5
 	rt.RegisterClassName(new(brokerClaim), "Claim")
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:585:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:601:1
 
 // The wait after a failed `accept` (no file descriptor is free, say), as nats-server's: 10 ms, doubling up to 1 s, so that
 // a lasting failure does not occupy a core. A successful `accept` starts it over; closing [stop] ends the wait at once.
@@ -1632,23 +1694,23 @@ type acceptPause struct {
 	millis int64
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:604:26
 func newAcceptPause(stop <-chan struct{}) *acceptPause {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:26
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:604:26
 	return &acceptPause{stop: stop, millis: 10}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:591:5
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:607:5
 func (a *acceptPause) Reset() {
 	a.millis = 10
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:594:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:610:1
 
 // Logs [error] and waits.
 func (a *acceptPause) After(error rt.Exception) {
 	_t1 := os.Stderr
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:597:16
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:613:16
 	rt.Must(_t1.WriteString("gokt-mqqt: accept failed, next try in " + strconv.FormatInt(a.millis, 10) + "ms: " + rt.StrString(error.Message()) + "\n"))
 	select {
 	case <-a.stop:
@@ -1657,8 +1719,8 @@ func (a *acceptPause) After(error rt.Exception) {
 	a.millis = min(a.millis*2, 1000)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:604:1
 func init() {
-//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:588:1
+//line ../../../src/main/kotlin/mqqt/broker/Broker.kt:604:1
 	rt.RegisterClassName(new(acceptPause), "AcceptPause")
 }

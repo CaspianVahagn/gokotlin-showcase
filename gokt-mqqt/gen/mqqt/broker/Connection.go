@@ -16,12 +16,12 @@ import (
 	"github.com/CaspianVahagn/gokotlin/rt"
 )
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:43:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:44:1
 
 // Flush the write buffer at this size even while more packets are queued.
 const flushAt = 64 * 1024
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:48:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:49:1
 
 // One client connection: the goroutine that runs [serve] reads and handles packets; a second goroutine writes. They talk
 // through a bounded channel ([offer] never blocks a publisher), `null` in it means "flush, then close".
@@ -34,6 +34,8 @@ type Connection struct {
 	quit       chan struct{}
 	writerDone chan struct{}
 	closing    *atomic.Bool
+	// The writer runs (or is about to): it flushes what is queued and closes the socket.
+	writing *atomic.Bool
 	// Closed when [serve] has returned: the session and the will are settled (a takeover waits for it).
 	Finished chan struct{}
 	version  codec.ProtocolVersion
@@ -57,9 +59,9 @@ type Connection struct {
 	outAliases         map[string]int
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:51:17
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:52:17
 func NewConnection(broker *Broker, conn net.Conn) *Connection {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:51:17
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:52:17
 	c := &Connection{broker: broker, conn: conn, peerMaxPacket: 9223372036854775807, ReceiveMaximum: 65535, ProblemInformation: true}
 	c.limits = c.broker.Options.Limits
 	c.reader = codec.NewPacketReader(bufio.NewReaderSize(c.conn, 4096), int(c.limits.MaxPacketSize.Bytes()))
@@ -67,69 +69,71 @@ func NewConnection(broker *Broker, conn net.Conn) *Connection {
 	c.quit = make(chan struct{})
 	c.writerDone = make(chan struct{})
 	c.closing = &atomic.Bool{}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:60:5
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:61:13
+	c.writing = &atomic.Bool{}
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:64:5
 	c.Finished = make(chan struct{})
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:62:14
-	c.version = codec.ProtocolVersionV311
 //line ../../../src/main/kotlin/mqqt/broker/Connection.kt:66:14
+	c.version = codec.ProtocolVersionV311
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:70:14
 	c.Commits = make(chan bool, 1)
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:69:14
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:73:14
 	c.Matches = &[]*topic.Subscription[*session.Session]{}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:71:5
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:75:5
 	c.Info = session.NewClientInfo("", nil, rt.NonNil(c.conn.RemoteAddr(), "net.Conn.RemoteAddr").String(), codec.ProtocolVersionV311)
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:75:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:79:13
 	c.keepAlive = time.Millisecond * 0
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:92:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:96:13
 	c.inAliases = map[int]string{}
 	c.outAliases = map[string]int{}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:51:17
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:52:17
 	return c
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:62:14
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:66:14
 func (c *Connection) Version() codec.ProtocolVersion {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:62:14
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:66:14
 	return c.version
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:62:14
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:66:14
 func (c *Connection) SetVersion(v codec.ProtocolVersion) {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:62:14
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:66:14
 	c.version = v
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:95:31
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:99:31
 func (c *Connection) RemoteAddress() string {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:95:57
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:99:57
 	return c.Info.RemoteAddress
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:97:14
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:101:14
 func (c *Connection) Offer(p codec.Packet) bool {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:97:56
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:101:56
 	return c.enqueue(p)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:99:14
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:103:14
 func (c *Connection) Fits(p *codec.Publish) bool {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:99:87
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:103:87
 	return int64(codec.Publish_wireSize(p, c.Version().IsV5())) <= c.peerMaxPacket
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:100:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:104:1
 
 // `null` is the end of the stream for the writer.
 func (c *Connection) enqueue(p codec.Packet) bool {
 	select {
 	case c.outbound <- p:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:104:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:108:35
 		return true
 	default:
 	}
 	return false
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:111:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:115:1
 
 // Queues a reply to this client's own packet (PUBACK, SUBACK, PINGRESP, ...): it must not be lost, so it waits for room.
 // Only the reader of this connection waits (a client that reads nothing slows down itself, nobody else); it is released
@@ -141,59 +145,78 @@ func (c *Connection) Reply(p codec.Packet) {
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:122:14
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:126:14
 func (c *Connection) Overflow() {
 	// once, not for every message that follows
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:123:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:127:13
 	if c.Close(rt.Ptr(codec.ReasonCodeQuotaExceeded)) {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:123:75
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:127:75
 		c.broker.Stats.SlowDisconnects.Add(1)
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:127:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:131:1
 
 // Closes the connection once (later calls do nothing): on 5.0 with a [reason] a DISCONNECT goes out first. The writer
 // flushes what is queued, then closes the socket; with a full queue the socket is closed at once. `false` if it was closed already.
 func (c *Connection) Close(reason *codec.ReasonCode) bool {
 	if !c.closing.CompareAndSwap(false, true) {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:131:51
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:135:51
 		return false
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:132:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:136:13
 	if reason != nil && c.Version().IsV5() {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:132:45
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:136:45
 		c.Offer(ServerDisconnect(*reason))
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:133:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:137:13
 	if !c.enqueue(nil) {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:133:34
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:137:34
 		_ = c.conn.Close()
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:134:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:138:9
 	return true
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:136:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:140:1
 
-// The whole life of the connection; never throws (every failure ends the connection, the broker goes on).
+// [close] for the stop of the broker: without a writer (no CONNECT yet) nothing else would end the read that waits.
+func (c *Connection) Stop() {
+	c.Close(rt.Ptr(codec.ReasonCodeServerShuttingDown))
+	if !c.writing.Load() {
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:144:35
+		_ = c.conn.Close()
+	}
+}
+
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:148:1
+
+// The whole life of the connection; never throws (every failure ends the connection, the broker goes on), except for a
+// [CancellationException]. A failure that is no ordinary end of a connection is logged ([Broker.report]).
 func (c *Connection) Serve() {
+	if !c.broker.Register(c) {
+		// the broker stops
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:153:18
+		_ = c.conn.Close()
+		close(c.Finished)
+		return
+	}
 	graceful := false
 	started := false
 	defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:169:17
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:191:17
 		if started {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:169:52
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:191:52
 			var _t1 *codec.Will
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:169:56
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:191:56
 			if !graceful {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:169:76
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:191:76
 				_t1 = c.will
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:169:33
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:191:33
 			c.broker.Disconnected(c, _t1)
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:170:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:192:13
 		c.Close(nil)
 		close(c.quit)
 		if started {
@@ -201,339 +224,374 @@ func (c *Connection) Serve() {
 			select {
 			case <-c.writerDone:
 			case <-time.After(time.Second * 2):
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:176:47
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:198:47
 				_ = c.conn.Close()
 			}
 			rt.RecvOk(c.writerDone)
 		} else {
 			_ = c.conn.Close()
 		}
+		c.broker.Unregister(c)
 		close(c.Finished)
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:141:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:159:9
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:141:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:159:9
 	defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:141:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:159:9
 		if _t2 := recover(); _t2 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:141:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:159:9
 			switch e := rt.ToThrowable(_t2).(type) {
 			case *codec.PacketException:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:164:17
+				// the client's error, answered here or by closing: nothing to log
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:184:17
 				if !started && e.Code == codec.ReasonCodeUnsupportedProtocolVersion {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:164:78
-					c.WriteNow(codec.NewConnAck(false, e.Code, nil))
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:184:78
+					c.refuseVersion(e.Code)
 				} else if started && c.Version().IsV5() {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:165:47
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:185:47
 					c.Offer(ServerDisconnect(e.Code))
 				}
+			case rt.CancellationException:
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:187:13
+				panic(e)
 			case rt.Exception:
+				Broker_report(c.broker, "connection", c.RemoteAddress(), e)
 			default:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:141:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:159:9
 				panic(_t2)
 			}
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:141:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:159:9
 	}()
 	rt.Check(c.conn.SetReadDeadline(time.Now().Add(c.limits.ConnectTimeout)))
 	first := c.reader.Read()
 	// [MQTT-3.1.0-1]
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:144:17
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:162:17
 	if !rt.Is[*codec.Connect](first) {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:144:36
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:162:36
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:145:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:163:13
 	c.SetVersion(first.(*codec.Connect).Version)
 	c.reader.Version = first.(*codec.Connect).Version
 	_t3 := first.(*codec.Connect).Properties
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:147:31
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:165:31
 	if _t3 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:147:31
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:165:31
 		p := _t3
 		_t4 := p.MaximumPacketSize
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:148:38
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:166:38
 		if _t4 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:148:44
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:166:44
 			c.peerMaxPacket = *_t4
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:149:19
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:167:19
 		_t5 := p.TopicAliasMaximum
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:149:38
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:167:38
 		if _t5 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:149:44
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:167:44
 			c.peerAliasMax = *_t5
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:150:19
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:168:19
 		_t6 := p.ReceiveMaximum
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:150:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:168:35
 		if _t6 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:150:41
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:168:41
 			c.ReceiveMaximum = *_t6
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:151:19
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:169:19
 		_t7 := p.RequestProblemInformation
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:151:46
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:169:46
 		if _t7 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:151:52
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:169:52
 			c.ProblemInformation = *_t7 != 0
 		}
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:153:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:171:13
 	session_ := c.broker.Connect(c, first.(*codec.Connect))
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:153:27
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:171:27
 	if session_ == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:153:58
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:171:58
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:154:18
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:172:18
 	c.Session = session_
 	c.Info = session.NewClientInfo(session_.ClientId, first.(*codec.Connect).Username, c.Info.RemoteAddress, c.Version())
 	c.will = first.(*codec.Connect).Will
 	c.keepAlive = c.keepAliveDeadline(first.(*codec.Connect).KeepAlive)
 	_t8 := c.keepAlive
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:158:17
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:176:17
 	if _t8 == time.Millisecond*0 {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:158:51
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:176:51
 		rt.Check(c.conn.SetReadDeadline(time.Time{}))
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:159:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:177:13
 	started = true
+	c.writing.Store(true)
 	go func() {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:160:25
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:179:25
 		c.writeLoop()
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:160:23
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:179:23
 	}()
 	c.broker.Attached(c, session_)
 	graceful = c.readLoop(session_)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:185:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:208:1
+
+// The CONNACK for a protocol level the broker does not know; the client may be gone already.
+func (c *Connection) refuseVersion(code codec.ReasonCode) {
+	defer func() {
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:211:9
+		if _t1 := recover(); _t1 != nil {
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:211:9
+			switch e := rt.ToThrowable(_t1).(type) {
+			case rt.GoError:
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:214:20
+				Broker_report(c.broker, "connection", c.RemoteAddress(), e)
+			default:
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:211:9
+				panic(_t1)
+			}
+		}
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:211:9
+	}()
+	c.WriteNow(codec.NewConnAck(false, code, nil))
+}
+
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:217:1
 
 // Keep-alive x grace ([MQTT-3.1.2-24]: one and a half times), or the server's own keep-alive for a client that sends 0.
 func (c *Connection) keepAliveDeadline(seconds int) time.Duration {
 	var s int
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:188:21
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:220:21
 	if seconds == 0 {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:188:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:220:35
 		if c.limits.ServerKeepAlive == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:188:61
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:220:61
 			s = 0
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:188:42
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:220:42
 			s = *c.limits.ServerKeepAlive
 		}
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:188:68
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:220:68
 		s = seconds
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:189:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:221:9
 	return time.Millisecond * time.Duration(rt.DoubleToLong(float64(s)*1000.0*c.limits.KeepAliveGrace))
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:191:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:223:1
 
 // Reads until DISCONNECT (`true`) or an error (thrown).
 func (c *Connection) readLoop(session_ *session.Session) bool {
 	for {
 		_t1 := c.keepAlive
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:195:17
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:227:17
 		if _t1 > time.Millisecond*0 {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:195:50
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:227:50
 			rt.Check(c.conn.SetReadDeadline(time.Now().Add(c.keepAlive)))
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:196:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:228:13
 		p := c.reader.Read()
 		c.broker.Stats.PacketsReceived.Add(1)
 		c.broker.Stats.BytesReceived.Add(int64(c.reader.LastSize))
 		switch p := p.(type) {
 		case *codec.Publish:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:200:38
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:232:38
 			c.broker.Publish(c, session_, c.resolveAlias(p))
 		case *codec.PubAck:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:201:38
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:233:38
 			session_.Complete(p.PacketId(), codec.QosAtLeastOnce)
 		case *codec.PubRec:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:202:36
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:234:36
 			var _t2 *codec.PubRel
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:202:40
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:234:40
 			if session_.Released(p.PacketId()) {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:202:70
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:234:70
 				_t2 = codec.NewPubRel(p.PacketId(), codec.ReasonCodeSuccess, nil)
 			} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:202:94
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:234:94
 				_t2 = codec.NewPubRel(p.PacketId(), codec.ReasonCodePacketIdentifierNotFound, c.unknownIdProperties())
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:202:30
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:234:30
 			c.Reply(_t2)
 		case *codec.PubRel:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:203:36
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:235:36
 			var _t3 *codec.PubComp
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:203:40
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:235:40
 			if session_.ReleaseQos2(p.PacketId()) {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:203:73
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:235:73
 				_t3 = codec.NewPubComp(p.PacketId(), codec.ReasonCodeSuccess, nil)
 			} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:203:98
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:235:98
 				_t3 = codec.NewPubComp(p.PacketId(), codec.ReasonCodePacketIdentifierNotFound, c.unknownIdProperties())
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:203:30
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:235:30
 			c.Reply(_t3)
 		case *codec.PubComp:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:204:39
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:236:39
 			session_.Complete(p.PacketId(), codec.QosExactlyOnce)
 		case *codec.Subscribe:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:205:40
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:237:40
 			c.broker.Subscribe(c, session_, p)
 		case *codec.Unsubscribe:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:206:42
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:238:42
 			c.broker.Unsubscribe(c, session_, p)
 		case *codec.PingReqType:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:207:28
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:239:28
 			c.Reply(codec.PingResp())
 		case *codec.Disconnect:
 			_t4 := p.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:209:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:241:35
 			var _t5 *int64
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:209:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:241:35
 			if _t4 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:209:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:241:35
 				_t5 = _t4.SessionExpiry
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:209:50
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:241:50
 			if _t5 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:209:63
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:241:63
 				c.broker.ExpiryChanged(c, session_, *_t5)
 			}
 			// 5.0: "disconnect with will message" keeps the will ([MQTT-3.14.4-3] otherwise discards it)
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:211:25
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:243:25
 			if p.Reason == codec.ReasonCodeDisconnectWithWill {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:211:68
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:243:68
 				return false
 			}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:212:21
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:244:21
 			return true
 		case *codec.Connect:
 			// [MQTT-3.1.0-2]
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:214:31
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:246:31
 			panic(codec.NewPacketException(codec.ReasonCodeProtocolError, "second CONNECT"))
 		case *codec.Auth, *codec.ConnAck, *codec.SubAck, *codec.UnsubAck, *codec.PingRespType:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:215:74
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:247:74
 			panic(codec.NewPacketException(codec.ReasonCodeProtocolError, "unexpected "+p.Type().String()))
 		}
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:219:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:251:1
 
 // The 5.0 reason string of an ack for an unknown packet id, unless the client asked for none ([MQTT-3.1.2-29]).
 func (c *Connection) unknownIdProperties() *codec.Properties {
 	if c.ProblemInformation {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:222:46
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:254:46
 		_t1 := codec.NewProperties()
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:222:54
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:254:54
 		_t1.ReasonString = rt.Ptr(codec.ReasonCodePacketIdentifierNotFound.Text())
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:222:46
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:254:46
 		return _t1
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:222:117
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:254:117
 	return nil
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:223:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:255:1
 
 // Resolves the 5.0 topic alias of an inbound PUBLISH ([MQTT-3.3.2-8..12]).
 func (c *Connection) resolveAlias(p *codec.Publish) *codec.Publish {
 	var _t1 *int
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:226:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:258:35
 	if p.Properties != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:226:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:258:35
 		_t1 = p.Properties.TopicAlias
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:226:21
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:258:21
 	if _t1 == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:226:49
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:258:49
 		return p
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:226:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:258:9
 	alias := *_t1
 	if alias == 0 || alias > c.broker.Options.Mqtt5.TopicAliasMaximum {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:227:75
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:259:75
 		panic(codec.NewPacketException(codec.ReasonCodeTopicAliasInvalid, "topic alias "+strconv.Itoa(alias)))
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:228:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:260:13
 	if len(p.Topic) != 0 {
 		c.inAliases[alias] = p.Topic
 		return p
 	}
 	topic, ok := c.inAliases[alias]
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:232:21
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:264:21
 	if !ok {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:232:41
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:264:41
 		panic(codec.NewPacketException(codec.ReasonCodeProtocolError, "topic alias "+strconv.Itoa(alias)+" is not set"))
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:233:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:265:9
 	return p.Copy(topic, p.Payload, p.Qos, p.Retain, p.Dup, p.PacketId, p.Properties)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:235:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:267:1
 
 // Writes queued packets, batching what is already in the queue into one write.
 func (c *Connection) writeLoop() {
 	buf := rt.NewByteBuilder(4096)
 	defer func() {
 		// the reader may have closed it already: closing twice is an error, not a failure
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:264:18
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:298:18
 		_ = c.conn.Close()
 		close(c.writerDone)
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:239:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:271:9
 	}()
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:239:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:271:9
 	defer func() {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:239:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:271:9
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:239:9
-			switch rt.ToThrowable(_t1).(type) {
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:271:9
+			switch e := rt.ToThrowable(_t1).(type) {
+			case rt.CancellationException:
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:294:13
+				panic(e)
 			case rt.Exception:
+				// the socket is gone, or a programming error: the reader sees the close
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:296:20
+				Broker_report(c.broker, "writer", c.RemoteAddress(), e)
 			default:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:239:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:271:9
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:239:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:271:9
 	}()
 	for {
 		end := false
 		stopping := false
 		select {
 		case p := <-c.outbound:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:244:52
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:276:52
 			if p == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:244:63
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:276:63
 				end = true
 			} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:244:79
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:276:79
 				c.encode(buf, p)
 			}
 		case <-c.quit:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:245:39
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:277:39
 			stopping = true
 		}
 		// take what else is queued without waiting (all of it when stopping), then write it at once
 	loop:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:248:17
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:280:17
 		for !end && buf.Len() < flushAt {
 			select {
 			case p := <-c.outbound:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:250:56
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:282:56
 				if p == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:250:67
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:282:67
 					end = true
 				} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:250:83
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:282:83
 					c.encode(buf, p)
 				}
 			default:
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:251:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:283:35
 				break loop
 			}
 		}
@@ -543,73 +601,73 @@ func (c *Connection) writeLoop() {
 			buf.Clear()
 		}
 		if end || stopping {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:259:38
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:291:38
 			break
 		}
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:269:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:303:13
 func (c *Connection) encode(buf *rt.ByteBuilder, p codec.Packet) {
 	var _t1 codec.Packet
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:270:29
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:304:29
 	if _t2, _t3 := p.(*codec.Publish); _t3 && c.peerAliasMax > 0 {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:270:63
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:304:63
 		_t1 = c.aliased(_t2)
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:270:79
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:304:79
 		_t1 = p
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:270:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:304:13
 	codec.ByteBuilder_writePacket(buf, _t1, c.Version())
 	c.broker.Stats.PacketsSent.Add(1)
 	if _, _t4 := p.(*codec.Publish); _t4 {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:272:53
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:306:53
 		c.broker.Stats.MessagesSent.Add(1)
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:276:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:310:1
 
 // A PUBLISH with a topic alias for a client that accepts them, as mochi-mqtt assigns them: a new topic gets the next
 // alias while there are free ones (topic and alias are sent), a known one is sent as alias with an empty topic.
 func (c *Connection) aliased(p *codec.Publish) *codec.Publish {
 	known, ok := c.outAliases[p.Topic]
 	var alias int
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:281:21
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:315:21
 	if !ok {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:281:34
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:315:34
 		if len(c.outAliases) < c.peerAliasMax {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:281:66
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:315:66
 			alias = len(c.outAliases) + 1
 		} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:281:91
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:315:91
 			return p
 		}
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:281:21
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:315:21
 		alias = known
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:282:13
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:316:13
 	if !ok {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:282:28
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:316:28
 		c.outAliases[p.Topic] = alias
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:283:31
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:317:31
 	var _t1 string
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:283:35
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:317:35
 	if ok {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:283:50
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:317:50
 		_t1 = ""
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:283:60
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:317:60
 		_t1 = p.Topic
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:283:9
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:317:9
 	return p.Copy(_t1, p.Payload, p.Qos, p.Retain, p.Dup, p.PacketId, codec.PropertiesOrNull_withTopicAlias(p.Properties, alias))
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:285:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:319:1
 
 // Writes one packet directly (before the writer runs: a refused CONNECT).
 func (c *Connection) WriteNow(p codec.Packet) {
@@ -618,23 +676,23 @@ func (c *Connection) WriteNow(p codec.Packet) {
 	rt.Must(c.conn.Write(rt.Bytes(buf.Bytes())))
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:51:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:52:1
 func (c *Connection) IsOutlet_() {}
 
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:293:1
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:327:1
 
 // A DISCONNECT of the server; an error carries its reason string, as mochi-mqtt sends it ([MQTT-3.14.2-1]).
 func ServerDisconnect(reason codec.ReasonCode) *codec.Disconnect {
 	var _t1 *codec.Properties
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:296:28
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:330:28
 	if reason.IsError() {
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:296:57
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:330:57
 		_t2 := codec.NewProperties()
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:296:65
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:330:65
 		_t2.ReasonString = rt.Ptr(reason.Text())
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:296:57
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:330:57
 		_t1 = _t2
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:296:104
+//line ../../../src/main/kotlin/mqqt/broker/Connection.kt:330:104
 	return codec.NewDisconnect(reason, _t1)
 }

@@ -52,14 +52,14 @@ Without blank lines, comments and tests, counted by `scripts/loc.sh` (run `scrip
 
 | area | original Go | Kotlin | generated Go |
 |---|---:|---:|---:|
-| packet codec | 1611 | 793 | 2075 |
-| topics | 613 | 245 | 604 |
+| packet codec | 1611 | 792 | 2075 |
+| topics | 613 | 244 | 604 |
 | sessions | 627 | 233 | 499 |
-| broker | 2314 | 856 | 1531 |
+| broker | 2314 | 943 | 1679 |
 | auth and ACL | 273 | 77 | 237 |
 | store | 569 | 422 | 1058 |
-| configuration | 137 | 365 | 775 |
-| total | 6144 | 2991 | 6779 |
+| configuration | 137 | 364 | 775 |
+| total | 6144 | 3075 | 6927 |
 
 The match is approximate. mochi-mqtt does more in these files (hooks with about forty events, WebSocket and Unix socket listeners, MQTT 3.1, an inline client), and its other storage backends are not counted. The port has its own parts: an SQLite store and a larger configuration DSL. All of mochi-mqtt without tests and examples is 8062 lines.
 
@@ -94,6 +94,7 @@ See the [overview](../README.md) for all projects.
 
 ## Differences and limits
 
+- A connection that ends in the ordinary way (the client closes or resets it, stays silent past its keep-alive, or breaks the protocol) leaves no log line. Any other failure ends only that connection, with one line on stderr: error type, message and Kotlin line.
 - Behaviour differs from mochi-mqtt where the port follows the text of the standard more strictly; the list is in [docs/differences.md](docs/differences.md). No TLS, WebSocket, bridging or clustering, and none of mochi-mqtt's hook system.
 - With QoS 2, and with QoS 1 from or to 100 clients, the port delivers fewer messages per second than mochi-mqtt. This comes from a limit: the port keeps at most 64 unacknowledged QoS 1/2 messages per client (`limits { maxInflight }`), mochi-mqtt up to 8192. With both set to 64 the port is about as fast or faster ("equal window" in the table).
 - Messages behind that window wait in a queue of up to 1000, so a slow subscriber sees them late: about 70 ms at the median with QoS 2, where mochi-mqtt with the same window needs 2 ms and drops what does not fit. When the queue is full, the port drops and counts.

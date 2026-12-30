@@ -66,6 +66,12 @@ class Broker(val options: BrokerOptions, val store: Store = openStore(options.st
     private val lock = Mutex()
     private val delayedWills = mutableMapOf<String, Timer>()
     private val online = mutableMapOf<String, Connection>()
+
+    /** Every connection from the start of [Connection.serve] to its end, with or without CONNECT; under the lock. */
+    private val connections = mutableSetOf<Connection>()
+
+    /** Where [report] writes its lines; `internal` for the tests. */
+    internal var log: (String) -> Unit = { stderr.writeString(it + "\n") }
     private val sessions = mutableMapOf<String, Session>()
     val subscriptions = SubscriptionTrie<Session>()
     val retained = RetainedTree<Message>()
@@ -213,8 +219,9 @@ class Broker(val options: BrokerOptions, val store: Store = openStore(options.st
         if (!stopping.compareAndSwap(false, true)) return
         stopped.close()
         for (ln in bound) ln.closeResult() // a second close is an error that nobody needs
-        val all = lock.withLock { online.values.toList() }
-        for (c in all) c.close(ReasonCode.ServerShuttingDown)
+        // [stopping] is set before this lock is taken: a connection is either in the snapshot or [register] refuses it
+        val all = lock.withLock { connections.toList() }
+        for (c in all) c.stop()
         val delayed = lock.withLock {
             val ids = delayedWills.keys.sorted()
             for (id in ids) delayedWills[id]?.stop()
@@ -224,6 +231,15 @@ class Broker(val options: BrokerOptions, val store: Store = openStore(options.st
     }
 
     val isStopping: Boolean get() = stopping.load()
+
+    /** Tracks [conn] so that [shutdown] can close it; `false` when the broker stops already. */
+    internal fun register(conn: Connection): Boolean = lock.withLock { !stopping.load() && connections.add(conn) }
+
+    internal fun unregister(conn: Connection) {
+        lock.withLock { connections.remove(conn) }
+    }
+
+    internal val connectionCount: Int get() = lock.withLock { connections.size }
 
     // ---- CONNECT
 

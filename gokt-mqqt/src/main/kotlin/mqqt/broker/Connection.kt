@@ -6,6 +6,7 @@ import go.net.closeResult
 import go.time.Duration
 import go.time.Time
 import go.time.now
+import kotlin.coroutines.cancellation.CancellationException
 import gokotlin.concurrent.AtomicBoolean
 import gokotlin.concurrent.milliseconds
 import gokotlin.concurrent.onAfter
@@ -55,6 +56,9 @@ class Connection(private val broker: Broker, private val conn: Conn) : Outlet {
     private val quit = Chan<Unit>()
     private val writerDone = Chan<Unit>()
     private val closing = AtomicBoolean()
+
+    /** The writer runs (or is about to): it flushes what is queued and closes the socket. */
+    private val writing = AtomicBoolean()
 
     /** Closed when [serve] has returned: the session and the will are settled (a takeover waits for it). */
     val finished = Chan<Unit>()
@@ -134,8 +138,22 @@ class Connection(private val broker: Broker, private val conn: Conn) : Outlet {
         return true
     }
 
-    /** The whole life of the connection; never throws (every failure ends the connection, the broker goes on). */
+    /** [close] for the stop of the broker: without a writer (no CONNECT yet) nothing else would end the read that waits. */
+    internal fun stop() {
+        close(ReasonCode.ServerShuttingDown)
+        if (!writing.load()) conn.closeResult()
+    }
+
+    /**
+     * The whole life of the connection; never throws (every failure ends the connection, the broker goes on), except for a
+     * [CancellationException]. A failure that is no ordinary end of a connection is logged ([Broker.report]).
+     */
     fun serve() {
+        if (!broker.register(this)) { // the broker stops
+            conn.closeResult()
+            finished.close()
+            return
+        }
         var graceful = false
         var started = false
         try {
@@ -157,14 +175,18 @@ class Connection(private val broker: Broker, private val conn: Conn) : Outlet {
             keepAlive = keepAliveDeadline(first.keepAlive)
             if (keepAlive == 0.milliseconds) conn.setReadDeadline(Time())
             started = true
+            writing.store(true)
             kotlin.go { writeLoop() }
             broker.attached(this, session)
             graceful = readLoop(session)
         } catch (e: PacketException) {
-            if (!started && e.code == ReasonCode.UnsupportedProtocolVersion) writeNow(ConnAck(false, e.code)) // [MQTT-3.1.2-2]
+            // the client's error, answered here or by closing: nothing to log
+            if (!started && e.code == ReasonCode.UnsupportedProtocolVersion) refuseVersion(e.code) // [MQTT-3.1.2-2]
             else if (started && version.isV5) offer(serverDisconnect(e.code))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            // EOF, a read deadline (keep-alive [MQTT-3.1.2-24]), a reset: the network connection is gone
+            broker.report("connection", remoteAddress, e)
         } finally {
             if (started) broker.disconnected(this, if (graceful) null else will)
             close(null)
@@ -179,7 +201,17 @@ class Connection(private val broker: Broker, private val conn: Conn) : Outlet {
             } else {
                 conn.closeResult()
             }
+            broker.unregister(this)
             finished.close()
+        }
+    }
+
+    /** The CONNACK for a protocol level the broker does not know; the client may be gone already. */
+    private fun refuseVersion(code: ReasonCode) {
+        try {
+            writeNow(ConnAck(false, code))
+        } catch (e: GoError) {
+            broker.report("connection", remoteAddress, e)
         }
     }
 
@@ -258,8 +290,10 @@ class Connection(private val broker: Broker, private val conn: Conn) : Outlet {
                 }
                 if (end || stopping) break
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            // the socket is gone; the reader sees it too
+            broker.report("writer", remoteAddress, e) // the socket is gone, or a programming error: the reader sees the close
         } finally {
             conn.closeResult() // the reader may have closed it already: closing twice is an error, not a failure
             writerDone.close()
