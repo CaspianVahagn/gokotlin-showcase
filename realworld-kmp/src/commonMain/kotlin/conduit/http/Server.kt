@@ -83,7 +83,13 @@ class Server(private val handler: Handler) {
                     delay(10.milliseconds) // out of file descriptors, or the client is gone again
                     continue
                 }
-                val connection = Connection(client, handler) { closing }
+                val connection = try {
+                    Connection(client, handler) { closing }
+                } catch (e: Exception) { // the client is gone before its address could be read
+                    client.close()
+                    free.release()
+                    continue
+                }
                 turn.withLock {
                     if (closing) client.close() else {
                         connections += connection
@@ -142,27 +148,16 @@ private class Connection(private val socket: Socket, private val handler: Handle
         socket.close()
     }
 
+    /** Serves requests until the connection ends. An exception must not leave it: Kotlin/Native would end the program. */
     suspend fun serve() {
         try {
-            var previousMethod = ""
-            do {
-                val first = previousMethod.isEmpty()
-                // the time limit starts with the connection, later with the first byte of a request
-                if (!first && !input.fill()) return
-                val head = withTimeoutOrNull(HEADER_TIMEOUT) {
-                    if (!input.fill()) throw ConnectionGone()
-                    active = true
-                    readHead(input, skipLineEnds = previousMethod == "POST")
-                } ?: return
-                previousMethod = head.method
-                val keep = answer(head)
-                active = false
-            } while (keep && !closing())
-        } catch (e: BadRequest) {
-            val message = "HTTP/1.1 ${e.status}\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\n${e.text}"
-            output.writeFully(message.encodeToByteArray())
-            finish(unread = true)
-        } catch (_: ConnectionGone) {
+            try {
+                serveRequests()
+            } catch (e: BadRequest) {
+                val message = "HTTP/1.1 ${e.status}\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\n${e.text}"
+                output.writeFully(message.encodeToByteArray())
+                finish(unread = true)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -170,6 +165,22 @@ private class Connection(private val socket: Socket, private val handler: Handle
         } finally {
             socket.close()
         }
+    }
+
+    private suspend fun serveRequests() {
+        var previousMethod = ""
+        do {
+            // the time limit starts with the connection, later with the first byte of a request
+            if (previousMethod.isNotEmpty() && !input.fill()) return
+            val head = withTimeoutOrNull(HEADER_TIMEOUT) {
+                if (!input.fill()) throw ConnectionGone()
+                active = true
+                readHead(input, skipLineEnds = previousMethod == "POST")
+            } ?: return
+            previousMethod = head.method
+            val keep = answer(head)
+            active = false
+        } while (keep && !closing())
     }
 
     /** Ends the output; with [unread] input reads on for a moment, as closing would reset the connection and could lose the response. */
