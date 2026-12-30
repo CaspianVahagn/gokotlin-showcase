@@ -35,6 +35,7 @@ import kotlinx.datetime.format.DayOfWeekNames
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
+import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -50,7 +51,7 @@ class Server(private val handler: Handler) {
     private val turn = Mutex()
     private val connections = mutableSetOf<Connection>()
     private val free = Semaphore(maxConnections)
-    private var closing = false
+    @Volatile private var closing = false
     private var listener: ServerSocket? = null
 
     /** Binds the port on all addresses and accepts connections until [shutdown]; throws an exception with Go's text when it cannot. */
@@ -129,7 +130,7 @@ private class Connection(private val socket: Socket, private val handler: Handle
     var job: Job? = null
 
     /** True from the first byte of a request to the last one of its response. */
-    var active = false
+    @Volatile var active = false
         private set
 
     private val input = Input(socket.openReadChannel())
