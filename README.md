@@ -22,6 +22,8 @@ Five projects are ports of Go programs. They are compared with the original in l
 | [3d-transform](3d-transform/) | turning solids with quaternions, desktop app | |
 | [ray-trace](ray-trace/) | path tracer that writes PNG files | |
 
+For comparison only, **not** built with gokt: [realworld-kmp](realworld-kmp/) is the service of gokt-realworld as an ordinary Kotlin Multiplatform project, as a Kotlin/Native program, a jar and a GraalVM native image. Its [report](realworld-kmp/report.md) lists the differences.
+
 ## Lines of code
 
 Without blank lines, comments and tests, counted by `scripts/loc.sh` in each project.
