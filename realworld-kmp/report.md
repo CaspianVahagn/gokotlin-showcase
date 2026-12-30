@@ -300,7 +300,7 @@ All programs give the same answers to these requests, apart from tokens, times a
 | shared cache, progress callback | compiled in | left out | left out |
 | `secure_delete` | off | on | on |
 
-The options of gokt-cgo are set to those of androidx; the defaults of `go-sqlite3` differ. go-sqlite3 has no release with SQLite 3.50.1; 3.50.4 is the version of the translated library, so gokt and gokt-cgo differ only in the way SQLite is compiled and called.
+The options of gokt-cgo are set to those of androidx; the defaults of `go-sqlite3` differ. go-sqlite3 has no release with SQLite 3.50.1; 3.50.4 is the version of the translated library, so gokt and gokt-cgo have the same SQLite source and differ in its compilation, the options in the table and the driver.
 
 ### What could not be made the same
 
