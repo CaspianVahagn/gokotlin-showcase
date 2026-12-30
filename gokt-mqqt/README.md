@@ -1,10 +1,10 @@
 # gokt-mqqt
 
-An MQTT broker (3.1.1 and 5.0) written in gokotlin, a Kotlin dialect that compiles to Go. It is a port in behaviour of the Go broker [mochi-mqtt/server](https://github.com/mochi-mqtt/server) (v2.7.9, MIT) for the parts listed in [docs/protocol.md](docs/protocol.md), with an SQLite store and a configuration DSL of its own. It tries to show a stateful concurrent network server written this way: sealed classes for the packets, goroutines, channels and locks for the connections, and the Go that comes out.
+An MQTT broker (3.1.1 and 5.0) written in Kotlin® for gokt, a compiler that turns Kotlin® source code into Go. It is a port in behaviour of the Go broker [mochi-mqtt/server](https://github.com/mochi-mqtt/server) (v2.7.9, MIT) for the parts listed in [docs/protocol.md](docs/protocol.md), with an SQLite store and a configuration DSL of its own. It tries to show a stateful concurrent network server written this way: sealed classes for the packets, goroutines, channels and locks for the connections, and the Go that comes out.
 
 ## Run and test
 
-Needs Go 1.26 or newer, JDK 25 and the gokotlin compiler `gokt`.
+Needs Go 1.26 or newer, JDK 25 and the compiler `gokt`.
 
 ```bash
 gokt build && go build -o build/gokt-mqqt ./gen/cmd/goktmqqt
@@ -20,7 +20,7 @@ The [acceptance data](acceptance/README.md) holds 143 cases recorded from mochi-
 
 The flags and the configuration DSL are in [docs/configuration.md](docs/configuration.md).
 
-## Kotlin and the Go it becomes
+## Kotlin® and the Go it becomes
 
 Delivering a message to one session is a `when` under the session's lock (`session/Session.kt`):
 
@@ -50,7 +50,7 @@ func (s *Session) Deliver(message *Message, qos codec.Qos, retain bool, subscrip
 
 Without blank lines, comments and tests, counted by `scripts/loc.sh` (run `scripts/fetch-reference.sh` first). The original column is these files of mochi-mqtt: `packets/`, `topics.go`, `clients.go`, `inflight.go`, `server.go`, `hooks.go`, the TCP and statistics listeners, `system/`, `hooks/auth/`, the storage model and the bolt store, and `config/config.go`.
 
-| area | original Go | Kotlin | generated Go |
+| area | original Go | Kotlin® | generated Go |
 |---|---:|---:|---:|
 | packet codec | 1611 | 793 | 2075 |
 | topics | 613 | 245 | 604 |

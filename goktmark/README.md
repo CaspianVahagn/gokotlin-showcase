@@ -1,10 +1,10 @@
 # goktmark
 
-A port of the Markdown parser [yuin/goldmark](https://github.com/yuin/goldmark) (v2.2.0, MIT) to gokotlin, a Kotlin dialect that compiles to Go. It tries to show a real library written this way: one Kotlin file per Go file, the same API, the same output, and what the Go costs.
+A port of the Markdown parser [yuin/goldmark](https://github.com/yuin/goldmark) (v2.2.0, MIT) to Kotlin® for gokt, a compiler that turns Kotlin® source code into Go. It tries to show a real library written this way: one Kotlin® file per Go file, the same API, the same output, and what the Go costs.
 
 ## Run and test
 
-Needs Go 1.26 or newer, JDK 25 and the gokotlin compiler `gokt`.
+Needs Go 1.26 or newer, JDK 25 and the compiler `gokt`.
 
 ```bash
 gokt build && gokt test                                # Kotlin -> gen/, then the ported upstream tests
@@ -18,7 +18,7 @@ scripts/bench.sh                                       # throughput of both (idl
 
 The [acceptance data](acceptance/README.md) holds 3004 runs recorded from goldmark: the CommonMark spec, goldmark's test files, written and random documents, hostile input and the command line. The result is in [acceptance/RESULT.md](acceptance/RESULT.md).
 
-## Kotlin and the Go it becomes
+## Kotlin® and the Go it becomes
 
 The renderer writes elements with a small inline DSL (`renderer/html/Html.kt`):
 
@@ -64,11 +64,11 @@ There is also a configuration DSL that goldmark does not have, `markdown { html 
 
 The library without blank lines, comments, tests and the generated data tables, counted by `scripts/loc.sh` (run `scripts/fetch-reference.sh` first):
 
-| | original Go | Kotlin | generated Go |
+| | original Go | Kotlin® | generated Go |
 |---|---:|---:|---:|
 | library | 12250 | 9594 | 14151 |
 
-The Kotlin and generated Go columns include the configuration DSL (150 and 207 lines). The tests are 2879 lines of Go upstream and 2997 lines of Kotlin, which also hold traces compared with upstream.
+The Kotlin® and generated Go columns include the configuration DSL (150 and 207 lines). The tests are 2879 lines of Go upstream and 2997 lines of Kotlin®, which also hold traces compared with upstream.
 
 ## Numbers
 
@@ -88,7 +88,7 @@ See the [overview](../README.md) for all projects.
 ## Differences and limits
 
 - The output is the same, byte for byte, on the acceptance data. The port is slower than goldmark on both benchmark inputs and allocates more on some documents.
-- A Kotlin `MutableList` is a `*[]T` in Go, so a list field is an extra object and an extra pointer step where goldmark keeps a slice in the struct. `Node.source()` builds a new slice where goldmark returns a view, and each open link label is its own object where goldmark allocates them in chunks.
+- A Kotlin® `MutableList` is a `*[]T` in Go, so a list field is an extra object and an extra pointer step where goldmark keeps a slice in the struct. `Node.source()` builds a new slice where goldmark returns a view, and each open link label is its own object where goldmark allocates them in chunks.
 - `Byte` is signed, so the Go API takes `[]int8`, not `[]byte`. A Go caller converts with `rt.Int8s`.
 - Some names differ from goldmark (`newParser`, `newRenderer`, `continueBlock`). Options are `fun interface` values, and the renderer configuration is not generic.
 - Not ported: fuzz tests, `doc_test.go`, the `goldmark_v1_attribute` build tag, `_benchmark/`, `_tools/` (`tools/gentables` writes the tables) and the deprecated shared extension instances.

@@ -1,10 +1,10 @@
 # gokt-realworld
 
-The [RealWorld "Conduit"](https://github.com/gothinkster/realworld) JSON API in gokotlin, a Kotlin dialect that compiles to Go: a port of [raeperd/realworld.go](https://github.com/raeperd/realworld.go) (MIT) with `net/http`, `database/sql`, SQLite and JWT. It tries to show a web service on the ordinary Go libraries, with the SQL and the error handling written in Kotlin.
+The [RealWorld "Conduit"](https://github.com/gothinkster/realworld) JSON API written in Kotlin® for gokt, a compiler that turns Kotlin® source code into Go: a port of [raeperd/realworld.go](https://github.com/raeperd/realworld.go) (MIT) with `net/http`, `database/sql`, SQLite and JWT. It tries to show a web service on the ordinary Go libraries, with the SQL and the error handling written in Kotlin®.
 
 ## Run and test
 
-Needs Go 1.26 or newer, JDK 25 and the gokotlin compiler `gokt`.
+Needs Go 1.26 or newer, JDK 25 and the compiler `gokt`.
 
 ```bash
 gokt build && go build -o build/gokt-realworld ./gen/cmd/goktrealworld
@@ -17,9 +17,9 @@ scripts/bench.sh                         # tools/loadgen against both (idle mach
 
 The [acceptance data](acceptance/README.md) holds 27 scenarios with 1562 HTTP responses recorded from the original: a user story, accounts, hostile requests, the protocol, concurrent clients and the command line. The port passes 26 and differs in one, see [acceptance/RESULT.md](acceptance/RESULT.md).
 
-## Kotlin and the Go it becomes
+## Kotlin® and the Go it becomes
 
-The queries of sqlc are Kotlin functions (`sqlite/Queries.kt`):
+The queries of sqlc are Kotlin® functions (`sqlite/Queries.kt`):
 
 ```kotlin
 fun getAllTags(): List<String> =
@@ -61,7 +61,7 @@ func ApiError(status int, message string) {
 
 Without blank lines and comments, counted by `scripts/loc.sh` (run `scripts/fetch-reference.sh` first). Tests, the schema, the OpenAPI file and the load generator are left out.
 
-| | original Go and SQL | Kotlin | generated Go |
+| | original Go and SQL | Kotlin® | generated Go |
 |---|---:|---:|---:|
 | handlers, main, auth | 1909 | 770 | 1710 |
 | queries (`query.sql` / `Queries.kt`) | 135 | 300 | 528 |

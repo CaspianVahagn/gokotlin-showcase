@@ -1,6 +1,8 @@
-# gokotlin showcase
+# gokt showcase
 
-Nine programs written in [gokotlin](https://github.com/CaspianVahagn/gokotlin), a Kotlin dialect that compiles to Go source. They are here to show two things: how much Kotlin such a program needs, and what the Go looks like that comes out of it. The generated Go of every project is committed in its `gen/` directory, so it can be read without installing anything.
+Nine programs written in [gokt](https://github.com/CaspianVahagn/gokotlin), a compiler that turns Kotlin® source code into Go. They are here to show two things: how much Kotlin® such a program needs, and what the Go looks like that comes out of it. The generated Go of every project is committed in its `gen/` directory, so it can be read without installing anything.
+
+gokt and these programs are a hobby project, with no funding and no commercial interest.
 
 Five projects are ports of Go programs. They are compared with the original in lines of code, speed and memory, and both have to give the same answers on the same acceptance data. The other four have no original.
 
@@ -24,7 +26,7 @@ Five projects are ports of Go programs. They are compared with the original in l
 
 Without blank lines, comments and tests, counted by `scripts/loc.sh` in each project.
 
-| Project | Kotlin | Original Go | Kotlin / original | Generated Go | Generated / original |
+| Project | Kotlin® | Original Go | Kotlin® / original | Generated Go | Generated / original |
 |---|---:|---:|---:|---:|---:|
 | goktmark | 9,594 | 12,250 | 0.78 | 14,151 | 1.16 |
 | gokt-1brc | 855 | 1,223 | 0.70 | 1,263 | 1.03 |
@@ -38,7 +40,7 @@ Without blank lines, comments and tests, counted by `scripts/loc.sh` in each pro
 
 - goktmark without the generated data tables, gokt-realworld without the 952 lines that sqlc writes for the original.
 - gokt-mqqt is compared with the files of mochi-mqtt that do the same work. The match is approximate, and mochi-mqtt does more in them.
-- nats-server is a far larger program (116,399 lines in `server/`). Its row counts only the lines that both servers ran for the same workload, which is an estimate. All of nats-gokt is 2,638 lines of Kotlin and 5,489 of Go.
+- nats-server is a far larger program (116,399 lines in `server/`). Its row counts only the lines that both servers ran for the same workload, which is an estimate. All of nats-gokt is 2,638 lines of Kotlin® and 5,489 of Go.
 
 ## Same answers
 
@@ -103,7 +105,7 @@ The programs without an original: a tick of the physics engine takes about 0.07 
 
 ## Where it costs something
 
-- **Classes are pointers.** A Kotlin class becomes a Go pointer to a struct, so a value that Go code keeps in a map or a slice is an object of its own here. This is why r1 and r8 of gokt-1brc are slower: one allocation per row. A `value class` or a different structure avoids it, as r2 shows.
+- **Classes are pointers.** A Kotlin® class becomes a Go pointer to a struct, so a value that Go code keeps in a map or a slice is an object of its own here. This is why r1 and r8 of gokt-1brc are slower: one allocation per row. A `value class` or a different structure avoids it, as r2 shows.
 - **Lists in fields.** A `MutableList` in a field is a pointer to a slice, one more object and one more step for each access. This is one reason why goktmark parses at about 0.8 to 0.9 of the speed of goldmark.
 - **Tuned loops.** Go written by hand for the last bit of speed stays ahead. The fastest revisions of gokt-1brc keep a few bounds checks that the original avoids.
 - **Slowest requests.** gokt-realworld answers the median request faster, but its slowest percent of reads takes about twice as long as in the original. The port runs each read in a transaction, which holds the one database connection longer; this is the likely reason.
@@ -113,7 +115,7 @@ The programs without an original: a tick of the physics engine takes about 0.07 
 ## Where it wins something
 
 - **Less code to write and read.** The five ports need 45 to 78 % of the lines of their originals. Data classes, sealed types, `when`, null safety, extension functions and collection operations say in one line what takes several in Go.
-- **The Go is ordinary Go.** Structs, methods, slices, maps, goroutines and `defer`, formatted by gofmt and without complaints from `go vet`. Local names stay, and `//line` comments lead back to the Kotlin line. It can be read, debugged and profiled with the usual Go tools.
+- **The Go is ordinary Go.** Structs, methods, slices, maps, goroutines and `defer`, formatted by gofmt and without complaints from `go vet`. Local names stay, and `//line` comments lead back to the Kotlin® line. It can be read, debugged and profiled with the usual Go tools.
 - **The safeguards are always there.** Careful Go repeats the same few lines everywhere, and after the hundredth time one of them is easily forgotten. Here the compiler or the library writes them:
   - An error that a Go function returns becomes an exception, not a second result that is easy to overlook.
   - `lock.withLock { }` always unlocks, also after a failure. All 106 unlocks in the generated Go of these projects are deferred.
@@ -131,7 +133,7 @@ gokt build        # Kotlin -> gen/
 gokt test
 ```
 
-To run the committed Go without the Kotlin compiler, `go build ./gen/cmd/...` in a project is enough.
+To run the committed Go without the Kotlin® compiler, `go build ./gen/cmd/...` in a project is enough.
 
 ## Licence
 

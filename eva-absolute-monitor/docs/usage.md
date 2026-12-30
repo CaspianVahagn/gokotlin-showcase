@@ -138,9 +138,9 @@ src/main/kotlin/eva/
   ScanModel.kt, ScanView.kt   the scan view's state and markup
 ```
 
-The whole UI is one gogpu/ui widget written in Kotlin (`HudHost`). Each frame, the view function reads the plain `App` model and builds an element tree. There is no state system: an event changes the model, and the next frame shows it. A pure layout function then gives every element a box, and drawing records hit zones that the next mouse event is tested against.
+The whole UI is one gogpu/ui widget written in Kotlin® (`HudHost`). Each frame, the view function reads the plain `App` model and builds an element tree. There is no state system: an event changes the model, and the next frame shows it. A pure layout function then gives every element a box, and drawing records hit zones that the next mouse event is tested against.
 
-Views are written as markup. Elements are lower-case tags, styles are short tokens in the element's arguments, events are named arguments, and control flow is plain Kotlin (there is an example in the [README](../README.md)).
+Views are written as markup. Elements are lower-case tags, styles are short tokens in the element's arguments, events are named arguments, and control flow is plain Kotlin® (there is an example in the [README](../README.md)).
 
 The tokens are typed functions and values: `p(10)`, `px`, `gap(8)`, `grow`, `grow(3)`, `basis`, `w`, `h`, `minW`, `justifyBetween`, `itemsCenter`, `gridCols(4)`, `gridCols(byWidth(narrow = 4, wide = 8))`, `gridCols(autoFit(150))`, `colSpan(2)`, `bg(Surface, 0.8)`, `fg(Ok)`, `border(Danger)`, `chamfer(12)`, `textSm`, `bold`, `cond(selected, bg(Accent, 0.3))` and `hover(bg(Frame, 0.2))`. An unknown token is a compile error. Colours are roles of the scheme (`Frame`, `Accent`, `Ok`, `Warn`, `Danger`, ...), never hex values in views. `wide(1150)` lets a view choose its structure by window width.
 

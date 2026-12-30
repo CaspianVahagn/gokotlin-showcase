@@ -1,6 +1,6 @@
 # gokt-physics
 
-A small 2D rigid body engine and a game with a cannon, written only in gokotlin (a Kotlin dialect that compiles to Go). The window comes from [gogpu](https://github.com/gogpu/gogpu), the drawing from [gg](https://github.com/gogpu/gg). It tries to show how little code a world, a game and its picture need when each has a small DSL. It has no original program to compare with.
+A small 2D rigid body engine and a game with a cannon, written only in Kotlin® for gokt, a compiler that turns Kotlin® source code into Go. The window comes from [gogpu](https://github.com/gogpu/gogpu), the drawing from [gg](https://github.com/gogpu/gg). It tries to show how little code a world, a game and its picture need when each has a small DSL. It has no original program to compare with.
 
 ![A shot hits the pyramid](docs/screenshots/hit.png)
 
@@ -11,7 +11,7 @@ A small 2D rigid body engine and a game with a cannon, written only in gokotlin 
 
 ## Run and test
 
-Needs Go 1.27, JDK 25 and the gokotlin compiler `gokt`.
+Needs Go 1.27, JDK 25 and the compiler `gokt`.
 
 ```bash
 gokt run                                   # the game
@@ -23,7 +23,7 @@ gokt run -- --auto 20                      # the window plays alone for 20 secon
 
 The mouse aims; hold and release the left button to fire. N is the next level, R restarts, F3 shows the numbers, Esc quits.
 
-## Kotlin and the Go it becomes
+## Kotlin® and the Go it becomes
 
 The world is a DSL (`demo/Arena.kt`, `physics/world/Level.kt`):
 
@@ -45,7 +45,7 @@ func (l *LevelScope) Pyramid(rows int, at Meters, brick func() *Brick) {
 }
 ```
 
-The simulation goroutine sends hits without blocking. Kotlin's `select { onSend(hits, h) {}; default {} }` is:
+The simulation goroutine sends hits without blocking. The Kotlin® `select { onSend(hits, h) {}; default {} }` is:
 
 ```go
 select {
@@ -60,7 +60,7 @@ default:
 
 Without blank lines and comments, counted by `scripts/loc.sh`:
 
-| Part | Kotlin | generated Go |
+| Part | Kotlin® | generated Go |
 |---|---:|---:|
 | engine | 560 | 1040 |
 | world DSL | 172 | 423 |
@@ -84,6 +84,6 @@ A tick lasts 8.3 ms at 120 per second. An allocation here is a pair of bodies th
 
 ## Differences and limits
 
-- The generated Go is about twice as long as the Kotlin: it includes constructors, `String`, `Equals` and `HashCode` of the value classes. Go written by hand would be shorter.
+- The generated Go is about twice as long as the Kotlin®: it includes constructors, `String`, `Equals` and `HashCode` of the value classes. Go written by hand would be shorter.
 - [dyn4j](https://github.com/dyn4j/dyn4j) is a complete engine; this is not. Missing: convex polygons, capsules, segments, bodies of several shapes, joints, motors, sensors, collision filters, ray casts, forces and torques.
 - No time of impact for single fast bodies (the world takes more passes instead), and a long box that spins very fast can pass through a thin one.

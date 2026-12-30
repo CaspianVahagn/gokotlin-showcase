@@ -1,6 +1,6 @@
 # ray-trace
 
-A small path tracer in gokotlin (a Kotlin dialect that compiles to Go). It has no window: one run writes three PNG files. It uses the Go standard library and the gokotlin runtime module, nothing else. It tries to show `infix` functions, operators and floating point math, so that the formulas in the code read as on paper. It has no original program to compare with.
+A small path tracer written in Kotlin® for gokt, a compiler that turns Kotlin® source code into Go. It has no window: one run writes three PNG files. It uses the Go standard library and the gokt runtime module, nothing else. It tries to show `infix` functions, operators and floating point math, so that the formulas in the code read as on paper. It has no original program to compare with.
 
 `mirror.png`: every object is a perfect mirror.
 
@@ -16,7 +16,7 @@ A small path tracer in gokotlin (a Kotlin dialect that compiles to Go). It has n
 
 ## Run and test
 
-Needs Go 1.27, JDK 25 and the gokotlin compiler `gokt`.
+Needs Go 1.27, JDK 25 and the compiler `gokt`.
 
 ```bash
 gokt run                                              # three pictures of 1280 x 720 in pictures/, 256 paths per pixel
@@ -26,7 +26,7 @@ gokt test
 
 The pictures here are reduced to 256 colours to keep the files small.
 
-## Kotlin and the Go it becomes
+## Kotlin® and the Go it becomes
 
 The vector and the panel (`geometry/Vec3.kt`, `geometry/Shapes.kt`):
 
@@ -58,7 +58,7 @@ A path starts at the eye, meets the nearest thing and goes on in a random direct
 
 Without blank lines and comments, counted by `scripts/loc.sh`:
 
-| Part | Kotlin | generated Go |
+| Part | Kotlin® | generated Go |
 |---|---:|---:|
 | geometry | 116 | 317 |
 | tracer | 256 | 631 |
@@ -73,5 +73,5 @@ One picture (1280 x 720, 256 paths per pixel) takes 16.5 to 17.3 seconds on a Ry
 ## Differences and limits
 
 - The vectors, colours, rays and hits are Go struct values. A path allocates one object per bounce (`Surface`).
-- The generated Go is more than twice as long as the Kotlin: each value class gets a constructor and `String`, `Equals` and `HashCode`.
+- The generated Go is more than twice as long as the Kotlin®: each value class gets a constructor and `String`, `Equals` and `HashCode`.
 - Some expressions come out longer than by hand: `direction.y.coerceAtLeast(0.0)` becomes an `if` with two temporaries, and `horizon to zenith mix t` builds a pair on the heap.

@@ -1,6 +1,6 @@
 # eva-absolute-monitor
 
-A system monitor and disk usage explorer as a GPU desktop app, written in gokotlin (a Kotlin dialect that compiles to Go) and drawn with [gogpu/ui](https://github.com/gogpu/ui), in a wireframe HUD look. It shows CPU per core, memory, disks, network and a process table that can send SIGTERM after two confirmations, and a read-only map of what fills the home directory. It tries to show how a whole UI toolkit with a markup DSL looks in a few thousand lines of Kotlin, and what Go comes out of it. It has no original program to compare with. All pictures show the built-in demo data.
+A system monitor and disk usage explorer as a GPU desktop app, written in Kotlin® for gokt, a compiler that turns Kotlin® source code into Go and drawn with [gogpu/ui](https://github.com/gogpu/ui), in a wireframe HUD look. It shows CPU per core, memory, disks, network and a process table that can send SIGTERM after two confirmations, and a read-only map of what fills the home directory. It tries to show how a whole UI toolkit with a markup DSL looks in a few thousand lines of Kotlin®, and what Go comes out of it. It has no original program to compare with. All pictures show the built-in demo data.
 
 ![Full HUD](docs/screenshots/full-hud-default.png)
 
@@ -14,7 +14,7 @@ A system monitor and disk usage explorer as a GPU desktop app, written in gokotl
 
 ## Run and test
 
-Needs Go 1.27, JDK 25 and the gokotlin compiler `gokt`. The build is pure Go (`CGO_ENABLED=0`); the process table is Linux only.
+Needs Go 1.27, JDK 25 and the compiler `gokt`. The build is pure Go (`CGO_ENABLED=0`); the process table is Linux only.
 
 ```bash
 CGO_ENABLED=0 gokt run                 # the real system
@@ -25,7 +25,7 @@ CGO_ENABLED=0 gokt test
 
 All options, keys and the design: [docs/usage.md](docs/usage.md).
 
-## Kotlin and the Go it becomes
+## Kotlin® and the Go it becomes
 
 A panel of the view (shortened, `src/main/kotlin/eva/Panels.kt`):
 
@@ -60,13 +60,13 @@ func ParseSettings(text string) *Settings {
 }
 ```
 
-The Go is what the compiler writes into `gen/`; the `//line` comments that point back to the Kotlin are left out here.
+The Go is what the compiler writes into `gen/`; the `//line` comments that point back to the Kotlin® are left out here.
 
 ## Lines of code
 
 Without blank lines and comments, counted by `scripts/loc.sh`:
 
-| Part | Kotlin | generated Go |
+| Part | Kotlin® | generated Go |
 |---|---:|---:|
 | app and views | 2092 | 3648 |
 | HUD toolkit | 2287 | 3766 |
@@ -80,7 +80,7 @@ The numbers of all projects are in the [overview](../README.md).
 
 ## Differences and limits
 
-- The generated Go is longer than the Kotlin and than Go written by hand: constructors, `String`, `Equals` and `HashCode` of the data classes, temporaries for `when` and `?:`, and every default argument filled in at the call.
+- The generated Go is longer than the Kotlin® and than Go written by hand: constructors, `String`, `Equals` and `HashCode` of the data classes, temporaries for `when` and `?:`, and every default argument filled in at the call.
 - Each element with tokens builds a small slice, and each container takes a closure, on every frame. Go code by hand could avoid some of these allocations.
 - The window needs a few hundred MB of resident memory, much of it for the graphics driver.
 - The process table reads `/proc`, so other systems than Linux get no table data.

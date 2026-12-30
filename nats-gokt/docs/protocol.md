@@ -2,7 +2,7 @@
 
 ## How it works
 
-| Part | Kotlin | Notes |
+| Part | Kotlin® | Notes |
 |---|---|---|
 | Parser | `protocol/Parser.kt` | streaming, works on the bytes of the read buffer; one reused op object per kind (sealed `ClientOp`); 0 allocations per op |
 | Encoder | `protocol/Encoder.kt` | `ByteBuilder` extensions (`appendMsg`, `appendHMsg`); 0 allocations per message once the buffer grew |

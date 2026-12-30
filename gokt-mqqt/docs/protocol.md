@@ -2,7 +2,7 @@
 
 ## How it works
 
-| Part | Kotlin | Notes |
+| Part | Kotlin® | Notes |
 |---|---|---|
 | Codec | `codec/` | a sealed `Packet` hierarchy (15 types, a nested sealed `Ack`), `when` dispatch, enums for QoS / reason codes / properties, a value class `PacketId`; `ByteCursor` / `ByteBuilder` extensions; topics are views of the packet body (`unsafeString`, no copy) |
 | Topics | `topic/` | a subscription trie (`RWMutex`, publishers match in parallel), share groups round robin, a retained-message tree; `TopicName` value class |
