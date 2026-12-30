@@ -5,7 +5,7 @@
 Two things to know before reading the comparison:
 
 - **The HTTP server is written by hand.** The Kotlin project does not use the server engine of Ktor, only its sockets. The reason is the acceptance test, see [HTTP](#http). A usual Kotlin service would use Ktor or a similar framework, have fewer lines than this one and answer malformed requests in its own way.
-- **The acceptance test favours gokt.** Its answers were recorded from a Go program, and gokt-realworld uses the same Go libraries as that program. What it gets for free there (Go's texts for JSON and flag errors, the layout of Go's log lines, `net/http`'s reaction to broken requests) had to be written again here. About half of the code of this project exists for that reason and says nothing about Kotlin Multiplatform as such.
+- **The acceptance test favours gokt.** Its answers were recorded from a Go program, and gokt-realworld uses the same Go libraries as that program. What it gets for free there (Go's texts for JSON and flag errors, the layout of Go's log lines, `net/http`'s reaction to broken requests) had to be written again here. More than half of the lines of this project stand in for Go's standard library in this way. They say nothing about Kotlin Multiplatform as such.
 
 ## Approach
 
@@ -13,8 +13,8 @@ One Gradle module with the targets `jvm` and `linuxX64`. The jar and the native 
 
 | Source set | Content |
 |---|---|
-| `commonMain` | everything but the four points below |
-| `jvmMain`, `linuxX64Main` | `main` and the program name, writing to stdout and stderr, SIGINT and SIGTERM, memory statistics for `/debug/vars` |
+| `commonMain` | everything but the points below |
+| `jvmMain`, `linuxX64Main` | `main` and the program name, writing to stdout and stderr, SIGINT and SIGTERM, reading a text column, memory statistics for `/debug/vars`, the thread pool for waiting on sockets and the number of connections |
 | `linuxX64Main` only | `signals.def`: 20 lines of C, because a signal handler may not run Kotlin code |
 
 `schema.sql` and `openapi.yaml` are embedded as string constants by a small Gradle task, since Kotlin/Native has no resources. The database settings are those of gokt-realworld: one connection, one transaction per request, `foreign_keys=ON`, no statement cache and no other cache.
@@ -99,7 +99,7 @@ ArticleTag(getLong(0), getText(1))
 
 Times stay the text that SQLite stores. The Go driver turns them into `time.Time`, and the handlers format them again.
 
-SQLite itself is not the same build: 3.50.1 as native C code here, 3.50.4 translated from C to Go in `modernc.org/sqlite`.
+SQLite itself is not the same build: 3.50.1, compiled from C, here, 3.50.4 translated from C to Go in `modernc.org/sqlite`.
 
 ### JWT
 
@@ -135,7 +135,38 @@ Both throw an `ApiException` and turn it into a response in one place, `guarded`
 
 Without blank lines and comments, counted by `scripts/loc.sh`. Tests, the schema and the OpenAPI file are left out.
 
-<!-- loc -->
+| Part | gokt-realworld | realworld-kmp |
+|---|---:|---:|
+| main, middleware, health, debug pages | 246 | 190 |
+| User.kt | 131 | 109 |
+| Profile.kt | 53 | 43 |
+| Article.kt | 224 | 208 |
+| Comment.kt | 78 | 68 |
+| Tag.kt | 14 | 11 |
+| auth (JWT) | 24 | 96 |
+| queries | 300 | 202 |
+| **subtotal, the application** | 1,070 | 927 |
+| database access, driver errors |  | 118 |
+| HTTP server, routing, URLs |  | 620 |
+| JSON reading, errors, escapes |  | 296 |
+| flags, log, durations, quoting |  | 227 |
+| declarations of the platform parts |  | 12 |
+| `jvmMain` |  | 36 |
+| `linuxX64Main` with `signals.def` |  | 79 |
+| **total** | 1,070 | 2,315 |
+
+The code of the application itself is shorter here, mostly because rows are read with less text. The JWT part is longer, as the library is missing.
+
+By source set, `commonMain` has 2,200 lines, `jvmMain` 36 and `linuxX64Main` 79. Counted apart:
+
+| | gokt-realworld | realworld-kmp |
+|---|---:|---:|
+| build files | 49 | 103 |
+| Docker files |  | 5 |
+| scripts to build, test and clean | 11 | 57 |
+| GraalVM options and metadata, recorded by a tool |  | 158 |
+
+gokt-realworld also has 2,238 lines of generated Go in `gen/`. The unit tests here have 288 lines and cover only the parts written by hand; the tests of gokt-realworld were not ported.
 
 ## Third-party libraries
 
@@ -185,19 +216,39 @@ HTTP/1.1 server, routing, URL and query parsing, clean paths, JSON input with po
 - The usage text shows the path of the program, which a JVM does not know. The start script passes it as a system property and uses `exec`, so that signals reach the JVM.
 - `sqlite-bundled` carries its C library for four platforms. The jar keeps the one for Linux x86-64. At start it is copied to a temporary file and loaded from there.
 
-<!-- native -->
+### Kotlin/Native
 
-<!-- graal -->
+- **Connections are limited to 960 at a time.** On Kotlin/Native, `ktor-network` waits for sockets with `select()`, which only knows descriptors below 1024. A higher one would end its loop with an exception, and with it the server. The server therefore accepts 960 connections and leaves further ones in the queue of the socket until another one closes. This is a property of the target: the jar, the native image and gokt-realworld wait with `epoll` and set no such limit. In a trial with 1,300 open connections 960 were answered at once and the other 340 after those had closed.
+- The first program did not start on a current Arch Linux: `error while loading shared libraries: libcrypt.so.1: cannot open shared object file`. `platform.posix` links this library although nothing here uses it. `linkerOpts("--as-needed")` leaves it out.
+- `getText` of the native SQLite driver reads a column as a C string, so a text ended at the first U+0000. Three acceptance cases failed on that. `linuxX64Main` reads the bytes of the column with `getBlob` instead.
+- An exception that leaves a coroutine ends the whole program, where the JVM only prints it. The server catches everything that a broken connection can throw.
+- The signal handler had to be C, see [Signals](#signals).
+- The toolchain (compiler, LLVM, a sysroot) is downloaded on the first build. It lives in the Docker volume `realworld-kmp-konan`.
+- The program needs glibc 2.14 or newer and runs on old distributions.
+
+### GraalVM native image
+
+- The image was built and passed on the first try, because the metadata came first: the tracing agent of GraalVM recorded it while the jar answered a few hundred requests. It covers the classes that the SQLite library calls through JNI and the library itself as a resource. The agent sees only what happens during the recording, so a new library or a new path needs a new recording.
+- Like the jar, the program copies its SQLite library to a temporary file at start and loads it, so it is not entirely one file.
+- It is linked against the glibc of the build image and needs 2.34 or newer.
+- The defaults of `native-image` were kept, with `-O2` and `--no-fallback`.
 
 ## Acceptance
 
 `acceptance/run.sh` of gokt-realworld, unchanged: 27 cases with 1562 responses, plus logs, exit codes and database contents.
 
-<!-- acceptance -->
+| Program | Result |
+|---|---|
+| gokt-realworld | 26/27 passed, 1 documented difference |
+| `realworld-native` | 26/27 passed, 1 documented difference |
+| `realworld-jvm` | 26/27 passed, 1 documented difference |
+| `realworld-graal` | 26/27 passed, 1 documented difference |
 
-The documented difference is `hostile/wrong-type-of-the-user`, the same as in gokt-realworld: for `{"user": 5}` the message names a Go type, an anonymous struct in the original. This project gives its classes the type names of gokt-realworld, so both programs send the same text.
+The transcripts that the test keeps (`OUT=<dir>`) were compared as well: all 27 are byte for byte the same for the four programs. The test masks times, latencies, ports and the like before it writes them.
 
-The cases do not cover everything. A script also sent about 12,000 random connections, with broken JSON, paths, headers, chunks and tokens, to the jar and to gokt-realworld and compared the answers. It found several differences, which were fixed. These are known and remain:
+The documented difference is `hostile/wrong-type-of-the-user`, the same as in gokt-realworld: for `{"user": 5}` the message names a Go type, an anonymous struct in the original. This project gives its classes the type names of gokt-realworld on purpose, and the transcript of this case is the same for all four programs. It does not count as an independent result.
+
+The cases do not cover everything. A script also sent random connections with broken JSON, paths, headers, chunks and tokens to both sides and compared the answers with those of gokt-realworld: about 14,000 to the jar, 1,500 to the native program and 800 to the native image. It found several differences, which were fixed. These are known and remain:
 
 - When a client goes away, gokt-realworld cancels its query. This project finishes it.
 - gokt-realworld answers as soon as the first JSON value is complete or broken. This project reads the whole body first, so a client that stalls behind a complete value waits. With `Expect: 100-continue` and broken JSON, gokt-realworld may close the connection where this one keeps it.
@@ -222,5 +273,7 @@ What to keep in mind when reading the numbers:
 
 - SQLite is compiled C here and Go code translated from C there. Requests that spend their time in SQLite compare the two builds of SQLite more than the languages.
 - The HTTP server here is a few hundred lines written for this comparison, against one that many people have tuned for years. It is not representative of Ktor, faster or slower.
+- `native-image` compiles for x86-64-v3 by default, Go for the first x86-64 level (`GOAMD64=v1`). Either set the same level or name the difference.
+- Kotlin/Native serves at most 960 connections at a time, so a comparison with more of them needs its own explanation.
 - All four write one log line per request to stdout, unbuffered. It should go to the same place for all.
 - GraalVM Community Edition has no profile-guided optimisation. Oracle GraalVM would give another result.

@@ -24,7 +24,6 @@ build_native() {
 }
 
 build_graal() {
-    [ -f "$DIST/realworld.jar" ] || build_jvm
     docker build -q -t "$GRAAL_IMAGE" -f "$ROOT/docker/graal.Dockerfile" "$ROOT/docker" >/dev/null
     # the options are in META-INF/native-image of the jar
     in_container "$GRAAL_IMAGE" -jar build/dist/realworld.jar -o build/dist/realworld-graal
@@ -33,7 +32,7 @@ build_graal() {
 case ${1:-all} in
     jvm) build_jvm ;;
     native) build_native ;;
-    graal) build_graal ;;
+    graal) build_jvm; build_graal ;;
     all) build_jvm; build_native; build_graal ;;
     *) sed -n '2,3p' "$0"; exit 2 ;;
 esac

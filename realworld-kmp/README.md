@@ -2,13 +2,13 @@
 
 The server of [gokt-realworld](../gokt-realworld/) written again as an ordinary Kotlin Multiplatform project. It is the comparison project of this repository and is **not** built with gokt: it uses the Kotlin/JVM and Kotlin/Native compilers and Kotlin libraries, and shows what the same service takes without Go.
 
-One code base gives three programs with the same behaviour, flags and output:
+One code base gives three programs with the same flags and output. All three pass the acceptance test of gokt-realworld with the same result as gokt-realworld itself, 26 of 27 cases and one documented difference:
 
 | Program in `build/dist/` | What it is |
 |---|---|
-| `realworld-native` | Kotlin/Native executable for linuxX64, release build |
+| `realworld-native` | Kotlin/Native executable for linuxX64, release build; serves at most 960 connections at a time |
 | `realworld-jvm` with `realworld.jar` | jar with all dependencies and its start script, needs Java 25 |
-| `realworld-graal` | the same jar compiled by GraalVM `native-image` |
+| `realworld-graal` | the same jar compiled by GraalVM `native-image`; needs glibc 2.34 or newer |
 
 [report.md](report.md) compares the code, the libraries and the work per target with gokt-realworld.
 
@@ -28,7 +28,11 @@ scripts/clean-docker.sh         # removes the images and volumes of this project
 build/dist/realworld-native -port 8080    # flags as gokt-realworld: -port, -jwt-secret, -db (empty = in memory)
 ```
 
-The base images `gradle` and `ghcr.io/graalvm/native-image-community` are not removed by `clean-docker.sh`, as other projects may use them.
+`clean-docker.sh` leaves the two base images on the machine, as other projects may use them. To remove them too:
+
+```bash
+docker rmi gradle:9.5.0-jdk25-noble ghcr.io/graalvm/native-image-community:25.0.2
+```
 
 ## Where things are
 
