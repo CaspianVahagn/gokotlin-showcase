@@ -4,8 +4,8 @@ import conduit.golang.appendRune
 import conduit.golang.decodeGo
 import conduit.golang.isCutOff
 import conduit.golang.isPrintable
-import conduit.golang.quote
 import conduit.golang.quoteRune
+import conduit.golang.quoted
 import conduit.golang.runeAt
 
 /** Input that is not JSON, with the text of Go's `encoding/json`. */
@@ -145,7 +145,7 @@ class JsonScanner(private val bytes: ByteArray, private val endError: String? = 
     private fun invalidEscape(end: Int): Nothing {
         val what = bytes.decodeGo(pos, end)
         val plain = what.none { it == '`' || it == '\uFFFD' || it == ' ' || !isPrintable(it.code) }
-        throw JsonException("invalid escape sequence ${if (plain) "`$what`" else quote(what)} in string")
+        throw JsonException("invalid escape sequence ${if (plain) "`$what`" else quoted(bytes, pos, end, '"')} in string")
     }
 
     private fun invalidCharacter(where: String): Nothing {

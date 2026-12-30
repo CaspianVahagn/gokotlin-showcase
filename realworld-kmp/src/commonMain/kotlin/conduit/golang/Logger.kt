@@ -11,7 +11,7 @@ import kotlin.time.Clock
 
 /** JSON lines as the `slog.JSONHandler` writes them: time, level, message, then the attributes in their order. */
 class Logger {
-    private val zone = TimeZoneContext.System.currentTimeZone
+    private val zone = TimeZoneContext.System.currentTimeZone()
     private val turn = Mutex()
 
     suspend fun info(message: String, vararg attributes: Pair<String, Any>) = write("INFO", message, attributes)

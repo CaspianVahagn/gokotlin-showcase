@@ -27,6 +27,10 @@ class Target private constructor(val path: String, val escapedPath: String, val 
             val rest = (if (absolute) target.substring(colon + 1) else target)
             val beforeQuery = rest.substringBefore('?')
             val rawQuery = rest.substringAfter('?', "")
+            if (absolute && beforeQuery.startsWith("//")) {
+                val host = beforeQuery.drop(2).substringBefore('/').substringAfterLast('@')
+                if (!host.all { isUnreserved(it) || it in "!$&'()*+,;=:[]<>\"" || it > '\u007F' }) return null
+            }
             val rawPath = when {
                 !absolute -> if (beforeQuery.startsWith('/')) beforeQuery else return null
                 beforeQuery.startsWith("//") -> beforeQuery.drop(2).let { if ('/' in it) it.substring(it.indexOf('/')) else "" }

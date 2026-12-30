@@ -8,6 +8,7 @@ class Request(
     val target: Target,
     val headers: Headers,
     val remoteAddress: String,
+    val minorVersion: Int,
     private val body: suspend () -> BodyContent,
 ) {
     /** The values of the `{name}` segments of the matched route. */

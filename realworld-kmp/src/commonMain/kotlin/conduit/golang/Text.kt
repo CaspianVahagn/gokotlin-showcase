@@ -67,23 +67,22 @@ internal fun StringBuilder.appendRune(code: Int) {
     }
 }
 
-/** `strconv.QuoteRune` for a character of a message; an invalid byte is shown as `'\xff'`. */
-internal fun quoteRune(bytes: ByteArray, at: Int): String {
-    val rune = runeAt(bytes, at)
-    if (rune.code == REPLACEMENT && rune.size == 1) return "'\\x${(bytes[at].toInt() and 0xFF).toString(16)}'"
-    return buildString { append('\''); appendQuoted(rune.code, '\''); append('\'') }
-}
+/** `strconv.QuoteRune`: the character at [at] in single quotes with Go escapes. */
+internal fun quoteRune(bytes: ByteArray, at: Int): String = quoted(bytes, at, at + runeAt(bytes, at).size, '\'')
 
 /** `strconv.Quote`: the text in double quotes with Go escapes. */
-internal fun quote(text: String): String = buildString {
-    append('"')
-    var i = 0
-    while (i < text.length) {
-        val c = text[i++]
-        val pair = c.isHighSurrogate() && i < text.length && text[i].isLowSurrogate()
-        appendQuoted(if (pair) 0x10000 + ((c.code - 0xD800) shl 10) + (text[i++].code - 0xDC00) else c.code, '"')
+internal fun quote(text: String): String = text.encodeToByteArray().let { quoted(it, 0, it.size, '"') }
+
+/** An invalid byte is shown as `\xff`. */
+internal fun quoted(bytes: ByteArray, start: Int, end: Int, quote: Char): String = buildString {
+    append(quote)
+    var i = start
+    while (i < end) {
+        val rune = runeAt(bytes, i, end)
+        if (rune.code == REPLACEMENT && rune.size == 1) append("\\x").append((bytes[i].toInt() and 0xFF).toString(16)) else appendQuoted(rune.code, quote)
+        i += rune.size
     }
-    append('"')
+    append(quote)
 }
 
 private fun StringBuilder.appendQuoted(code: Int, quote: Char) {

@@ -54,7 +54,7 @@ internal suspend fun readHead(input: Input, skipLineEnds: Boolean): Head {
     val hosts = headers.all("Host")
     if (hosts.size > 1) throw BadRequest()
     val minor = version[7] - '0'
-    val length = contentLength(headers, isChunked(headers, version[5] == '1' && minor > 0))
+    val length = contentLength(headers, isChunked(headers, version > "HTTP/1.0"))
     if (version[5] != '1') throw BadRequest("505 HTTP Version Not Supported: unsupported protocol version")
     if (hosts.isEmpty() && minor > 0 && method != "CONNECT") throw BadRequest("400 Bad Request: missing required Host header")
     if (hosts.any { host -> !host.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "!$%&()*+,-.:;=[']_~" } }) {
@@ -174,7 +174,7 @@ internal class Body(private val input: Input, private val head: Head, private va
         try {
             readFields(Lines(input, 4096))
         } catch (_: BadRequest) {
-            throw BodyException("http: unexpected EOF reading trailer")
+            throw BodyException("http: invalid Read on closed Body")
         }
         isRead = true
     }

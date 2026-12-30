@@ -25,7 +25,7 @@ class Mux(build: Mux.() -> Unit) {
     }
 
     suspend fun serve(request: Request): Response {
-        if (request.target.escapedPath == "*") return Response(400, listOf("Connection" to "close"))
+        if (request.target.escapedPath == "*") return Response(400, if (request.minorVersion > 0) listOf("Connection" to "close") else emptyList())
         val escaped = request.target.escapedPath
         val path = if (request.method == "CONNECT") escaped else cleanPath(escaped)
         val route = find(request.method, path)
@@ -62,8 +62,9 @@ class Mux(build: Mux.() -> Unit) {
         // the slash that ends a subtree route needs a segment after the literal ones, possibly an empty one
         if (if (route.subtree) segments.size <= route.segments.size else segments.size != route.segments.size) return false
         return route.segments.indices.all { i ->
-            val segment = segments[i]
-            if (route.segments[i].startsWith('{')) segment.isNotEmpty() else (unescape(segment, plusIsSpace = false) ?: segment) == route.segments[i]
+            val segment = unescape(segments[i], plusIsSpace = false) ?: segments[i]
+            // Go's matcher takes a segment that is only an escaped slash for the end of a subtree
+            if (route.segments[i].startsWith('{')) segment.isNotEmpty() && segment != "/" else segment == route.segments[i]
         }
     }
 }

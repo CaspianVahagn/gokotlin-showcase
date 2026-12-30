@@ -180,7 +180,7 @@ private class Connection(private val socket: Socket, private val handler: Handle
     /** Runs the handler and writes its response. False when the connection is to be closed. */
     private suspend fun answer(head: Head): Boolean {
         val body = Body(input, head, output)
-        val request = Request(head.method, head.target, head.headers, remoteAddress, body::read)
+        val request = Request(head.method, head.target, head.headers, remoteAddress, head.minorVersion, body::read)
         val expect = head.headers["Expect"]
         val response = when {
             expect.isNotEmpty() && !body.expectsContinue -> Response(417, listOf("Connection" to "close"))
@@ -195,7 +195,8 @@ private class Connection(private val socket: Socket, private val handler: Handle
         val hasLength = hasBody && response.body.size <= 2048 && !(isHead && response.body.isEmpty())
         val keepsOld = head.keepAlive10 && (isHead || hasLength || !hasBody)
         val chunked = hasBody && !isHead && !hasLength && head.minorVersion > 0
-        val wantsClose = response.headers.any { it.first == "Connection" && it.second == "close" } || closing() || head.method == "CONNECT"
+        val saysClose = response.headers.any { it.first == "Connection" && it.second == "close" }
+        val wantsClose = saysClose || closing() || head.method == "CONNECT"
         var close = wantsClose || !keepsOld && (head.minorVersion == 0 || head.headers.hasToken("Connection", "close"))
         // the next request starts behind the body of this one
         if (!close) close = !body.discard()
@@ -206,7 +207,7 @@ private class Connection(private val socket: Socket, private val handler: Handle
             append("Date: ").append(Clock.System.now().toLocalDateTime(TimeZone.UTC).format(httpDate)).append("\r\n")
             if (hasLength) append("Content-Length: ").append(response.body.size).append("\r\n")
             if (chunked) append("Transfer-Encoding: chunked\r\n")
-            if (close && head.minorVersion > 0) append("Connection: close\r\n") else if (!close && keepsOld) append("Connection: keep-alive\r\n")
+            if (saysClose || close && head.minorVersion > 0) append("Connection: close\r\n") else if (!close && keepsOld) append("Connection: keep-alive\r\n")
             append("\r\n")
             if (chunked) append(response.body.size.toString(16)).append("\r\n")
         }
