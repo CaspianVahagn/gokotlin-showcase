@@ -30,6 +30,8 @@ actual fun writeStdout(bytes: ByteArray) = stdout.write(bytes)
 
 actual fun writeStderr(text: String) = System.err.print(text)
 
+actual fun environmentVariable(name: String): String? = System.getenv(name)
+
 actual class ShutdownSignal {
     private val received = CompletableDeferred<Unit>()
 

@@ -12,6 +12,8 @@ class User(
     val password: String,
     val bio: String?,
     val image: String?,
+    val createdAt: String,
+    val updatedAt: String,
 )
 
 class Tag(val id: Long, val name: String)
@@ -66,7 +68,7 @@ class ArticleTag(val articleId: Long, val name: String)
 
 class FavoriteCount(val articleId: Long, val count: Long)
 
-private const val USER_COLUMNS = "id, username, email, password, bio, image"
+private const val USER_COLUMNS = "id, username, email, password, bio, image, created_at, updated_at"
 private const val ARTICLE_COLUMNS = "id, slug, title, description, body, author_id, created_at, updated_at"
 private const val LIST_COLUMNS = """a.id, a.slug, a.title, a.description, a.created_at, a.updated_at, a.author_id,
     u.username, u.bio, u.image"""
@@ -76,7 +78,7 @@ private fun placeholders(n: Int): String = List(n) { "?" }.joinToString(", ")
 
 private fun SQLiteStatement.textOrNull(index: Int): String? = if (isNull(index)) null else text(index)
 
-private fun SQLiteStatement.user() = User(getLong(0), text(1), text(2), text(3), textOrNull(4), textOrNull(5))
+private fun SQLiteStatement.user() = User(getLong(0), text(1), text(2), text(3), textOrNull(4), textOrNull(5), text(6), text(7))
 
 private fun SQLiteStatement.articleRow() = ArticleRow(getLong(0), text(1), text(2), text(3), text(4), getLong(5), text(6), text(7),
     text(8), textOrNull(9), textOrNull(10))
@@ -92,7 +94,7 @@ private fun SQLiteStatement.comment() = Comment(getLong(0), text(1), getLong(2),
 private fun SQLiteStatement.commentRow() = CommentRow(getLong(0), text(1), text(2), text(3), getLong(4), text(5), textOrNull(6), textOrNull(7))
 
 /** The queries of one transaction. A lookup that finds no row is null; an `INSERT` / `UPDATE ... RETURNING` without a row throws. */
-class Queries(private val db: Database) {
+class Queries(private val db: Connection) {
     fun createUser(username: String, email: String, password: String): User =
         db.first("INSERT INTO users (username, email, password, bio, image) VALUES (?, ?, ?, ?, ?) RETURNING $USER_COLUMNS",
             username, email, password, null, null) { user() }

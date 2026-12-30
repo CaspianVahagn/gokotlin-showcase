@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# The complete measurement of start and load, for a machine that does nothing else. Build first: scripts/build.sh, scripts/build-bench.sh.
+#   scripts/bench-all.sh <output directory>
+# Writes results.jsonl (one JSON object per run) and tables.md (bench tables results.jsonl). Needs taskset, and Java 25 for the jar.
+#   ROUNDS=2 WARM=3s WARM_JVM=14s DURATION=5s STARTS=11   runs per program, warm-up, measured time, start-ups per program
+#   SERVER=0-3,8-11 CORE=0 CLIENTS=4-7,12-15              threads of the server, the one core, threads of the clients
+#   DB_DIR=/dev/shm                                       where the database files are, best a tmpfs
+#   LIMIT=57                                              minutes; no scenario starts later, and a note says what was left out
+# Each scenario runs all programs in turns, a new process every time.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+[ $# = 1 ] || { sed -n '2,10p' "$0"; exit 2; }
+OUT=$(mkdir -p "$1" && cd "$1" && pwd)
+RESULTS=$OUT/results.jsonl
+ROUNDS=${ROUNDS:-2} WARM=${WARM:-3s} WARM_JVM=${WARM_JVM:-14s} DURATION=${DURATION:-5s} STARTS=${STARTS:-11}
+SERVER=${SERVER:-0-3,8-11} CORE=${CORE:-0} CLIENTS=${CLIENTS:-4-7,12-15} DB_DIR=${DB_DIR:-/dev/shm} LIMIT=${LIMIT:-57}
+DIST=$ROOT/build/dist
+FIVE=(gokt="$DIST/gokt-realworld-v3" gokt-cgo="$DIST/gokt-realworld-cgo" native="$DIST/realworld-native-v3" jvm="$DIST/realworld-jvm" graal="$DIST/realworld-graal")
+ORIGINAL=original="$DIST/realworld-original-v3" # knows nothing of REALWORLD_CONNECTIONS, so only with the database in memory
+for p in "${FIVE[@]}" "$ORIGINAL" "bench=$DIST/bench"; do [ -x "${p#*=}" ] || { echo "missing: ${p#*=}" >&2; exit 1; }; done
+[ ! -e "$RESULTS" ] || { echo "$RESULTS exists already" >&2; exit 1; }
+
+say() { echo "$(date +%T) $*" >&2; }
+note() { say "$*"; printf '{"note":"%s"}\n' "$*" >> "$RESULTS"; }
+bench() { taskset -c "$CLIENTS" "$DIST/bench" "$@"; }
+
+busy() { # percent of one core that the machine uses, over two seconds
+    local u n s i w q sq a
+    read -r _ u n s i w q sq _ < /proc/stat; a=$((u + n + s + q + sq)); sleep 2
+    read -r _ u n s i w q sq _ < /proc/stat; echo $(((u + n + s + q + sq - a) / 2))
+}
+quiet() { # waits up to a minute for a quiet machine
+    local b
+    for _ in $(seq "${QUIET_TRIES:-30}"); do b=$(busy); [ "$b" -ge 60 ] || return 0; done
+    note "not quiet before $1: other programs use $b % of one core"
+}
+
+# load <connections> <threads of the server> <rate> <scenario>...
+load() {
+    local connections=$1 cpus=$2 rate=$3 programs=("${FIVE[@]}") scenario
+    shift 3
+    [ "$connections" != 0 ] || programs+=("$ORIGINAL")
+    for scenario in "$@"; do
+        if [ $((SECONDS / 60)) -ge "$LIMIT" ]; then note "left out after $LIMIT minutes: $scenario, connections $connections, cores $cpus"; continue; fi
+        quiet "$scenario"
+        bench load -scenario "$scenario" -connections "$connections" -dir "$DB_DIR" -cpus "$cpus" -rate "$rate" -rounds "$ROUNDS" \
+            -warm "$WARM" -warm-of "jvm=$WARM_JVM" -duration "$DURATION" "${programs[@]}" >> "$RESULTS"
+        say "$scenario, connections $connections, cores $cpus, rate $rate"
+    done
+}
+
+say "the programs give the same answers?"
+bench check "${FIVE[@]}" "$ORIGINAL"
+for n in 1 8; do bench check -connections $n -dir "$DB_DIR" "${FIVE[@]}"; done
+
+quiet start
+bench start -n "$STARTS" -cpus "$SERVER" "${FIVE[@]}" "$ORIGINAL" >> "$RESULTS"
+load 0 "$SERVER" 0 articles article login write # connections 0: in memory, the default of the programs
+load 1 "$SERVER" 0 articles article login       # a file, to compare with the next line
+load 8 "$SERVER" 0 articles article login
+load 0 "$SERVER" 0 refused invalid health       # no database: HTTP, JSON and tokens
+load 0 "$CORE" 0 articles article login refused invalid health
+load 1 "$CORE" 0 articles article login
+load 8 "$CORE" 0 articles article login
+load 0 "$SERVER" 500 article
+"$DIST/bench" tables "$RESULTS" > "$OUT/tables.md"
+say "done in $((SECONDS / 60)) minutes: $OUT/tables.md"

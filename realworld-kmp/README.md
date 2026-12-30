@@ -28,20 +28,31 @@ scripts/clean-docker.sh         # removes the images and volumes of this project
 build/dist/realworld-native -port 8080    # flags as gokt-realworld: -port, -jwt-secret, -db (empty = in memory)
 ```
 
-The measurements of the [report](report.md#measurements) come from `bench/` (start and load, Linux only) and `scripts/bench-build.sh`, which needs the image of `docker/bench.Dockerfile`:
+`REALWORLD_CONNECTIONS=N` in the environment, for measurements, opens N connections to the database file of `-db` in WAL mode, so that several requests can read at once. gokt-realworld has the same variable. Without it there is one connection.
+
+## Measurements
+
+Start and load (Linux only, less than an hour, on a machine that does nothing else):
+
+```bash
+scripts/build.sh all
+scripts/build-bench.sh          # programs for x86-64-v3, gokt-realworld with SQLite in C, the original Go program, and bench/
+scripts/bench-all.sh <directory>
+```
+
+The first step of `bench-all.sh` checks that all programs give the same answers to the measured requests. `<directory>/tables.md` has the tables for the [report](report.md#measurements), `results.jsonl` every run. `build/dist/bench` can also measure one scenario; `bench/main.go` describes it.
+
+The build times come from `scripts/bench-build.sh`, which needs the image of `docker/bench.Dockerfile`:
 
 ```bash
 docker build -t realworld-kmp-bench -f docker/bench.Dockerfile ../gokt-realworld
-scripts/bench-build.sh /tmp/builds
-(cd bench && go build -o ../build/bench .)
-build/bench start -n 20 native=build/dist/realworld-native jvm=build/dist/realworld-jvm
-build/bench load -scenario article native=build/dist/realworld-native jvm=build/dist/realworld-jvm
+scripts/bench-build.sh <directory>
 ```
 
-`clean-docker.sh` leaves the two base images on the machine, as other projects may use them. To remove them too:
+`clean-docker.sh` leaves the base images on the machine, as other projects may use them. To remove them too:
 
 ```bash
-docker rmi gradle:9.5.0-jdk25-noble ghcr.io/graalvm/native-image-community:25.0.2
+docker rmi gradle:9.5.0-jdk25-noble ghcr.io/graalvm/native-image-community:25.0.2 golang:1.27.2-bookworm
 ```
 
 ## Where things are

@@ -5,6 +5,7 @@ import conduit.signals.signals_open
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
+import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,6 +17,7 @@ import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
 import platform.posix.EINTR
 import platform.posix.errno
+import platform.posix.getenv
 import platform.posix.read
 import platform.posix.write
 import kotlin.experimental.ExperimentalNativeApi
@@ -40,6 +42,9 @@ private fun writeAll(descriptor: Int, bytes: ByteArray) = bytes.usePinned { pinn
 actual fun writeStdout(bytes: ByteArray) = writeAll(1, bytes)
 
 actual fun writeStderr(text: String) = writeAll(2, text.encodeToByteArray())
+
+@OptIn(ExperimentalForeignApi::class)
+actual fun environmentVariable(name: String): String? = getenv(name)?.toKString()
 
 /** A thread waits at the pipe that the signal handler writes to. */
 @OptIn(ExperimentalForeignApi::class, DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)

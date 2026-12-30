@@ -46,7 +46,7 @@ private suspend fun run(program: String, args: List<String>, version: String) {
 
     val signal = ShutdownSignal()
     val log = Logger()
-    val db = Database.open(dbPath)
+    val db = Database.open(dbPath, environmentVariable("REALWORLD_CONNECTIONS") ?: "")
     try {
         db.executeScript(Embedded.SCHEMA)
         val server = Server(route(log, version, db, jwtSecret, listOf(program) + args))

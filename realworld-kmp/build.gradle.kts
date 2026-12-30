@@ -28,6 +28,10 @@ kotlin {
             entryPoint = "conduit.main"
             // platform.posix links libcrypt.so.1 and others that this program does not use and new distributions do not have
             linkerOpts("--as-needed")
+            // for the measurements: x86-64-v3 as native-image takes by default; the default of Kotlin/Native is the first level
+            providers.environmentVariable("NATIVE_CPU").orNull?.takeIf { it.isNotEmpty() }?.let {
+                freeCompilerArgs += "-Xoverride-konan-properties=targetCpu.linux_x64=$it"
+            }
         }
         compilations["main"].cinterops.create("signals")
     }

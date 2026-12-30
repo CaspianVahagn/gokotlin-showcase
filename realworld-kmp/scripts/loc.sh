@@ -34,6 +34,6 @@ row "total" $gt $kt
 row "commonTest" - "$(count $(find src/commonTest -name '*.kt'))"
 echo
 row "build files" "$(shell ../gokt-realworld/{build.gradle.kts,settings.gradle.kts,gradle.properties,gokt.yaml,go.mod})" "$(count build.gradle.kts settings.gradle.kts gradle.properties)"
-row "Docker files" 0 "$(shell docker/*)"
+row "Docker files" 0 "$(shell docker/{build,graal}.Dockerfile)"
 row "scripts to build, test and clean" "$(shell ../gokt-realworld/scripts/build.sh)" "$(shell scripts/{build.sh,docker.sh,test.sh,clean-docker.sh,realworld-jvm})"
 row "native-image configuration" 0 "$(cat src/jvmMain/resources/META-INF/native-image/conduit/realworld/* | wc -l)"

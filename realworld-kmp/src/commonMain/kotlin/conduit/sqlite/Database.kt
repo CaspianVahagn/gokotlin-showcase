@@ -9,19 +9,68 @@ import androidx.sqlite.driver.bundled.SQLITE_OPEN_EXRESCODE
 import androidx.sqlite.driver.bundled.SQLITE_OPEN_FULLMUTEX
 import androidx.sqlite.driver.bundled.SQLITE_OPEN_READWRITE
 import androidx.sqlite.driver.bundled.SQLITE_OPEN_URI
-import androidx.sqlite.execSQL
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import conduit.text
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.fetchAndUpdate
+import kotlin.concurrent.atomics.update
 
 /** An error of the database with the text that the Go driver gives it. */
 class DatabaseException(message: String) : Exception(message)
 
-/** One SQLite connection that the requests share, one transaction at a time. */
-class Database private constructor(private val connection: SQLiteConnection) {
-    private val turn = Mutex()
+/** The SQLite connections that the requests share, one transaction at a time on each; normally one connection. */
+@OptIn(ExperimentalAtomicApi::class)
+class Database private constructor(private val connections: List<Connection>) {
+    /** The free connections as a stack: the one used last comes first, as in the pool of database/sql. */
+    private class Free(val connection: Connection, val next: Free?)
+
+    private val free = AtomicReference(connections.fold(null as Free?) { next, connection -> Free(connection, next) })
+    private val permits = Semaphore(connections.size)
 
     /** Runs [block] in a transaction: committed when it returns, rolled back when it throws. */
-    suspend fun <T> transaction(block: Queries.() -> T): T = turn.withLock {
+    suspend fun <T> transaction(block: Queries.() -> T): T = permits.withPermit {
+        val connection = free.fetchAndUpdate { it!!.next }!!.connection // there is one for every permit
+        try {
+            connection.transaction(block)
+        } finally {
+            free.update { Free(connection, it) }
+        }
+    }
+
+    /** Runs a script of several statements. */
+    fun executeScript(sql: String) {
+        for (statement in splitStatements(sql)) connections.first().execute(statement)
+    }
+
+    fun close() = connections.forEach { it.close() }
+
+    companion object {
+        private val settings = listOf("foreign_keys=ON", "synchronous=NORMAL", "busy_timeout=5000", "cache_size=-2000", "mmap_size=0")
+
+        /**
+         * Opens the file, or a database in memory for an empty [path], with foreign keys on.
+         *
+         * [connections] is the variable `REALWORLD_CONNECTIONS=N`, for measurements: N connections to a database file in WAL mode, all with
+         * the same settings, so that several requests can read at once. gokt-realworld does the same.
+         */
+        fun open(path: String, connections: String = ""): Database {
+            if (connections.isEmpty()) return Database(listOf(Connection.open(path).also { it.execute("PRAGMA foreign_keys=ON") }))
+            val n = connections.toIntOrNull()?.takeIf { it > 0 }
+                ?: throw IllegalArgumentException("REALWORLD_CONNECTIONS is not a number of connections: $connections")
+            val opened = List(n) { Connection.open(path) }
+            val journal = opened.first().first("PRAGMA journal_mode=WAL") { text(0) }
+            if (n > 1 && journal != "wal") throw IllegalArgumentException("REALWORLD_CONNECTIONS=$n needs a database file")
+            for (connection in opened) for (setting in settings) connection.execute("PRAGMA $setting")
+            return Database(opened)
+        }
+    }
+}
+
+/** One SQLite connection, for one caller at a time. */
+class Connection private constructor(private val connection: SQLiteConnection) {
+    fun <T> transaction(block: Queries.() -> T): T {
         execute("BEGIN")
         val result = try {
             Queries(this).block()
@@ -30,7 +79,7 @@ class Database private constructor(private val connection: SQLiteConnection) {
             throw e
         }
         execute("COMMIT")
-        result
+        return result
     }
 
     /** Runs one statement without a result. */
@@ -39,11 +88,6 @@ class Database private constructor(private val connection: SQLiteConnection) {
             statement.bind(args)
             while (statement.step()) { /* the rows do not matter */ }
         }
-    }
-
-    /** Runs a script of several statements. */
-    fun executeScript(sql: String) {
-        for (statement in splitStatements(sql)) execute(statement)
     }
 
     fun <T> all(sql: String, vararg args: Any?, row: SQLiteStatement.() -> T): List<T> = translated {
@@ -67,8 +111,7 @@ class Database private constructor(private val connection: SQLiteConnection) {
     fun close() = connection.close()
 
     companion object {
-        /** Opens the file, or a database in memory for an empty [path], with foreign keys on. */
-        fun open(path: String): Database {
+        fun open(path: String): Connection {
             // the Go driver reads what follows a ? as its options
             val file = if (path.startsWith("file:") || path.indexOf('?') < 1) path else path.substringBefore('?')
             val flags = SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE or SQLITE_OPEN_FULLMUTEX or SQLITE_OPEN_URI or SQLITE_OPEN_EXRESCODE
@@ -78,7 +121,7 @@ class Database private constructor(private val connection: SQLiteConnection) {
                 // the Go driver asks a connection that was not opened for its message, which is always "out of memory"
                 throw DatabaseException("${errorText(14)}: out of memory (14)")
             }
-            return Database(connection).also { it.execute("PRAGMA foreign_keys=ON") }
+            return Connection(connection)
         }
     }
 }

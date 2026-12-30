@@ -8,6 +8,8 @@ expect fun writeStdout(bytes: ByteArray)
 
 expect fun writeStderr(text: String)
 
+expect fun environmentVariable(name: String): String?
+
 /** SIGINT and SIGTERM. Creating it replaces the default action, which would end the process at once. */
 expect class ShutdownSignal() {
     suspend fun await()

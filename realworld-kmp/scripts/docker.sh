@@ -17,6 +17,6 @@ gradle_in_container() {
     docker build -q -t "$IMAGE" -f "$ROOT/docker/build.Dockerfile" "$ROOT/docker" >/dev/null
     in_container \
         -v realworld-kmp-gradle:/cache/gradle -v realworld-kmp-konan:/cache/konan \
-        -e VERSION -e VCS_REVISION -e VCS_TIME -e VCS_MODIFIED \
+        -e VERSION -e VCS_REVISION -e VCS_TIME -e VCS_MODIFIED -e NATIVE_CPU \
         "$IMAGE" gradle --no-daemon --console=plain "$@"
 }
