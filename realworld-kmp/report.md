@@ -338,6 +338,20 @@ The 51 MB are the jar and a runtime made with `jlink` from the four modules that
 | memory, MB | 14 | 15 | 28 | 101 | 25 | 14 |
 | stop after SIGTERM, ms | 2 | 2 | 105 | 10 | 3 | 2 |
 
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#2F6DB0"
+---
+xychart-beta
+    title "Start until the first answer"
+    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM", "original"]
+    y-axis "ms" 0 --> 300
+    bar [7.9, 6.4, 13.6, 283.7, 9.3, 6.7]
+```
+
 ### Reading with one and with eight connections
 
 Eight threads for the server. Requests per second:
@@ -353,6 +367,53 @@ Eight threads for the server. Requests per second:
 | login, in memory | 7,504 | 8,003 | 16,803 | 19,724 | 13,987 | 7,448 |
 | login, file, 1 connection | 6,964 | 7,427 | 16,271 | 17,968 | 13,245 | |
 | login, file, 8 connections | 38,793 | 51,606 | 17,582 | 53,712 | 36,888 | |
+
+The database in a file: the light bar is the throughput with eight connections, the dark bar in front of it the one with a single connection.
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#A9CDEE, #2F6DB0"
+---
+xychart-beta
+    title "One article"
+    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM"]
+    y-axis "requests per second" 0 --> 40000
+    bar [17260, 29211, 15574, 37910, 27350]
+    bar [3622, 3970, 11382, 11066, 8730]
+```
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#A9CDEE, #2F6DB0"
+---
+xychart-beta
+    title "List of 20 articles"
+    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM"]
+    y-axis "requests per second" 0 --> 22000
+    bar [4610, 7278, 9138, 20025, 15129]
+    bar [1279, 1211, 2965, 2816, 2214]
+```
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#A9CDEE, #2F6DB0"
+---
+xychart-beta
+    title "Login"
+    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM"]
+    y-axis "requests per second" 0 --> 60000
+    bar [38793, 51606, 17582, 53712, 36888]
+    bar [6964, 7427, 16271, 17968, 13245]
+```
 
 Latency (median / 99th percentile), CPU time per request with the number of cores in use, and memory (mean / highest), all with the database in a file:
 
@@ -404,6 +465,20 @@ SQLite matters most here: with SQLite in C the same program writes 67 % more. go
 | refused, 1 thread | 22,692 | 22,235 | 6,015 | 18,633 | 10,553 | 29,440 |
 | invalid, 1 thread | 22,238 | 21,726 | 5,759 | 17,505 | 9,385 | 26,490 |
 | health, 1 thread | 43,482 | 43,448 | 9,078 | 24,955 | 15,549 | 42,505 |
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#2F6DB0"
+---
+xychart-beta
+    title "Refused token, no database, 8 threads"
+    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM", "original"]
+    y-axis "requests per second" 0 --> 110000
+    bar [80652, 80686, 17880, 64745, 43769, 101597]
+```
 
 CPU time per request in microseconds, with the cores in use:
 
@@ -460,10 +535,42 @@ Each in a new container with 8 threads and 8 GB, downloads present, no network, 
 | highest memory cold, MB | 1,664 | 1,814 | 1,246 | 2,633 |
 | highest memory of a change, daemon warm, MB | 1,132 | 2,487 | 1,667 | 3,081 |
 
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#2F6DB0"
+---
+xychart-beta
+    title "Build after a change, daemon warm"
+    x-axis ["gokt", "Kotlin/Native", "jar", "GraalVM"]
+    y-axis "seconds" 0 --> 60
+    bar [5.6, 49.5, 4.0, 40.1]
+```
+
 - The cold build of gokt compiles Go's standard library and SQLite too; Go keeps both in its cache afterwards.
 - `native-image` always runs in full: the script calls it directly, without a check for changes.
 - The start-up cache of the gokt compiler (made once by `gokt setup`, about 15 s) counts as part of the installation, like the Kotlin/Native toolchain.
 - Memory is what the processes of the build use, without the page cache, measured five times a second.
+
+### Memory under load
+
+Mean resident memory while the programs answer one article per request, eight threads, eight connections:
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#2F6DB0"
+---
+xychart-beta
+    title "Memory under load"
+    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM"]
+    y-axis "MB" 0 --> 500
+    bar [23, 24, 139, 465, 79]
+```
 
 ### What to keep in mind
 
@@ -473,7 +580,66 @@ Each in a new container with 8 threads and 8 GB, downloads present, no network, 
 
 ### Verdict
 
-**No program wins everywhere. For this service gokt is the best of the four if memory, a single small program and short builds count, and the jar is the best if the highest throughput on a database counts.**
+**No program wins everywhere. For this service gokt is the best of the four if low memory and a quick start count and builds should stay short, and the jar is the best if the highest throughput on a database counts.**
+
+### Strengths at a glance
+
+```mermaid
+---
+config:
+  radar:
+    width: 560
+    height: 560
+    marginLeft: 150
+    marginRight: 260
+    marginTop: 80
+    axisLabelFactor: 1.08
+    curveTension: 0
+  themeVariables:
+    cScale0: "#D55E00"
+    cScale1: "#7B3FA0"
+    cScale2: "#0072B2"
+    cScale3: "#009E73"
+    radar:
+      curveOpacity: 0.08
+      curveStrokeWidth: 3
+---
+radar-beta
+    title Strengths of the four programs (100 = best of the four)
+    axis db8["Database, 8 connections"]
+    axis db1["Database, 1 connection"]
+    axis nodb["No database"]
+    axis cpu["Little CPU time"]
+    axis mem["Little memory"]
+    axis start["Quick start"]
+    axis build["Quick build"]
+    axis size["Small program"]
+    curve gokt["gokt"]{42, 39, 100, 57, 100, 100, 71, 40}
+    curve native["Kotlin/Native"]{39, 99, 20, 51, 18, 58, 8, 100}
+    curve jvm["jar"]{100, 100, 72, 100, 5, 3, 100, 14}
+    curve graal["GraalVM"]{72, 77, 47, 73, 37, 85, 10, 26}
+    max 100
+    min 0
+    ticks 5
+    graticule polygon
+```
+
+The best of the four gets 100 points in each discipline, the others their share of it: 50 points mean half the throughput, or twice the time, memory or size. Several requests are combined with the geometric mean. All speeds are with eight threads.
+
+| Points | gokt | Kotlin/Native | jar | GraalVM | Measured as |
+|---|---:|---:|---:|---:|---|
+| Database, 8 connections | 42 | 39 | **100** | 72 | requests per second, file, 8 connections: articles, article, login |
+| Database, 1 connection | 39 | 99 | **100** | 77 | the same with 1 connection |
+| No database | **100** | 20 | 72 | 47 | requests per second: refused, invalid, health |
+| Little CPU time | 57 | 51 | **100** | 73 | CPU time per request with a database, 8 connections |
+| Little memory | **100** | 18 | 5 | 37 | mean memory with a database, 8 connections |
+| Quick start | **100** | 58 | 3 | 85 | time until the first answer |
+| Quick build | 71 | 8 | **100** | 10 | build after a change, daemon warm |
+| Small program | 40 | **100** | 14 | 26 | what is needed to run it; the jar with its runtime |
+
+The area of a shape is no overall score. It depends on the order of the axes, and how much a discipline counts depends on the service. The variant of gokt with SQLite in C is left out; with eight connections it reaches 65 points with a database instead of 42.
+
+### Which one to take
 
 | If this matters most | Take | Why |
 |---|---|---|
