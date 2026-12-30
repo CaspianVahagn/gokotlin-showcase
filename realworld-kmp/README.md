@@ -28,6 +28,16 @@ scripts/clean-docker.sh         # removes the images and volumes of this project
 build/dist/realworld-native -port 8080    # flags as gokt-realworld: -port, -jwt-secret, -db (empty = in memory)
 ```
 
+The measurements of the [report](report.md#measurements) come from `bench/` (start and load, Linux only) and `scripts/bench-build.sh`, which needs the image of `docker/bench.Dockerfile`:
+
+```bash
+docker build -t realworld-kmp-bench -f docker/bench.Dockerfile ../gokt-realworld
+scripts/bench-build.sh /tmp/builds
+(cd bench && go build -o ../build/bench .)
+build/bench start -n 20 native=build/dist/realworld-native jvm=build/dist/realworld-jvm
+build/bench load -scenario article native=build/dist/realworld-native jvm=build/dist/realworld-jvm
+```
+
 `clean-docker.sh` leaves the two base images on the machine, as other projects may use them. To remove them too:
 
 ```bash

@@ -1,6 +1,6 @@
 # The same service with gokt and with Kotlin Multiplatform
 
-[gokt-realworld](../gokt-realworld/) is Kotlin that gokt turns into Go source code. This directory holds the same service as an ordinary Kotlin Multiplatform project, built three ways: with Kotlin/Native, as a jar, and as a GraalVM native image of that jar. This report compares code, libraries and effort. Speed, sizes and build times are not in it yet; [Measurements](#measurements) says what will be measured and how.
+[gokt-realworld](../gokt-realworld/) is Kotlin that gokt turns into Go source code. This directory holds the same service as an ordinary Kotlin Multiplatform project, built three ways: with Kotlin/Native, as a jar, and as a GraalVM native image of that jar. This report compares code, libraries and effort. Speed, sizes and build times are in [Measurements](#measurements).
 
 Two things to know before reading the comparison:
 
@@ -256,24 +256,122 @@ The cases do not cover everything. A script also sent random connections with br
 
 ## Measurements
 
-They follow after this report, on an idle machine and with all four programs in turns: `gokt-realworld`, `realworld-native`, `realworld-jvm`, `realworld-graal`. No number has been taken yet. The proposal:
+Taken on 2026-12-30 on an idle AMD Ryzen 7 3700X (8 cores, 16 threads, 32 GB), Linux 7.3, with gokt 0.22.3-alpha, Go 1.27.2, Kotlin 2.5.0, Temurin 25.0.x and GraalVM Community 25.0.2. All settings are the defaults of each toolchain. The numbers are medians; no request failed. The tools are in `bench/` and `scripts/bench-build.sh`.
 
-| Point | How | To keep it fair |
-|---|---|---|
-| Size of the artifact | the file itself, stripped and not stripped; the jar with and without a Java runtime | the jar alone does not run; a `jlink` runtime is the honest comparison |
-| Cold build | from sources with all downloads present but no build output, daemon or cache | downloads and toolchain unpacking apart; for gokt both steps, `gokt build` and `go build`, with an empty Go build cache; for the native image the jar build included |
-| Build after a change in one file | change a string in one handler, build again | with and without a warm Gradle daemon; name what each tool can reuse |
-| Memory and CPU of a build | peak memory and CPU time of the container's cgroup | same `--memory` and `--cpus` for all, in containers for all four |
-| Start-up | from `exec` to the first answered request, many runs, and the memory at that moment | the page cache warm for all; the jar and the native image unpack their SQLite library at start, which counts |
-| Throughput and latency | the load generator of gokt-realworld (`tools/loadgen`) with its three requests and the same database content | a warm-up for all, long enough for the JIT compiler of the JVM, and the curve during it shown apart; the same cores for each server, the generator on others |
-| CPU and memory under load | CPU time per request and resident memory at a fixed rate that all four can hold, and at full load | no heap limit tuned for one program only; say which defaults hold (Go `GOGC`, the JVM's heap share, the Serial collector of GraalVM CE, the collector of Kotlin/Native) |
-| Profiles | `pprof` for Go, `perf` for the two native programs, JFR or async-profiler for the jar | only to explain a difference, not to compare percentages between tools |
+**In short:** the jar has the highest throughput and the shortest builds, and needs a Java runtime, the longest start and the most memory. Kotlin/Native keeps up with the jar at full load on eight threads and has the smallest file, with builds of about a minute. GraalVM starts fast and needs little memory; its builds take most CPU time and memory. gokt starts fastest, needs the least memory and rebuilds in a few seconds, and has the lowest throughput at full load on eight threads.
 
-What to keep in mind when reading the numbers:
+### Size and start
 
-- SQLite is compiled C here and Go code translated from C there. Requests that spend their time in SQLite compare the two builds of SQLite more than the languages.
-- The HTTP server here is a few hundred lines written for this comparison, against one that many people have tuned for years. It is not representative of Ktor, faster or slower.
-- `native-image` compiles for x86-64-v3 by default, Go for the first x86-64 level (`GOAMD64=v1`). Either set the same level or name the difference.
-- Kotlin/Native serves at most 960 connections at a time, so a comparison with more of them needs its own explanation.
-- All four write one log line per request to stdout, unbuffered. It should go to the same place for all.
-- GraalVM Community Edition has no profile-guided optimisation. Oracle GraalVM would give another result.
+| | gokt | Kotlin/Native | jar | GraalVM |
+|---|---:|---:|---:|---:|
+| program, MB | 18.2 | 7.3 | 7.9 | 28.2 |
+| without symbols, MB | 11.9 | 5.6 | | 28.2 |
+| with what it needs to run, MB | 18.2 | 7.3 | 51 | 28.2 |
+| start until the first answer, ms (lowest to highest of 31) | 6.8 (6.1 to 9.3) | 13.6 (12.2 to 15.0) | 282 (257 to 300) | 9.5 (8.7 to 11.3) |
+| CPU time of the start, ms | below 10 | 10 | 580 | below 10 |
+| memory after the start, MB | 14 | 28 | 101 | 26 |
+| stop after SIGTERM, ms | 2 | 105 | 11 | 3 |
+
+The 51 MB are the jar and a runtime made with `jlink` from the four modules that it uses. A complete JDK is several times larger. The native programs need the C library of the system, the gokt program needs nothing.
+
+### Throughput at full load
+
+16 clients without a pause, the server on four cores (eight threads), the clients on the other four, a new process for each run, 15 s of warm-up, 10 s measured, four runs in turns.
+
+| Requests per second | gokt | Kotlin/Native | jar | GraalVM | original Go program |
+|---|---:|---:|---:|---:|---:|
+| one article | 3,772 | 11,687 | 11,432 | 9,016 | 3,646 |
+| list of 20 articles | 1,154 | 2,997 | 2,867 | 2,134 | 1,226 |
+| login | 6,305 | 16,782 | 19,990 | 14,097 | 7,436 |
+| new article | 1,409 | 3,575 | 3,618 | 2,929 | 1,423 |
+
+| Latency, p50 / p99 in ms | gokt | Kotlin/Native | jar | GraalVM |
+|---|---:|---:|---:|---:|
+| one article | 3.0 / 18.3 | 1.2 / 2.8 | 1.4 / 1.6 | 1.7 / 3.0 |
+| list of 20 articles | 9.9 / 59.8 | 5.2 / 7.2 | 5.6 / 5.9 | 7.4 / 9.2 |
+| login | 1.8 / 10.9 | 0.7 / 2.7 | 0.8 / 1.0 | 1.1 / 2.0 |
+| new article | 8.2 / 48.6 | 4.3 / 6.5 | 4.5 / 4.8 | 5.3 / 7.7 |
+
+| CPU time per request, microseconds (cores in use) | gokt | Kotlin/Native | jar | GraalVM |
+|---|---:|---:|---:|---:|
+| one article | 388 (1.5) | 314 (3.7) | 261 (3.0) | 342 (3.1) |
+| list of 20 articles | 1,157 (1.3) | 885 (2.6) | 592 (1.7) | 792 (1.7) |
+| login | 252 (1.6) | 245 (4.1) | 158 (3.1) | 211 (3.0) |
+| new article | 930 (1.3) | 731 (2.6) | 552 (2.0) | 733 (2.1) |
+
+| Memory under this load, MB (mean / highest) | gokt | Kotlin/Native | jar | GraalVM |
+|---|---:|---:|---:|---:|
+| one article | 23 / 23 | 123 / 140 | 449 / 451 | 34 / 75 |
+| new article | 33 / 36 | 133 / 139 | 460 / 464 | 48 / 77 |
+
+The jar takes what the machine offers: its heap may grow to a quarter of the 32 GB, and nothing here made it collect earlier. With a limit it would use less.
+
+**The jar warms up quickly.** In its first half second it answers about a third of its later rate for one article, after three seconds the full one. The other three have nearly their full speed at once.
+
+### The same on one core
+
+As in a small container. Two runs, otherwise as above.
+
+| Requests per second | gokt | Kotlin/Native | jar | GraalVM | original Go program |
+|---|---:|---:|---:|---:|---:|
+| one article | 6,395 | 4,083 | 10,064 | 6,266 | 6,375 |
+| list of 20 articles | 2,152 | 2,307 | 5,172 | 3,249 | 2,254 |
+
+Go is faster on one core than on eight threads, and so is the jar with the list.
+
+### Why Go is slow here on several cores
+
+It is not the code that gokt generates: the original Go program has nearly the same rate. Three experiments with the gokt program at one article per request:
+
+| Program | Requests per second | CPU time per request |
+|---|---:|---:|
+| as above | 3,767 | 391 microseconds |
+| with SQLite in C (`mattn/go-sqlite3`) instead of SQLite translated to Go | 4,029 | 404 microseconds |
+| with `GOMAXPROCS=1` | 6,302 | 151 microseconds |
+
+The service has one database connection, because an in-memory database lives in one. Every request waits for it. With several threads the connection goes from one core to another for each request, and that costs more than half of the CPU time; with one thread it stays. The SQLite library matters less for reading and more for writing (2,331 new articles per second in C against 1,431). A Go service with a pool of connections to a database server does not have this bottleneck, and this comparison says nothing about it.
+
+Login is the one request where gokt is clearly behind the original Go program (6,480 against 7,436 in the same series, 13 % less).
+
+### CPU and memory at 500 requests per second
+
+The same load for all, which each of them can hold easily.
+
+| | gokt | Kotlin/Native | jar | GraalVM |
+|---|---:|---:|---:|---:|
+| one article: p50 / p99, ms | 0.4 / 0.5 | 0.4 / 0.5 | 0.3 / 0.4 | 0.4 / 0.4 |
+| one article: CPU per request, microseconds | 457 | 382 | 615 | 445 |
+| one article: memory, MB | 20 | 38 | 332 | 68 |
+| list: p50 / p99, ms | 1.0 / 1.5 | 0.7 / 1.0 | 0.5 / 0.7 | 0.6 / 0.7 |
+| list: CPU per request, microseconds | 1,241 | 683 | 720 | 670 |
+| list: memory, MB | 20 | 42 | 368 | 64 |
+
+### Builds
+
+Each in a new container with 8 threads and 8 GB, downloads present, no network, three runs. "Cold" starts from the sources only: nothing built, no daemon, an empty Go build cache. "Change" is another text in one handler. gokt means `gokt build` and `go build`. The time of GraalVM includes the jar that it starts from.
+
+| | gokt | Kotlin/Native | jar | GraalVM |
+|---|---:|---:|---:|---:|
+| cold, s | 30.2 | 61.9 | 15.8 | 51.6 |
+| change, daemon warm, s | 5.6 | 49.5 | 4.0 | 40.1 |
+| change, no daemon, s | 10.4 | 60.0 | 15.7 | 51.1 |
+| nothing changed, daemon warm, s | 0.1 | 0.8 | 0.7 | 35.9 |
+| CPU time cold, s | 122 | 144 | 58 | 299 |
+| CPU time of a change, daemon warm, s | 17 | 118 | 15 | 258 |
+| highest memory cold, MB | 1,664 | 1,814 | 1,246 | 2,633 |
+| highest memory of a change, daemon warm, MB | 1,132 | 2,487 | 1,667 | 3,081 |
+
+- The cold build of gokt compiles Go's standard library and SQLite too; Go keeps both in its cache afterwards.
+- `native-image` always runs in full: the script calls it directly, without a check for changes.
+- The start-up cache of the gokt compiler (made once by `gokt setup`, about 15 s) counts as part of the installation, like the Kotlin/Native toolchain.
+- Memory is what the processes of the build use, without the page cache, measured five times a second.
+
+### What to keep in mind
+
+- One application on one machine. The clients ran on the same machine as the server.
+- The HTTP server of the Kotlin project is a few hundred lines written for this comparison. It is not representative of Ktor, faster or slower. Go's `net/http` does more.
+- SQLite is compiled C in the Kotlin programs and Go translated from C in the other two.
+- `native-image` compiles for x86-64-v3 by default, Go for the first x86-64 level.
+- Kotlin/Native serves at most 960 connections at a time; the load used 16.
+- GraalVM Community has no profile-guided optimisation. Oracle GraalVM would give another result.
+- Resident memory is not the whole story for a container limit, but it is the same measure for all.
