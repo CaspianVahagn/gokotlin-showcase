@@ -6,6 +6,8 @@ import (
 	"context"
 	rand2 "crypto/rand"
 	"encoding/hex"
+	"errors"
+	"fmt"
 	"math/rand/v2"
 	"net"
 	"net/http"
@@ -26,10 +28,10 @@ import (
 	"github.com/CaspianVahagn/gokotlin/rt/strutil"
 )
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:25:7
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:27:7
 const VERSION = "0.1.0"
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:26:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:28:1
 
 // Totals over all clients (atomics: every reader and writer adds to them).
 type Stats struct {
@@ -46,9 +48,9 @@ type Stats struct {
 	Written *atomic.Int64
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:28:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:30:1
 func NewStats() *Stats {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:28:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:30:1
 	s := &Stats{}
 	s.InMsgs = &atomic.Int64{}
 	s.InBytes = &atomic.Int64{}
@@ -57,21 +59,21 @@ func NewStats() *Stats {
 	s.Connections = &atomic.Int64{}
 	s.TotalConnections = &atomic.Int64{}
 	s.SlowConsumers = &atomic.Int64{}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:38:5
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:40:5
 	s.StalledClients = &atomic.Int64{}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:41:5
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:43:5
 	s.Written = &atomic.Int64{}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:28:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:30:1
 	return s
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:43:5
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:45:5
 func (s *Stats) Received(msgs int64, bytes int64) {
 	s.InMsgs.Add(msgs)
 	s.InBytes.Add(bytes)
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:47:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:49:1
 
 // Messages handed to subscribers by one publish, and their payload bytes.
 func (s *Stats) Delivered(msgs int64, bytes int64) {
@@ -79,12 +81,12 @@ func (s *Stats) Delivered(msgs int64, bytes int64) {
 	s.OutBytes.Add(bytes)
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:54:5
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:56:5
 func (s *Stats) Sent(bytes int64) {
 	s.Written.Add(bytes)
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:60:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:62:1
 
 // A NATS server: accepts clients on [ServerOptions.address] and routes their messages through one subscription trie.
 // [serve] runs it until its context ends; [start] runs it in the background (tests, embedding).
@@ -105,187 +107,189 @@ type Server struct {
 	drainDeadline *atomic.Int64
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:63:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:65:13
 func NewServer(options *config.ServerOptions) *Server {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:63:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:65:13
 	s := &Server{Options: options}
 	s.Id = newServerId()
 	s.Sublist = subject.NewSublist[*Subscription]()
 	s.Stats = NewStats()
 	s.Authenticator = auth.NewAuthenticator(s.Options.Auth)
 	s.StartedAt = rt.Ptr(time.Now())
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:71:44
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:73:44
 	var _t1 *stream.Streams
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:71:44
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:73:44
 	if s.Options.Store != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:71:50
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:73:50
 		_t1 = stream.NewStreams(s, s.Options.Store)
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:71:5
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:73:5
 	s.Streams = _t1
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:73:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:75:13
 	s.lock = &sync.Mutex{}
 	s.clients = map[int64]*Client{}
 	s.nextClientId = &atomic.Int64{}
 	s.port = s.Options.Port
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:79:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:81:13
 	s.drainDeadline = &atomic.Int64{}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:63:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:65:13
 	return s
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:80:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:1
 
 // Binds the client port; port 0 picks a free one.
 func (s *Server) Listen() net.Listener {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:61
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:61
 	it_1 := rt.NonNil(rt.Must(net.Listen("tcp", s.Options.Address())), "net.Listen")
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:96
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:96
 	_t1 := rt.NonNil(it_1.Addr(), "net.Listener.Addr").String()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:96
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:96
 	text := _t1
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:96
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:96
 	index := strings.LastIndex(text, string(':'))
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:96
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:96
 	var _t2 string
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:96
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:96
 	if index < 0 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:96
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:96
 		_t2 = _t1
 	} else {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:96
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:96
 		_t2 = text[index+1:]
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:68
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:68
 	s.port = strutil.Atoi(_t2)
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:82:129
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:84:129
 	return it_1
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:85:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:87:1
 
 // Serves clients from [listener] (and monitoring from [monitor], if given) until [ctx] is done, then drains: no new clients, a
 // lame-duck `INFO` to everyone, the reading stops, the writers flush within drainTimeout. Returns when every goroutine of the
 // server has ended; all of them belong to one [group], so none is left behind.
 func (s *Server) Serve(ctx context.Context, listener net.Listener, monitor net.Listener) {
 	g := rt.NewGroup(ctx)
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:90:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:92:9
 	defer func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:90:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:92:9
 		g.Release()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:90:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:92:9
 	}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:90:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:92:9
 	gctx := g.Context()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:90:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:92:9
 	{
 		var http_ *http.Server
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:91:33
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:93:33
 		if monitor != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:91:60
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:93:60
 			http_ = NewMonitor(s).HttpServer()
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:92:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:94:13
 		g.Go(func() {
 			select {
 			case <-gctx.Done():
 			}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:94:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:96:26
 			rt.Check(listener.Close())
 			if http_ != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:95:23
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:97:23
 				rt.Check(http_.Close())
 			}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:96:17
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:98:17
 			s.drain()
 		})
 		if http_ != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:98:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:100:31
 			g.Go(func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:98:41
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:100:41
 				Server_serveUntilClosed(http_, monitor)
 			})
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:99:22
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:101:22
 		if s.Streams != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:99:22
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:101:22
 			_t1 := s.Streams
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:99:28
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:101:28
 			g.Go(func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:99:36
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:101:36
 				_t1.Run(gctx)
 			})
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:100:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:13
 		g.Go(func() {
+			pause := newAcceptPause()
 			for {
 				var _t1 net.Conn
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:32
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:32
 				var _t2 int
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:32
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:32
 				func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:32
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:32
 					defer func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:32
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:32
 						if _t3 := recover(); _t3 != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:32
-							switch rt.ToThrowable(_t3).(type) {
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:32
+							switch e := rt.ToThrowable(_t3).(type) {
 							case rt.GoError:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:29
-								if gctx.Err() != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:49
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:108:29
+								if gctx.Err() != nil || errors.Is(rt.ErrorOf(e), net.ErrClosed) {
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:108:71
 									_t2 = 1
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:49
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:108:71
 									return
 								}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:106:25
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:109:31
+								pause.After(e, gctx)
 								_t2 = 2
 							default:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:32
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:32
 								panic(_t3)
 							}
 						}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:32
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:32
 					}()
 					_t1 = rt.NonNil(rt.Must(listener.Accept()), "net.Listener.Accept")
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:32
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:32
 				}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:49
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:108:71
 				if _t2 == 1 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:49
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:108:71
 					break
 				}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:106:25
 				if _t2 == 2 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:106:25
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:110:25
 					continue
 				}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:102:21
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:105:21
 				conn := _t1
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:108:21
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:112:27
+				pause.Reset()
 				client := NewClient(s, conn, s.nextClientId.Add(1))
 				g.Go(func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:109:33
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:114:33
 					Client_runReader(client)
 				})
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:110:21
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:115:21
 				g.Go(func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:110:33
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:115:33
 					Client_runWriter(client)
 				})
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:111:21
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:116:21
 				g.Go(func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:111:33
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:116:33
 					Client_runKeeper(client)
 				})
 			}
 		})
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:90:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:92:9
 	g.Wait()
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:118:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:123:1
 
 // Publishes a message from inside the server (stream replies, consumer deliveries) with the routing of a client's `PUB`;
 // [headerSize] -1 for a plain message. The number of subscriptions that took it.
@@ -293,172 +297,172 @@ func (s *Server) PublishInternal(subject_ []int8, reply []int8, headerSize int, 
 	return s.route(s.Sublist.Match(subject_), subject_, reply, headerSize, payload)
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:124:14
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:129:14
 func (s *Server) Publisher() func([]int8, []int8, int, []int8) int64 {
 	cache := subject.NewMatchCache(s.Sublist, 1024)
 	return func(subject_ []int8, reply []int8, headerSize int, payload []int8) int64 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:126:18
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:131:18
 		if subject_ == nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:126:18
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:131:18
 			subject_ = []int8{}
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:126:46
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:131:46
 		if payload == nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:126:46
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:131:46
 			payload = []int8{}
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:126:121
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:131:121
 		return s.route(cache.Match(subject_), subject_, reply, headerSize, payload)
 	}
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:129:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:134:13
 func (s *Server) route(match *subject.MatchResult[*Subscription], subject_ []int8, reply []int8, headerSize int, payload []int8) int64 {
 	var delivered int64 = 0
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 	for _, it := range match.Plain {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 		if it.Client.Enqueue(it, subject_, reply, headerSize, payload) >= 0 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 			delivered++
 		}
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 	for _, group := range match.Queues {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 		members := group.Members
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 		first := rand.IntN(len(members))
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 		_t1 := len(members)
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 		for i := 0; i < _t1; i++ {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 			_t2 := members[(first+i)%len(members)]
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 			if _t2.Client.Enqueue(_t2, subject_, reply, headerSize, payload) >= 0 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 				delivered++
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:130:31
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:31
 				break
 			}
 		}
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:131:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:136:13
 	if delivered > int64(0) {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:131:34
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:136:34
 		s.Stats.Delivered(delivered, delivered*int64(len(payload)))
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:132:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:137:9
 	return delivered
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:14
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:140:14
 func (s *Server) HasInterest(subject_ []int8) bool {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:135:92
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:140:92
 	return !s.Sublist.Match(subject_).IsEmpty()
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:137:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:142:13
 func (s *Server) drain() {
 	s.drainDeadline.Store(time.Now().Add(s.Options.DrainTimeout).UnixNano())
 	all := s.Clients()
 	ldm := s.InfoFrame(0, "", false, true)
 	for _, c := range all {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:141:30
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:146:30
 		c.Out.Frame(ldm)
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:142:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:147:9
 	for _, c := range all {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:142:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:147:26
 		c.StopReading()
 	}
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:144:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:149:1
 
 // Listens now and serves in the background; the [RunningServer] knows the address and stops it.
 func (s *Server) Start() *RunningServer {
 	listener := s.Listen()
 	var monitor net.Listener
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:148:41
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:153:41
 	if s.Options.HttpPort != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:148:47
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:153:47
 		monitor = rt.NonNil(rt.Must(net.Listen("tcp", s.Options.Host+":"+strconv.Itoa(*s.Options.HttpPort))), "net.Listen")
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:149:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:154:9
 	ctx, cancel := context.WithCancel(context.Background())
 	_t1 := rt.NonNil(listener.Addr(), "net.Listener.Addr").String()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:150:80
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:155:80
 	var _t2 net.Addr
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:150:80
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:155:80
 	if monitor != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:150:80
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:155:80
 		_t2 = rt.NonNil(monitor.Addr(), "net.Listener.Addr")
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:150:88
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:155:88
 	var _t3 *string
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:150:88
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:155:88
 	if _t2 != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:150:88
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:155:88
 		_t3 = rt.Ptr(_t2.String())
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:150:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:155:9
 	running := NewRunningServer(s, _t1, _t3, cancel)
 	// a bare goroutine: an exception would end the process, so it is kept for shutdown() to throw
 	go func() {
 		defer func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:158:30
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:163:30
 			close(running.Done)
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:153:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:158:13
 		}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:153:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:158:13
 		defer func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:153:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:158:13
 			if _t4 := recover(); _t4 != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:153:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:158:13
 				switch e := rt.ToThrowable(_t4).(type) {
 				case rt.Exception:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:156:25
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:161:25
 					running.Failure = e
 				default:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:153:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:158:13
 					panic(_t4)
 				}
 			}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:153:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:158:13
 		}()
 		s.Serve(ctx, listener, monitor)
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:152:19
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:157:19
 	}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:161:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:166:9
 	return running
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:163:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:168:1
 
 // Registers [client], or false when maxConnections are connected (and during a drain).
 func (s *Server) Admit(client *Client) bool {
 	s.lock.Lock()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:166:29
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:171:29
 	var _t1 bool
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:166:29
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:171:29
 	func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:166:29
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:171:29
 		defer s.lock.Unlock()
 		_t2 := s.drainDeadline.Load() == 0 && len(s.clients) < s.Options.Limits.MaxConnections
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:167:101
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:172:101
 		if _t2 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:167:105
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:172:105
 			s.clients[client.Id] = client
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:167:90
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:172:90
 		_t1 = _t2
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:166:29
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:171:29
 	}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:166:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:171:9
 	admitted := _t1
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:169:13
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:174:13
 	if admitted {
 		s.Stats.Connections.Add(1)
 		s.Stats.TotalConnections.Add(1)
@@ -466,114 +470,114 @@ func (s *Server) Admit(client *Client) bool {
 	return admitted
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:176:5
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:5
 func (s *Server) RemoveClient(client *Client) {
 	s.lock.Lock()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:177:28
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:182:28
 	var _t1 bool
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:177:28
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:182:28
 	func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:177:28
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:182:28
 		defer s.lock.Unlock()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:177:47
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:182:47
 		_t2 := s.clients[client.Id]
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:177:47
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:182:47
 		delete(s.clients, client.Id)
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:177:39
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:182:39
 		_t1 = _t2 != nil
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:177:28
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:182:28
 	}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:177:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:182:9
 	removed := _t1
 	if removed {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:178:40
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:183:40
 		s.Stats.Connections.Add(-1)
 	}
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:5
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:5
 func (s *Server) Clients() []*Client {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:40
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:40
 	s.lock.Lock()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:40
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:40
 	defer s.lock.Unlock()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 	result := make([]*Client, 0, len(s.clients))
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 	for _, element := range s.clients {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 		result = append(result, element)
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 	slices.SortStableFunc(result, func(a *Client, b *Client) int {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 		x := a.Id
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 		y := b.Id
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 		if x < y {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 			return -1
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 		if x > y {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 			return 1
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 		return 0
 	})
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:181:66
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:186:66
 	return result
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:185:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:190:1
 
 // The deadline of a write now: writeDeadline from now, or the end of the drain.
 func (s *Server) WriteDeadline() *time.Time {
 	drainEnd := s.DrainDeadlineNanos()
 	if drainEnd != 0 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:189:36
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:194:36
 		return rt.Ptr(time.Unix(0, drainEnd))
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:189:65
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:194:65
 	return rt.Ptr(time.Now().Add(s.Options.Limits.WriteDeadline))
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:191:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:196:1
 
 // 0 while serving; during a drain the Unix nanos by which the writers must have flushed.
 func (s *Server) DrainDeadlineNanos() int64 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:193:58
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:198:58
 	return s.drainDeadline.Load()
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:194:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:199:1
 
 // The `INFO` line for a client, the async one after its first `PING` ([connectInfo]) or the lame-duck one ([ldm]).
 func (s *Server) InfoFrame(clientId int64, clientIp string, connectInfo bool, ldm bool) []int8 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:199:45
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:204:45
 	_t1 := s.Options.ServerName
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:199:45
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:204:45
 	var _t2 string
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:199:45
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:204:45
 	if len(_t1) == 0 {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:199:55
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:204:55
 		_t2 = s.Id
 	} else {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:199:45
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:204:45
 		_t2 = _t1
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:197:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:202:9
 	info := protocol.NewServerInfo(s.Id, _t2, VERSION, 1, runtime.Version(), s.Options.Host, s.port, true, int(s.Options.Limits.MaxPayload.Bytes()), clientId, clientIp, s.Authenticator.Required(), "", connectInfo, ldm)
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:211:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:216:9
 	return rt.EncodeToByteArray("INFO " + info.ToJsonText() + "\r\n")
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:63:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:65:1
 func (s *Server) IsBroker_() {}
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:214:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:219:1
 
 // A server running in the background; [shutdown] drains it and waits until every goroutine has ended.
 type RunningServer struct {
@@ -586,103 +590,140 @@ type RunningServer struct {
 	Failure rt.Exception
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:216:20
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:221:20
 func NewRunningServer(server *Server, address string, monitorAddress *string, cancel func()) *RunningServer {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:216:20
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:221:20
 	r := &RunningServer{Server: server, Address: address, MonitorAddress: monitorAddress, cancel: cancel}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:222:14
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:227:14
 	r.Done = make(chan struct{})
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:216:20
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:221:20
 	return r
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:227:21
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:232:21
 func (r *RunningServer) Url() string {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:227:46
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:232:46
 	return "nats://" + r.Address
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:228:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:233:1
 
 // Drains and stops the server; throws what made [Server.serve] fail, if anything did.
 func (r *RunningServer) Shutdown() {
 	r.cancel()
 	<-r.Done
 	_t1 := r.Failure
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:233:18
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:238:18
 	if _t1 != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:233:24
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:238:24
 		panic(_t1)
 	}
 }
 
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:243:1
+
+// The wait after a failed `accept` (no file descriptor is free, say), as nats-server's: 10 ms, doubling up to 1 s, so that
+// a lasting failure does not occupy a core. A successful `accept` starts it over.
+type acceptPause struct {
+	millis int64
+}
+
 //line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:1
+func newAcceptPause() *acceptPause {
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:1
+	return &acceptPause{millis: 10}
+}
+
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:249:5
+func (a *acceptPause) Reset() {
+	a.millis = 10
+}
+
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:252:1
+
+// Logs [error] and waits; the wait ends at once when [ctx] is done.
+func (a *acceptPause) After(error rt.GoError, ctx context.Context) {
+	fmt.Println("nats-gokt: accept failed, next try in " + strconv.FormatInt(a.millis, 10) + "ms: " + error.Err().Error())
+	select {
+	case <-ctx.Done():
+	case <-time.After(time.Millisecond * time.Duration(a.millis)):
+	}
+	a.millis = min(a.millis*2, 1000)
+}
+
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:1
+func init() {
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:1
+	rt.RegisterClassName(new(acceptPause), "AcceptPause")
+}
+
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:273:1
 func Client_runReader(c *Client) {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:273:26
 	defer func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:273:26
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:273:26
 			switch rt.ToThrowable(_t1).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:273:26
 				c.Close()
 			default:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:273:26
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:273:26
 	}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:246:36
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:273:36
 	c.ReadLoop()
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:248:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:275:1
 func Client_runWriter(c *Client) {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:248:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:275:26
 	defer func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:248:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:275:26
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:248:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:275:26
 			switch rt.ToThrowable(_t1).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:248:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:275:26
 				c.Close()
 			default:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:248:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:275:26
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:248:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:275:26
 	}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:248:36
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:275:36
 	c.WriteLoop()
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:250:1
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:277:1
 func Client_runKeeper(c *Client) {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:250:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:277:26
 	defer func() {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:250:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:277:26
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:250:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:277:26
 			switch rt.ToThrowable(_t1).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:250:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:277:26
 				c.Close()
 			default:
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:250:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:277:26
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:250:26
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:277:26
 	}()
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:250:36
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:277:36
 	c.KeepAliveLoop()
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Server.kt:252:9
+//line ../../../src/main/kotlin/natsgokt/server/Server.kt:279:9
 func newServerId() string {
 	bytes := make([]int8, 16)
 	rt.Must(rand2.Read(rt.Bytes(bytes)))

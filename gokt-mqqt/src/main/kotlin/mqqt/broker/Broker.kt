@@ -3,10 +3,13 @@ package mqqt.broker
 import go.context.Context
 import go.crypto.rand.read
 import go.encoding.hex.encodeToString
+import go.errors.`is`
 import go.net.Conn
 import go.net.Listener
 import go.net.closeResult
+import go.net.errClosed
 import go.net.listen
+import go.os.stderr
 import go.sync.Mutex
 import go.time.Timer
 import go.time.afterFunc
@@ -14,6 +17,7 @@ import go.time.now
 import gokotlin.concurrent.AtomicBoolean
 import gokotlin.concurrent.Group
 import gokotlin.concurrent.group
+import gokotlin.concurrent.milliseconds
 import gokotlin.concurrent.onDone
 import gokotlin.concurrent.seconds
 import gokotlin.concurrent.onAfter
@@ -69,6 +73,9 @@ class Broker(val options: BrokerOptions, val store: Store = openStore(options.st
     private val bound = mutableListOf<Listener>()
     private var httpListener: Listener? = null
     private val stopping = AtomicBoolean()
+
+    /** Closed by [shutdown]: ends the pause of an accept loop. */
+    private val stopped = Chan<Unit>()
 
     private val sessionLimits = options.limits.let {
         SessionLimits(
@@ -182,14 +189,18 @@ class Broker(val options: BrokerOptions, val store: Store = openStore(options.st
         Connection(this, conn).serve()
     }
 
-    private fun acceptLoop(ln: Listener, g: Group) {
+    /** Serves what [ln] accepts in [g] until the broker stops or the listener is closed; `internal` for its test. */
+    internal fun acceptLoop(ln: Listener, g: Group) {
+        val pause = AcceptPause(stopped)
         while (!stopping.load()) {
             val c = try {
                 ln.accept()
             } catch (e: Exception) {
-                if (stopping.load()) return
+                if (stopping.load() || (e is GoError && `is`(e, errClosed))) return
+                pause.after(e)
                 continue
             }
+            pause.reset()
             g.go { Connection(this, c).serve() }
         }
     }
@@ -200,6 +211,7 @@ class Broker(val options: BrokerOptions, val store: Store = openStore(options.st
      */
     fun shutdown() {
         if (!stopping.compareAndSwap(false, true)) return
+        stopped.close()
         for (ln in bound) ln.closeResult() // a second close is an error that nobody needs
         val all = lock.withLock { online.values.toList() }
         for (c in all) c.close(ReasonCode.ServerShuttingDown)
@@ -567,4 +579,26 @@ class Broker(val options: BrokerOptions, val store: Store = openStore(options.st
     val sessionCount: Int get() = lock.withLock { sessions.size }
 
     fun sessionOf(clientId: String): Session? = lock.withLock { sessions[clientId] }
+}
+
+/**
+ * The wait after a failed `accept` (no file descriptor is free, say), as nats-server's: 10 ms, doubling up to 1 s, so that
+ * a lasting failure does not occupy a core. A successful `accept` starts it over; closing [stop] ends the wait at once.
+ */
+private class AcceptPause(private val stop: RecvChan<Unit>) {
+    private var millis = 10L
+
+    fun reset() {
+        millis = 10L
+    }
+
+    /** Logs [error] and waits. */
+    fun after(error: Exception) {
+        stderr.writeString("gokt-mqqt: accept failed, next try in ${millis}ms: ${error.message}\n")
+        select {
+            onReceive(stop) {}
+            onAfter(millis.milliseconds) {}
+        }
+        millis = minOf(millis * 2, 1000L)
+    }
 }

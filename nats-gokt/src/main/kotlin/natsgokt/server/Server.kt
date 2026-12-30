@@ -5,7 +5,9 @@ import go.context.Context
 import go.context.background
 import go.crypto.rand.read
 import go.encoding.hex.encodeToString
+import go.errors.`is`
 import go.net.Listener
+import go.net.errClosed
 import go.net.listen
 import go.runtime.version
 import go.sync.Mutex
@@ -98,13 +100,16 @@ class Server(val options: ServerOptions) : Broker {
             if (http != null) go { http.serveUntilClosed(monitor) }
             streams?.let { go { it.run(gctx) } }
             go {
+                val pause = AcceptPause()
                 while (true) {
                     val conn = try {
                         listener.accept()
                     } catch (e: GoError) {
-                        if (gctx.err() != null) break
+                        if (gctx.err() != null || `is`(e, errClosed)) break
+                        pause.after(e, gctx)
                         continue
                     }
+                    pause.reset()
                     val client = Client(this@Server, conn, nextClientId.add(1))
                     go { client.runReader() }
                     go { client.runWriter() }
@@ -231,6 +236,28 @@ class RunningServer(
         cancel()
         done.receive()
         failure?.let { throw it }
+    }
+}
+
+/**
+ * The wait after a failed `accept` (no file descriptor is free, say), as nats-server's: 10 ms, doubling up to 1 s, so that
+ * a lasting failure does not occupy a core. A successful `accept` starts it over.
+ */
+private class AcceptPause {
+    private var millis = 10L
+
+    fun reset() {
+        millis = 10L
+    }
+
+    /** Logs [error] and waits; the wait ends at once when [ctx] is done. */
+    fun after(error: GoError, ctx: Context) {
+        println("nats-gokt: accept failed, next try in ${millis}ms: ${error.message}")
+        select {
+            onDone(ctx) {}
+            onAfter(millis.milliseconds) {}
+        }
+        millis = minOf(millis * 2, 1000L)
     }
 }
 

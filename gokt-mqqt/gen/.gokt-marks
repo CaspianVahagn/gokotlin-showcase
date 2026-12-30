@@ -1,4 +1,5 @@
 # gokt api marks v1: <internal|protected> <package directory> <Go name>; read by gokt api-dump / api-check
+internal mqqt/broker Broker.AcceptLoop
 internal mqqt/broker Connection.Commits
 internal mqqt/broker Connection.Matches
 protected mqqt/codec InitAck
