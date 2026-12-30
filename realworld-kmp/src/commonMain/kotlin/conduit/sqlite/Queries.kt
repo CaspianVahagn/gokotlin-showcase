@@ -1,6 +1,7 @@
 package conduit.sqlite
 
 import androidx.sqlite.SQLiteStatement
+import conduit.text
 
 // The queries of gokt-realworld with the same SQL. Times are the text that SQLite stores: `2026-01-31 12:00:00`, in UTC.
 
@@ -73,22 +74,22 @@ private const val LIST_COLUMNS = """a.id, a.slug, a.title, a.description, a.crea
 /** `?, ?, ?` for an `IN (...)` list. */
 private fun placeholders(n: Int): String = List(n) { "?" }.joinToString(", ")
 
-private fun SQLiteStatement.textOrNull(index: Int): String? = if (isNull(index)) null else getText(index)
+private fun SQLiteStatement.textOrNull(index: Int): String? = if (isNull(index)) null else text(index)
 
-private fun SQLiteStatement.user() = User(getLong(0), getText(1), getText(2), getText(3), textOrNull(4), textOrNull(5))
+private fun SQLiteStatement.user() = User(getLong(0), text(1), text(2), text(3), textOrNull(4), textOrNull(5))
 
-private fun SQLiteStatement.articleRow() = ArticleRow(getLong(0), getText(1), getText(2), getText(3), getText(4), getLong(5), getText(6), getText(7),
-    getText(8), textOrNull(9), textOrNull(10))
+private fun SQLiteStatement.articleRow() = ArticleRow(getLong(0), text(1), text(2), text(3), text(4), getLong(5), text(6), text(7),
+    text(8), textOrNull(9), textOrNull(10))
 
 /** The ten columns of a list: no body. */
-private fun SQLiteStatement.listRow() = ArticleRow(getLong(0), getText(1), getText(2), getText(3), "", getLong(6), getText(4), getText(5),
-    getText(7), textOrNull(8), textOrNull(9))
+private fun SQLiteStatement.listRow() = ArticleRow(getLong(0), text(1), text(2), text(3), "", getLong(6), text(4), text(5),
+    text(7), textOrNull(8), textOrNull(9))
 
-private fun SQLiteStatement.article() = Article(getLong(0), getText(1), getText(2), getText(3), getText(4), getLong(5), getText(6), getText(7))
+private fun SQLiteStatement.article() = Article(getLong(0), text(1), text(2), text(3), text(4), getLong(5), text(6), text(7))
 
-private fun SQLiteStatement.comment() = Comment(getLong(0), getText(1), getLong(2), getLong(3), getText(4), getText(5))
+private fun SQLiteStatement.comment() = Comment(getLong(0), text(1), getLong(2), getLong(3), text(4), text(5))
 
-private fun SQLiteStatement.commentRow() = CommentRow(getLong(0), getText(1), getText(2), getText(3), getLong(4), getText(5), textOrNull(6), textOrNull(7))
+private fun SQLiteStatement.commentRow() = CommentRow(getLong(0), text(1), text(2), text(3), getLong(4), text(5), textOrNull(6), textOrNull(7))
 
 /** The queries of one transaction. A lookup that finds no row is null; an `INSERT` / `UPDATE ... RETURNING` without a row throws. */
 class Queries(private val db: Database) {
@@ -132,7 +133,7 @@ class Queries(private val db: Database) {
     }
 
     fun getAllTags(): List<String> =
-        db.all("SELECT name FROM tags ORDER BY name") { getText(0) }
+        db.all("SELECT name FROM tags ORDER BY name") { text(0) }
 
     fun createArticle(slug: String, title: String, description: String, body: String, authorId: Long): Article =
         db.first("INSERT INTO articles (slug, title, description, body, author_id) VALUES (?, ?, ?, ?, ?) RETURNING $ARTICLE_COLUMNS",
@@ -140,7 +141,7 @@ class Queries(private val db: Database) {
 
     /** `DO UPDATE SET name=name` makes `RETURNING` work for the insert and the conflict case. */
     fun getOrCreateTag(name: String): Tag =
-        db.first("INSERT INTO tags (name) VALUES (?) ON CONFLICT(name) DO UPDATE SET name=name RETURNING id, name", name) { Tag(getLong(0), getText(1)) }
+        db.first("INSERT INTO tags (name) VALUES (?) ON CONFLICT(name) DO UPDATE SET name=name RETURNING id, name", name) { Tag(getLong(0), text(1)) }
 
     fun associateArticleTag(articleId: Long, tagId: Long) {
         db.execute("INSERT INTO article_tags (article_id, tag_id) VALUES (?, ?)", articleId, tagId)
@@ -153,11 +154,11 @@ class Queries(private val db: Database) {
 
     fun getArticleTagsByArticleId(articleId: Long): List<String> =
         db.all("""SELECT t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id
-            WHERE at.article_id = ? ORDER BY t.name""", articleId) { getText(0) }
+            WHERE at.article_id = ? ORDER BY t.name""", articleId) { text(0) }
 
     fun getArticleTagsByArticleIds(articleIds: List<Long>): List<ArticleTag> =
         db.all("""SELECT at.article_id, t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id
-            WHERE at.article_id IN (${placeholders(articleIds.size)}) ORDER BY at.article_id, t.name""", *articleIds.toTypedArray()) { ArticleTag(getLong(0), getText(1)) }
+            WHERE at.article_id IN (${placeholders(articleIds.size)}) ORDER BY at.article_id, t.name""", *articleIds.toTypedArray()) { ArticleTag(getLong(0), text(1)) }
 
     fun getFavoritesCount(articleId: Long): Long =
         db.first("SELECT COUNT(*) FROM favorites WHERE article_id = ?", articleId) { getLong(0) }

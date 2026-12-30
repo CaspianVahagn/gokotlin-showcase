@@ -26,6 +26,8 @@ kotlin {
         binaries.executable(listOf(NativeBuildType.RELEASE)) {
             baseName = "realworld-native"
             entryPoint = "conduit.main"
+            // platform.posix links libcrypt.so.1 and others that this program does not use and new distributions do not have
+            linkerOpts("--as-needed")
         }
         compilations["main"].cinterops.create("signals")
     }

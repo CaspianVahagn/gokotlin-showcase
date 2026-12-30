@@ -1,5 +1,6 @@
 package conduit
 
+import androidx.sqlite.SQLiteStatement
 import conduit.signals.signals_open
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -9,6 +10,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
@@ -40,7 +42,7 @@ actual fun writeStdout(bytes: ByteArray) = writeAll(1, bytes)
 actual fun writeStderr(text: String) = writeAll(2, text.encodeToByteArray())
 
 /** A thread waits at the pipe that the signal handler writes to. */
-@OptIn(ExperimentalForeignApi::class, DelicateCoroutinesApi::class)
+@OptIn(ExperimentalForeignApi::class, DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
 actual class ShutdownSignal {
     private val pipe = signals_open()
 
@@ -56,11 +58,14 @@ actual class ShutdownSignal {
     }
 }
 
-@OptIn(NativeRuntimeApi::class)
+@OptIn(NativeRuntimeApi::class, ExperimentalStdlibApi::class)
 actual fun memoryStatistics(): Map<String, Long> {
     val heap = GC.lastGCInfo?.memoryUsageAfter?.get("heap") ?: return emptyMap()
     return mapOf("HeapAlloc" to heap.totalObjectsSizeBytes)
 }
+
+/** Not `getText`: the native driver reads it as a C string, which ends at the first U+0000. The bytes of the column are UTF-8. */
+actual fun SQLiteStatement.text(index: Int): String = getBlob(index).decodeToString()
 
 actual val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 

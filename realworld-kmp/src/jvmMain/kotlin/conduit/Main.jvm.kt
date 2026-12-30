@@ -2,6 +2,7 @@
 
 package conduit
 
+import androidx.sqlite.SQLiteStatement
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +43,8 @@ actual class ShutdownSignal {
 actual fun memoryStatistics(): Map<String, Long> = Runtime.getRuntime().run {
     mapOf("HeapAlloc" to totalMemory() - freeMemory(), "HeapSys" to totalMemory(), "HeapMax" to maxMemory())
 }
+
+actual fun SQLiteStatement.text(index: Int): String = getText(index)
 
 actual val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 
