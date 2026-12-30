@@ -174,7 +174,7 @@ gokt-realworld also has 2,286 lines of generated Go in `gen/`. The unit tests he
 
 | Module | Version | Licence | Why |
 |---|---|---|---|
-| github.com/CaspianVahagn/gokotlin/rt | v0.22.2-alpha | Apache-2.0 | runtime support of gokt |
+| github.com/CaspianVahagn/gokotlin/rt | v0.22.3-alpha | Apache-2.0 | runtime support of gokt |
 | github.com/golang-jwt/jwt/v5 | v5.3.1 | MIT | tokens |
 | modernc.org/sqlite | v1.40.1 | BSD-3-Clause | SQLite without cgo |
 
@@ -256,13 +256,17 @@ The cases do not cover everything. A script also sent random connections with br
 
 ## Measurements
 
-<!-- The tables with "…" are filled from `tables.md` of `scripts/bench-all.sh`; the summary and the verdict follow from them. -->
+**In short** (the reasons are in the [verdict](#verdict)):
 
-**In short:** …
+- **Speed under full load:** with a database, the jar and Kotlin/Native lead level with one connection, and the jar alone with eight. Without a database, gokt is the fastest of the four.
+- **gokt and the original Go program are equally fast**, within 7 % on every request with a database.
+- **One shared connection is the weak spot of the Go programs.** With one connection gokt reaches a third to a half of the throughput of the jar and Kotlin/Native. With eight it is ahead of Kotlin/Native, except for the list of articles, where it has half.
+- **Memory:** gokt needs 18 to 27 MB in every test, GraalVM up to 104, Kotlin/Native up to 184, the jar up to 508.
+- **Builds:** after a change gokt needs 5.6 s, the jar 4.0 s, GraalVM 40 s and Kotlin/Native 50 s.
 
 ### What was measured
 
-Taken on … on an idle AMD Ryzen 7 3700X (8 cores, 16 threads, 32 GB), Linux 7.3, with gokt 0.22.3-alpha, Go 1.27.2, Kotlin 2.5.0, Temurin 25.0.x and GraalVM Community 25.0.2, by `scripts/bench-all.sh`. 16 clients without a pause run on four cores of their own. Every run is a new process with a warm-up (3 s, the jar 14 s) and 5 s of measurement, two runs per program in turns. The tables show medians, and the lowest and highest run where that helps.
+Taken in the night of 30 December 2026, in 50 minutes, on an AMD Ryzen 7 3700X (8 cores, 16 threads, 32 GB) with a desktop but no other work, Linux 7.3, with gokt 0.22.3-alpha, Go 1.27.2, Kotlin 2.5.0, Temurin 25.0.5 and GraalVM Community 25.0.2, by `scripts/bench-all.sh`. 16 clients without a pause run on four cores of their own. Every run is a new process with a warm-up (3 s, the jar 14 s) and 5 s of measurement, two runs per program in turns. The tables show medians, and the lowest and highest run where that helps.
 
 | Column | Program |
 |---|---|
@@ -329,10 +333,10 @@ The 51 MB are the jar and a runtime made with `jlink` from the four modules that
 
 | | gokt | gokt-cgo | native | jvm | graal | original |
 |---|---:|---:|---:|---:|---:|---:|
-| until the first answer, ms | … | … | … | … | … | … |
-| CPU time, ms | … | … | … | … | … | … |
-| memory, MB | … | … | … | … | … | … |
-| stop after SIGTERM, ms | … | … | … | … | … | … |
+| until the first answer, ms | 7.9 | 6.4 | 13.6 | 283.7 | 9.3 | 6.7 |
+| CPU time, ms | 0 | 0 | 10 | 580 | 0 | 0 |
+| memory, MB | 14 | 15 | 28 | 101 | 25 | 14 |
+| stop after SIGTERM, ms | 2 | 2 | 105 | 10 | 3 | 2 |
 
 ### Reading with one and with eight connections
 
@@ -340,52 +344,106 @@ Eight threads for the server. Requests per second:
 
 | | gokt | gokt-cgo | native | jvm | graal | original |
 |---|---:|---:|---:|---:|---:|---:|
-| articles, in memory | … | … | … | … | … | … |
-| articles, file, 1 connection | … | … | … | … | … | |
-| articles, file, 8 connections | … | … | … | … | … | |
-| article, in memory | … | … | … | … | … | … |
-| article, file, 1 connection | … | … | … | … | … | |
-| article, file, 8 connections | … | … | … | … | … | |
-| login, in memory | … | … | … | … | … | … |
-| login, file, 1 connection | … | … | … | … | … | |
-| login, file, 8 connections | … | … | … | … | … | |
+| articles, in memory | 1,128 | 1,215 | 2,974 | 2,861 | 2,249 | 1,219 |
+| articles, file, 1 connection | 1,279 | 1,211 | 2,965 | 2,816 | 2,214 | |
+| articles, file, 8 connections | 4,610 | 7,278 | 9,138 | 20,025 | 15,129 | |
+| article, in memory | 3,755 | 4,175 | 12,135 | 11,665 | 9,047 | 3,654 |
+| article, file, 1 connection | 3,622 | 3,970 | 11,382 | 11,066 | 8,730 | |
+| article, file, 8 connections | 17,260 | 29,211 | 15,574 | 37,910 | 27,350 | |
+| login, in memory | 7,504 | 8,003 | 16,803 | 19,724 | 13,987 | 7,448 |
+| login, file, 1 connection | 6,964 | 7,427 | 16,271 | 17,968 | 13,245 | |
+| login, file, 8 connections | 38,793 | 51,606 | 17,582 | 53,712 | 36,888 | |
 
-Latency, CPU time per request and memory: …
+Latency (median / 99th percentile), CPU time per request with the number of cores in use, and memory (mean / highest), all with the database in a file:
+
+| | gokt | gokt-cgo | native | jvm | graal |
+|---|---:|---:|---:|---:|---:|
+| articles, 1 connection: ms | 9.0 / 53.5 | 9.3 / 55.7 | 5.2 / 7.2 | 5.8 / 5.9 | 7.3 / 9.0 |
+| articles, 1 connection: CPU µs (cores) | 1,058 (1.4) | 1,248 (1.5) | 882 (2.6) | 599 (1.7) | 762 (1.7) |
+| articles, 1 connection: MB | 22 / 22 | 24 / 24 | 94 / 109 | 444 / 444 | 54 / 74 |
+| article, 1 connection: ms | 3.1 / 19.2 | 2.9 / 17.7 | 1.2 / 2.8 | 1.4 / 1.7 | 1.7 / 3.1 |
+| article, 1 connection: CPU µs (cores) | 401 (1.4) | 408 (1.6) | 321 (3.6) | 259 (2.9) | 340 (3.0) |
+| article, 1 connection: MB | 23 / 24 | 23 / 24 | 122 / 140 | 464 / 464 | 33 / 74 |
+| login, 1 connection: ms | 1.7 / 9.6 | 1.6 / 8.9 | 0.7 / 2.6 | 0.9 / 1.1 | 1.1 / 2.0 |
+| login, 1 connection: CPU µs (cores) | 222 (1.6) | 230 (1.7) | 253 (4.1) | 175 (3.1) | 198 (2.6) |
+| login, 1 connection: MB | 23 / 23 | 23 / 24 | 116 / 133 | 462 / 462 | 31 / 74 |
+| articles, 8 connections: ms | 3.1 / 8.8 | 2.1 / 4.6 | 1.4 / 5.5 | 0.7 / 1.8 | 0.9 / 3.0 |
+| articles, 8 connections: CPU µs (cores) | 789 (3.6) | 837 (6.1) | 568 (5.2) | 331 (6.6) | 430 (6.5) |
+| articles, 8 connections: MB | 24 / 26 | 24 / 26 | 135 / 142 | 465 / 465 | 57 / 77 |
+| article, 8 connections: ms | 0.9 / 2.2 | 0.5 / 1.5 | 0.7 / 3.1 | 0.4 / 1.0 | 0.5 / 2.5 |
+| article, 8 connections: CPU µs (cores) | 287 (5.0) | 232 (6.8) | 298 (4.6) | 165 (6.3) | 225 (6.2) |
+| article, 8 connections: MB | 23 / 24 | 24 / 26 | 139 / 144 | 465 / 465 | 79 / 104 |
+| login, 8 connections: ms | 0.3 / 1.1 | 0.3 / 1.0 | 0.6 / 2.9 | 0.3 / 0.7 | 0.4 / 1.6 |
+| login, 8 connections: CPU µs (cores) | 141 (5.5) | 126 (6.5) | 251 (4.4) | 106 (5.7) | 157 (5.8) |
+| login, 8 connections: MB | 23 / 24 | 24 / 24 | 121 / 135 | 471 / 471 | 55 / 86 |
+
+- **With one connection, the Kotlin programs answer 1.7 to 3.1 times as many requests as gokt.** gokt keeps only 1.4 to 1.6 of its eight threads busy. The original Go program is as slow, and gokt answers *more* requests on one thread than on eight (articles in memory: 2,138 against 1,128). So the time is lost in handing the one connection from one waiting request to the next, which Go does by waking a goroutine on another thread. It is not the generated code.
+- **With eight connections gokt is 3.6 to 5.6 times faster than with one**, the jar 3.0 to 7.1 times. Kotlin/Native gains much less, except for the list of articles.
+- **SQLite in C** gives gokt another 33 to 69 % with eight connections, and 5 % less to 10 % more with one. The table "What is the same for all" names what else differs between the two (page cache, driver).
 
 ### Writing
 
-New articles, in memory, one connection, eight threads: …
+New articles, in memory, one connection, eight threads:
+
+| | gokt | gokt-cgo | native | jvm | graal | original |
+|---|---:|---:|---:|---:|---:|---:|
+| requests per second | 1,410 | 2,354 | 3,594 | 3,647 | 3,141 | 1,406 |
+| latency p50 / p99, ms | 8.0 / 49.6 | 4.9 / 29.5 | 4.3 / 6.4 | 4.5 / 4.7 | 5.1 / 7.5 | 8.0 / 50.3 |
+| CPU µs per request (cores) | 932 (1.3) | 674 (1.6) | 733 (2.6) | 544 (2.0) | 683 (2.1) | 948 (1.3) |
+| memory mean / highest, MB | 25 / 27 | 26 / 28 | 110 / 123 | 465 / 467 | 58 / 76 | 26 / 28 |
+
+SQLite matters most here: with SQLite in C the same program writes 67 % more. gokt and the original are equal.
 
 ### Without the database
 
 | Requests per second | gokt | gokt-cgo | native | jvm | graal | original |
 |---|---:|---:|---:|---:|---:|---:|
-| refused, 8 threads | … | … | … | … | … | … |
-| invalid, 8 threads | … | … | … | … | … | … |
-| health, 8 threads | … | … | … | … | … | … |
-| refused, 1 thread | … | … | … | … | … | … |
-| invalid, 1 thread | … | … | … | … | … | … |
-| health, 1 thread | … | … | … | … | … | … |
+| refused, 8 threads | 80,652 | 80,686 | 17,880 | 64,745 | 43,769 | 101,597 |
+| invalid, 8 threads | 77,986 | 78,154 | 15,933 | 61,117 | 40,487 | 91,338 |
+| health, 8 threads | 139,169 | 139,342 | 24,645 | 81,058 | 51,903 | 137,784 |
+| refused, 1 thread | 22,692 | 22,235 | 6,015 | 18,633 | 10,553 | 29,440 |
+| invalid, 1 thread | 22,238 | 21,726 | 5,759 | 17,505 | 9,385 | 26,490 |
+| health, 1 thread | 43,482 | 43,448 | 9,078 | 24,955 | 15,549 | 42,505 |
 
-Where the clients were the limit, the CPU time per request says more: …
+CPU time per request in microseconds, with the cores in use:
+
+| | gokt | gokt-cgo | native | jvm | graal | original |
+|---|---:|---:|---:|---:|---:|---:|
+| refused, 8 threads | 76 (6.1) | 76 (6.1) | 251 (4.5) | 81 (5.2) | 126 (5.5) | 58 (5.9) |
+| invalid, 8 threads | 78 (6.1) | 78 (6.1) | 263 (4.2) | 88 (5.3) | 139 (5.6) | 66 (6.0) |
+| health, 8 threads | 38 (5.3) | 38 (5.3) | 168 (4.2) | 59 (4.8) | 96 (5.0) | 39 (5.3) |
+| refused, 1 thread | 38 (0.9) | 39 (0.9) | 158 (0.9) | 47 (0.9) | 88 (0.9) | 29 (0.8) |
+| invalid, 1 thread | 39 (0.9) | 40 (0.9) | 166 (1.0) | 50 (0.9) | 100 (0.9) | 32 (0.9) |
+| health, 1 thread | 18 (0.8) | 18 (0.8) | 103 (0.9) | 34 (0.8) | 57 (0.9) | 18 (0.8) |
+
+- gokt is ahead of all three Kotlin programs, by 22 to 74 % over the jar and with 3.8 to 5.7 times the throughput of Kotlin/Native. The servers differ (`net/http` against code written for this comparison), so this is no statement about the compilers alone.
+- `health` is as fast as in the original. `refused` and `invalid` reach 77 to 85 % of the original, which answers them without an exception; in gokt they are a Go panic that is caught.
 
 ### The same on one core
 
 | Requests per second | gokt | gokt-cgo | native | jvm | graal | original |
 |---|---:|---:|---:|---:|---:|---:|
-| articles, in memory | … | … | … | … | … | … |
-| articles, file, 1 connection | … | … | … | … | … | |
-| articles, file, 8 connections | … | … | … | … | … | |
-| article, in memory | … | … | … | … | … | … |
-| article, file, 1 connection | … | … | … | … | … | |
-| article, file, 8 connections | … | … | … | … | … | |
-| login, in memory | … | … | … | … | … | … |
-| login, file, 1 connection | … | … | … | … | … | |
-| login, file, 8 connections | … | … | … | … | … | |
+| articles, in memory | 2,138 | 2,360 | 2,327 | 5,160 | 3,475 | 2,218 |
+| articles, file, 1 connection | 2,361 | 2,344 | 2,319 | 5,070 | 3,388 | |
+| articles, file, 8 connections | 2,366 | 2,343 | 2,698 | 5,008 | 3,404 | |
+| article, in memory | 6,339 | 7,313 | 4,027 | 9,960 | 6,602 | 6,338 |
+| article, file, 1 connection | 6,067 | 7,009 | 4,000 | 9,553 | 5,824 | |
+| article, file, 8 connections | 6,078 | 6,884 | 4,960 | 9,641 | 6,372 | |
+| login, in memory | 12,234 | 12,881 | 5,834 | 15,413 | 8,699 | 12,552 |
+| login, file, 1 connection | 11,359 | 12,204 | 5,503 | 14,990 | 9,190 | |
+| login, file, 8 connections | 11,558 | 12,211 | 6,126 | 14,782 | 9,263 | |
 
 ### CPU and memory at 500 requests per second
 
-One article, in memory, eight threads: …
+One article, in memory, eight threads. All programs keep up:
+
+| | gokt | gokt-cgo | native | jvm | graal | original |
+|---|---:|---:|---:|---:|---:|---:|
+| latency p50 / p99, ms | 0.4 / 0.5 | 0.4 / 0.5 | 0.4 / 0.5 | 0.3 / 0.4 | 0.4 / 0.5 | 0.4 / 0.5 |
+| CPU µs per request (cores) | 468 (0.2) | 450 (0.2) | 388 (0.2) | 434 (0.2) | 446 (0.2) | 450 (0.2) |
+| memory mean / highest, MB | 22 / 23 | 21 / 23 | 41 / 49 | 356 / 358 | 73 / 73 | 21 / 21 |
+
+At an everyday load nobody notices a difference in speed. What remains is memory.
 
 ### Builds
 
@@ -409,10 +467,33 @@ Each in a new container with 8 threads and 8 GB, downloads present, no network, 
 
 ### What to keep in mind
 
-- One application on one machine. The clients ran on the same machine as the server.
+- One application on one machine. The clients ran on the same machine as the server, on cores of their own. They never used more than 4.9 of their 8 threads.
 - Kotlin/Native serves at most 960 connections of clients at a time; the load used 16.
 - Resident memory is not the whole story for a container limit, but it is the same measure for all. The jar takes what the machine offers: its heap may grow to a quarter of the 32 GB.
 
 ### Verdict
 
-…
+**No program wins everywhere. For this service gokt is the best of the four if memory, a single small program and short builds count, and the jar is the best if the highest throughput on a database counts.**
+
+| If this matters most | Take | Why |
+|---|---|---|
+| highest throughput with a database | the jar | 1.4 to 4.3 times gokt with eight connections, 2.2 to 3.1 times with one, where Kotlin/Native is level with it |
+| throughput without a database | gokt | 1.3 to 1.7 times the jar, 1.8 to 2.7 times GraalVM, 4.5 to 5.7 times Kotlin/Native (eight threads) |
+| memory | gokt | 18 to 25 MB on average under load; GraalVM 31 to 79, Kotlin/Native 94 to 177, the jar 247 to 508 |
+| start | gokt or GraalVM | 8 and 9 ms; Kotlin/Native 14, the jar 284 |
+| smallest file | Kotlin/Native | 7.3 MB; gokt 18.2, or 11.9 without symbols |
+| short builds after a change | the jar or gokt | 4.0 and 5.6 s; the other two 40 s and more |
+
+**What this says about gokt**
+
+- **The translation costs little.** Against the Go program that it is a port of, gokt-realworld is between 7 % slower and 3 % faster on every request with a database. Only answers that are an exception in Kotlin and a plain `return` in Go cost more, 15 to 23 % of the throughput.
+- **Its limits here are those of Go's libraries**: one connection shared by many goroutines, and SQLite translated from C. A gokt service with SQLite should open several connections for reading. That alone is worth a factor of 3.6 to 5.6, more than any other choice in this report.
+- **SQLite in C is worth a look if the database is the bottleneck**: 33 to 69 % more with eight connections, 67 % more when writing. The price is a C compiler for the build and a program that depends on the C library.
+
+**What this says about the others**
+
+- **The jar** has the best compiler for long-running code, and it shows in the CPU time: with a database it needs the least per request at full load. It pays with memory and start-up time.
+- **GraalVM** is the middle: it starts like gokt, reaches 69 to 76 % of the jar with eight connections and needs a sixth to a ninth of its memory. Every change costs almost a complete build.
+- **Kotlin/Native** does well with one connection and stays behind with several. On requests without a database it is the slowest by far. Part of that is the server of this comparison and `select()` on its sockets, so it should not be read as a judgement on Kotlin/Native in general.
+
+**How far this carries:** one small service, one machine, two runs of 5 s per value, an HTTP server on the Kotlin side that nobody uses elsewhere, and three builds of SQLite. Differences below about 10 % say nothing. The factors of two and more, the memory and the build times are solid for this service.
