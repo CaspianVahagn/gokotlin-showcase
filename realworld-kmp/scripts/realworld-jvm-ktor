@@ -1,3 +1,4 @@
 #!/bin/sh
 # Starts the jar of the Ktor program next to this script, as realworld-jvm does.
-exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" -Dconduit.program="$0" -jar "$(dirname "$0")/realworld-ktor.jar" "$@"
+# JAVA_OPTS: more options of the JVM.
+exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" $JAVA_OPTS -Dconduit.program="$0" -jar "$(dirname "$0")/realworld-ktor.jar" "$@"

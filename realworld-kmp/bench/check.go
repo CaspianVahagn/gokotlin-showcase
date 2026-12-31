@@ -31,7 +31,7 @@ func masked(answer []byte) string {
 // check sends every measured request to every program, one at a time and from all clients at once, and compares the answers with
 // those of the first program. The exit code is 1 when one differs.
 func check(programs []program, clients int) {
-	scenarios := []string{"articles", "article", "login", "refused", "invalid", "health", "openapi", "write"}
+	scenarios := []string{"articles", "article", "login", "refused", "invalid", "health", "openapi", "write", "edit"}
 	expected := map[string]string{}
 	different := false
 	for _, p := range programs {

@@ -1,0 +1,4 @@
+# Options of the JVM for realworld-jvm-tuned and realworld-jvm-ktor-tuned, chosen in short trials (report.md). An AOT cache comes on top.
+-XX:+UseParallelGC
+-Xmx64m
+-XX:+UseCompactObjectHeaders

@@ -1,3 +1,4 @@
 #!/bin/sh
 # Starts the jar next to this script. exec: the JVM takes over the process, so signals reach it.
-exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" -Dconduit.program="$0" -jar "$(dirname "$0")/realworld.jar" "$@"
+# JAVA_OPTS: more options of the JVM.
+exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" $JAVA_OPTS -Dconduit.program="$0" -jar "$(dirname "$0")/realworld.jar" "$@"

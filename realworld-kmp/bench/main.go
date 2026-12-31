@@ -5,7 +5,7 @@
 //	bench check name=program...                              the measured requests get the same answer from all programs
 //	bench tables results.jsonl                               Markdown tables of the output of start and load
 //
-// Scenarios with the database: articles, article, login, write. Without it: refused (401, a token with a wrong signature),
+// Scenarios with the database: articles, article, login, write, edit (all clients change the same article). Without it: refused (401, a token with a wrong signature),
 // invalid (422, a valid token and an article without a title), health, openapi.
 //
 // The database is in memory with one connection. -connections N puts it into a file in -dir and sets REALWORLD_CONNECTIONS=N.
@@ -64,7 +64,7 @@ func main() {
 	fs.IntVar(&port, "port", port, "port of the server")
 	n := fs.Int("n", 20, "start: runs per program")
 	rounds := fs.Int("rounds", 4, "load: runs per program")
-	scenario := fs.String("scenario", "articles", "load: articles | article | login | write | refused | invalid | health | openapi")
+	scenario := fs.String("scenario", "articles", "load: articles | article | login | write | edit | refused | invalid | health | openapi")
 	clients := fs.Int("c", 16, "load: clients at once")
 	warm := fs.Duration("warm", 20*time.Second, "load: time before the measurement")
 	warmOf := fs.String("warm-of", "", "load: another warm-up for some programs, as jvm=20s,other=5s")
@@ -330,6 +330,8 @@ func request(client *http.Client, base, scenario, token, slug string, worker, i 
 	case "write":
 		method, path, auth, body = http.MethodPost, "/api/articles", token, article(i%5, fmt.Sprintf("Written %d %d", worker, i))
 		want = http.StatusCreated
+	case "edit": // the same content each time, so that the answers can be compared; SQLite writes the row all the same
+		method, path, auth, body = http.MethodPut, "/api/articles/"+slug, token, `{"article":{"description":"e","body":"edited"}}`
 	case "refused":
 		path, auth, want = "/api/user", wrongSignature(token), http.StatusUnauthorized
 	case "invalid":

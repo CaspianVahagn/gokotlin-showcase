@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the programs that only the measurements need, in throwaway containers, into build/dist/. Run scripts/build.sh first for the
 # jar and the GraalVM program (native-image compiles for x86-64-v3 by default).
-#   scripts/build-bench.sh [gokt|cgo|tuned|original|native|ktor|bench|all]
+#   scripts/build-bench.sh [gokt|cgo|tuned|original|native|ktor|graal-ktor|variants|bench|all]
 #     gokt-realworld-v3      gokt-realworld for x86-64-v3
 #     gokt-realworld-cgo     the same with SQLite in C (github.com/mattn/go-sqlite3) in place of SQLite translated to Go
 #     gokt-tuned-v3          gokt-tuned/, the service tuned for this comparison; gokt-tuned-cgo is the same with SQLite in C
@@ -10,6 +10,11 @@
 #     realworld-native-v3    the Kotlin/Native program for x86-64-v3
 #     realworld-jvm-ktor, realworld-native-ktor-v3
 #                            the programs on a Ktor server, Netty (realworld-ktor.jar) and CIO (x86-64-v3)
+#     realworld-graal-ktor   the Ktor jar compiled by GraalVM
+#     gokt-settings-v3       starts gokt-realworld-v3 with other settings of the garbage collector, the program unchanged
+#     realworld-jvm-64m, -128m, -tuned, realworld-jvm-ktor-tuned
+#                            start the jars with a heap limit, or with the options in scripts/jvm-tuned.options and an AOT
+#                            cache; needs Java 25 and the bench program
 #     bench                  the program that measures them (bench/)
 set -euo pipefail
 source "$(dirname "$0")/docker.sh"
@@ -68,6 +73,30 @@ build_ktor() {
     install -D -m 755 "$ROOT/build/ktor/bin/linuxX64/releaseExecutable/realworld-native.kexe" "$ROOT/build/dist/realworld-native-ktor-v3"
 }
 
+build_graal_ktor() {
+    docker build -q -t "$GRAAL_IMAGE" -f "$ROOT/docker/graal.Dockerfile" "$ROOT/docker" >/dev/null
+    # the options and the metadata are in META-INF/native-image of the jar
+    in_container "$GRAAL_IMAGE" -jar build/dist/realworld-ktor.jar -o build/dist/realworld-graal-ktor
+}
+
+# variant <name> <program> <settings>: a script that starts the program with other settings
+variant() { printf '#!/bin/sh\n%s exec "$(dirname "$0")/%s" "$@"\n' "$3" "$2" > "$ROOT/build/dist/$1"; chmod +x "$ROOT/build/dist/$1"; }
+
+build_variants() {
+    local options; options=$(grep -v '^#' "$ROOT/scripts/jvm-tuned.options" | tr '\n' ' ')
+    variant gokt-settings-v3 gokt-realworld-v3 GOGC=400
+    variant realworld-jvm-64m realworld-jvm 'JAVA_OPTS="-Xmx64m"'
+    variant realworld-jvm-128m realworld-jvm 'JAVA_OPTS="-Xmx128m"'
+    # the AOT cache has the classes loaded and linked and the profiles of a short run with requests; only the Java that made it can read it
+    local name
+    for name in realworld-jvm realworld-jvm-ktor; do
+        variant "$name-training" "$name" "JAVA_OPTS=\"$options -XX:AOTCacheOutput=\$0.aot\""
+        "$ROOT/build/dist/bench" check "training=$ROOT/build/dist/$name-training"
+        mv "$ROOT/build/dist/$name-training.aot" "$ROOT/build/dist/$name-tuned.aot"
+        variant "$name-tuned" "$name" "JAVA_OPTS=\"$options -XX:AOTCache=\$0.aot\""
+    done
+}
+
 build_tool() { go_build 0 'cd /work/bench && go build -buildvcs=false -o /work/build/dist/bench .'; }
 
 case ${1:-all} in
@@ -77,8 +106,10 @@ case ${1:-all} in
     original) build_original ;;
     native) build_native ;;
     ktor) build_ktor ;;
+    graal-ktor) build_graal_ktor ;;
+    variants) build_variants ;;
     bench) build_tool ;;
-    all) build_tool; build_gokt; build_cgo; build_tuned; build_original; build_native; build_ktor ;;
-    *) sed -n '2,13p' "$0"; exit 2 ;;
+    all) build_tool; build_gokt; build_cgo; build_tuned; build_original; build_native; build_ktor; build_graal_ktor; build_variants ;;
+    *) sed -n '2,20p' "$0"; exit 2 ;;
 esac
 ls -l "$ROOT/build/dist"
