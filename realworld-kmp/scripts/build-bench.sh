@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Builds the programs that only the measurements need, in throwaway containers, into build/dist/. Run scripts/build.sh first for the
 # jar and the GraalVM program (native-image compiles for x86-64-v3 by default).
-#   scripts/build-bench.sh [gokt|cgo|original|native|bench|all]
+#   scripts/build-bench.sh [gokt|cgo|tuned|original|native|bench|all]
 #     gokt-realworld-v3      gokt-realworld for x86-64-v3
 #     gokt-realworld-cgo     the same with SQLite in C (github.com/mattn/go-sqlite3) in place of SQLite translated to Go
+#     gokt-tuned-v3          gokt-tuned/, the service tuned for this comparison; gokt-tuned-cgo is the same with SQLite in C
+#     gokt-nocancel-v3       starts gokt-tuned-v3 with only the first of its two changes
 #     realworld-original-v3  the original Go program at the commit of the port
 #     realworld-native-v3    the Kotlin/Native program for x86-64-v3
 #     bench                  the program that measures them (bench/)
@@ -29,12 +31,23 @@ build_gokt() { go_build 0 "$COPY"'
 
 # The options in which androidx.sqlite:sqlite-bundled differs from the defaults, as far as they concern the speed of these requests.
 # For the first x86-64 level, because the library in sqlite-bundled is compiled for it.
-build_cgo() { go_build 1 "$COPY"'
+CGO='
     cat /work/bench/sqlite-cgo/go.sum >> go.sum
     go mod edit -require=github.com/mattn/go-sqlite3@v1.14.32 -replace=modernc.org/sqlite=/work/bench/sqlite-cgo
     export CGO_CFLAGS="-O2 -DSQLITE_DEFAULT_MEMSTATUS=0 -DSQLITE_TEMP_STORE=3 -DSQLITE_SECURE_DELETE -DSQLITE_DIRECT_OVERFLOW_READ \
-        -DSQLITE_ENABLE_STAT4 -DSQLITE_OMIT_SHARED_CACHE -DSQLITE_OMIT_PROGRESS_CALLBACK"
+        -DSQLITE_ENABLE_STAT4 -DSQLITE_OMIT_SHARED_CACHE -DSQLITE_OMIT_PROGRESS_CALLBACK"'
+build_cgo() { go_build 1 "$COPY$CGO"'
     go build -o /work/build/dist/gokt-realworld-cgo ./gen/cmd/goktrealworld'; }
+
+build_tuned() {
+    local copy='mkdir -p /tmp/src && cd /tmp/src && cp -r /work/gokt-tuned/go.mod /work/gokt-tuned/go.sum /work/gokt-tuned/gen . '
+    go_build 0 "$copy"'
+        go build -o /work/build/dist/gokt-tuned-v3 ./gen/cmd/goktrealworldtuned'
+    go_build 1 "$copy$CGO"'
+        go build -o /work/build/dist/gokt-tuned-cgo ./gen/cmd/goktrealworldtuned'
+    printf '#!/bin/sh\nREALWORLD_QUEUE=off exec "$(dirname "$0")/gokt-tuned-v3" "$@"\n' > "$ROOT/build/dist/gokt-nocancel-v3"
+    chmod +x "$ROOT/build/dist/gokt-nocancel-v3"
+}
 
 build_original() { go_build 0 "git clone --quiet $ORIGINAL /tmp/original && cd /tmp/original && git checkout --quiet $ORIGINAL_COMMIT
     go build -o /work/build/dist/realworld-original-v3 ."; }
@@ -49,10 +62,11 @@ build_tool() { go_build 0 'cd /work/bench && go build -buildvcs=false -o /work/b
 case ${1:-all} in
     gokt) build_gokt ;;
     cgo) build_cgo ;;
+    tuned) build_tuned ;;
     original) build_original ;;
     native) build_native ;;
     bench) build_tool ;;
-    all) build_tool; build_gokt; build_cgo; build_original; build_native ;;
-    *) sed -n '2,9p' "$0"; exit 2 ;;
+    all) build_tool; build_gokt; build_cgo; build_tuned; build_original; build_native ;;
+    *) sed -n '2,11p' "$0"; exit 2 ;;
 esac
 ls -l "$ROOT/build/dist"

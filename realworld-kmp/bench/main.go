@@ -139,12 +139,12 @@ func launch(p program) *server {
 	}
 	s := &server{cmd: exec.Command(args[0], args[1:]...), files: files, base: "http://127.0.0.1:" + strconv.Itoa(port)}
 	s.cmd.Env = env
-	running = s
 	client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
 	begin := time.Now()
 	if err := s.cmd.Start(); err != nil {
 		fail(p.name + ": " + err.Error())
 	}
+	running = s
 	for {
 		res, err := client.Get(s.base + "/health")
 		if err == nil {
