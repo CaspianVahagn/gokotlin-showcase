@@ -10,7 +10,10 @@ if [ "$target" = gokt ]; then from=/gokt; else from=/kmp; fi
 tar -C $from --exclude=./build --exclude=./.gradle --exclude=./gen --exclude=./.kotlin -cf - . | tar -C /tmp/work -xf - --no-same-owner
 cd /tmp/work || exit 1
 
-file=$(grep -rl 'missing authorization header' src/*ain | head -1)
+ktor='' libs=build/libs/realworld.jar bin=build/bin
+sources=(src/*ain)
+case $target in *-ktor) ktor=-Pserver=ktor libs=build/ktor/libs/realworld-ktor.jar bin=build/ktor/bin sources=(src/ktor) ;; esac
+file=$(grep -rl 'missing authorization header' "${sources[@]}" | head -1)
 [ -n "$file" ] || { echo "no file to change" >&2; exit 1; }
 n=0
 change() { n=$((n + 1)); sed -i "s/missing authorization header[0-9]*/missing authorization header$n/" "$file"; }
@@ -19,9 +22,9 @@ DAEMON=--daemon
 build() {
     case $target in
         gokt) gokt --plain build && go build -o build/program ./gen/cmd/goktrealworld ;;
-        native) gradle -q --offline $DAEMON linkReleaseExecutableLinuxX64 && cp build/bin/linuxX64/releaseExecutable/realworld-native.kexe build/program ;;
-        jvm) gradle -q --offline $DAEMON fatJar && cp build/libs/realworld.jar build/program ;;
-        graal) gradle -q --offline $DAEMON fatJar && "$GRAAL/bin/native-image" -jar build/libs/realworld.jar -o build/program ;;
+        native*) gradle -q --offline $DAEMON $ktor linkReleaseExecutableLinuxX64 && mkdir -p build && cp $bin/linuxX64/releaseExecutable/realworld-native.kexe build/program ;;
+        jvm*) gradle -q --offline $DAEMON $ktor fatJar && cp $libs build/program ;;
+        graal*) gradle -q --offline $DAEMON $ktor fatJar && "$GRAAL/bin/native-image" -jar $libs -o build/program ;;
     esac
 }
 
