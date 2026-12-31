@@ -104,7 +104,7 @@ func Run(parent context.Context, w io.Writer, args []string, version string) {
 //line ../../../src/main/kotlin/Main.kt:77:5
 	slog.SetDefault(slog.New(slog.NewJSONHandler(w, opts)))
 	log := slog.Default()
-	// The live heap is a few megabytes, so Go would collect it all the time under load. This costs about 15 MB. GOGC in the environment wins.
+	// The live heap is a few megabytes, so Go would collect it all the time under load. This costs about 12 MB. GOGC in the environment wins.
 //line ../../../src/main/kotlin/Main.kt:81:9
 	if len(os.Getenv("GOGC")) == 0 {
 //line ../../../src/main/kotlin/Main.kt:81:35

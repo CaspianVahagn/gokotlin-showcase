@@ -21,7 +21,7 @@ All of them are the same service, written in Kotlin. They differ in what the com
 - *Good:* small memory, a start in milliseconds, quick builds, one file that needs nothing else, and all Go libraries.
 - *Price:* Go libraries instead of the Kotlin and Java ones, and gokt is still an alpha version. Go compiles ahead of time and cannot optimise further while the program runs.
 
-**gokt tuned** is the same service, changed in three places. "Tuned" means here: a queue in front of each database connection, no extra work for cancelling queries, and a garbage collector that runs less often. The answers and the SQL are the same, and gokt itself is not changed. Details are in [The tuned version of gokt](#the-tuned-version-of-gokt).
+**gokt tuned** is the same service, changed in three places. "Tuned" means here: a queue in front of each database connection, no extra work for cancelling queries, and a garbage collector that runs less often. The answers and the SQL are the same, and gokt itself is not changed. Details are in [The tuned version of gokt](#the-tuned-version-of-gokt), the code of every change in [changes.md](gokt-tuned/changes.md).
 - *Good:* 1.2 to 2.9 times the throughput of the port with a database file, depending on the request.
 - *Price:* about 12 MB more memory, one more file of code, and a query that has begun is finished even if the client has left.
 
@@ -274,7 +274,7 @@ The usual way to write this service in Kotlin: `src/ktor`, with routing, `Conten
 
 ## The tuned version of gokt
 
-[gokt-tuned](gokt-tuned/) is gokt-realworld with the same handlers, SQL and answers, and the same acceptance result. Three things differ, and none of them is a change to gokt itself:
+[gokt-tuned](gokt-tuned/) is gokt-realworld with the same handlers, SQL and answers, and the same acceptance result. Three things differ, and none of them is a change to gokt itself. **[changes.md](gokt-tuned/changes.md) shows the code of each change** next to the port and the Kotlin programs:
 
 | Step | What | Why |
 |---|---|---|

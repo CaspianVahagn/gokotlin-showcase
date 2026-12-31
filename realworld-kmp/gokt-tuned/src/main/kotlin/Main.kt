@@ -77,7 +77,7 @@ fun run(parent: Context, w: Writer, args: List<String>, version: String) {
     setDefault(jsonLogger(w))
     val log = go.log.slog.default()
 
-    // The live heap is a few megabytes, so Go would collect it all the time under load. This costs about 15 MB. GOGC in the environment wins.
+    // The live heap is a few megabytes, so Go would collect it all the time under load. This costs about 12 MB. GOGC in the environment wins.
     if (getenv("GOGC").isEmpty()) setGCPercent(400)
 
     val db = open("sqlite", if (dbPath.isNotEmpty()) dbPath else ":memory:")

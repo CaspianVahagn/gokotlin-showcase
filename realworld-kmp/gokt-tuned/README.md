@@ -10,6 +10,8 @@
 
 The first two are in `src/main/kotlin/sqlite/Database.kt`, the third is in `Main.kt`. SQL, settings, JSON, tokens and log are the same, and every statement is still prepared anew, as in the other programs. To measure the changes one by one, `REALWORLD_QUEUE=off` leaves out the second and `GOGC=100` the third.
 
+[changes.md](changes.md) shows the code of every change next to the port and what it brings.
+
 ```bash
 gokt build && go build -o build/gokt-tuned ./gen/cmd/goktrealworldtuned
 ../../gokt-realworld/acceptance/run.sh build/gokt-tuned
