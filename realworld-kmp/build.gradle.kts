@@ -6,6 +6,11 @@ plugins {
     kotlin("plugin.serialization") version "2.5.0"
 }
 
+// -Pserver=ktor builds the Ktor program (src/ktor*) in place of the one with the hand-written HTTP server. It has a build directory
+// of its own, so that the two do not replace each other's output.
+val ktor = providers.gradleProperty("server").orNull == "ktor"
+if (ktor) layout.buildDirectory = layout.projectDirectory.dir("build/ktor")
+
 // Kotlin/Native has no resources, so the two files become string constants, the same way for every target.
 val embedResources by tasks.registering(EmbedResources::class) {
     files.from("src/commonMain/resources/schema.sql", "src/commonMain/resources/openapi.yaml")
@@ -49,13 +54,43 @@ kotlin {
             }
         }
         commonTest.dependencies { implementation(kotlin("test")) }
+
+        if (ktor) {
+            commonMain {
+                // Ktor's routing replaces Main.kt. The data classes, database, JWT, flags and log of the other files are used as they are.
+                kotlin.exclude("conduit/Main.kt")
+                kotlin.srcDir("src/ktor/kotlin")
+                dependencies {
+                    for (module in listOf("server-core", "server-content-negotiation", "server-status-pages", "server-auth", "server-cors",
+                        "server-default-headers", "server-auto-head-response", "serialization-kotlinx-json")) {
+                        implementation("io.ktor:ktor-$module:3.6.3")
+                    }
+                }
+            }
+            jvmMain {
+                kotlin.srcDir("src/ktorJvm/kotlin")
+                resources.srcDir("src/ktorJvm/resources")
+                dependencies {
+                    implementation("io.ktor:ktor-server-netty:3.6.3")
+                    implementation("ch.qos.logback:logback-classic:1.5.38")
+                }
+            }
+            linuxX64Main {
+                kotlin.srcDir("src/ktorNative/kotlin")
+                dependencies { implementation("io.ktor:ktor-server-cio:3.6.3") }
+            }
+            commonTest {
+                kotlin.srcDir("src/ktorTest/kotlin")
+                dependencies { implementation("io.ktor:ktor-server-test-host:3.6.3") }
+            }
+        }
     }
 }
 
 /** The runnable jar with all dependencies; input of native-image too. */
 val fatJar by tasks.registering(Jar::class) {
     val main = kotlin.jvm().compilations["main"]
-    archiveFileName = "realworld.jar"
+    archiveFileName = if (ktor) "realworld-ktor.jar" else "realworld.jar"
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest.attributes("Main-Class" to "conduit.MainJvmKt", "Enable-Native-Access" to "ALL-UNNAMED")
     from(main.output.allOutputs)
@@ -63,6 +98,8 @@ val fatJar by tasks.registering(Jar::class) {
     exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "META-INF/versions/9/module-info.class", "module-info.class")
     // the SQLite library of the platform that this jar runs on
     exclude("natives/osx*/**", "natives/windows*/**", "natives/linux_arm64/**")
+    // and the same for the native libraries of Netty, which only the Ktor program has
+    exclude("META-INF/native/*osx_*", "META-INF/native/*windows_*", "META-INF/native/*aarch_64*")
 }
 
 abstract class EmbedResources : DefaultTask() {

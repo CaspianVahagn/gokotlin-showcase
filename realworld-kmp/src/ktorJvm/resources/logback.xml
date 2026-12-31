@@ -1,0 +1,12 @@
+<!-- Ktor's and Netty's own messages. Standard output belongs to the log lines of the program. -->
+<configuration>
+    <appender name="stderr" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.err</target>
+        <encoder>
+            <pattern>%d %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <root level="warn">
+        <appender-ref ref="stderr"/>
+    </root>
+</configuration>

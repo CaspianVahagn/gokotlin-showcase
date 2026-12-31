@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Builds the programs that only the measurements need, in throwaway containers, into build/dist/. Run scripts/build.sh first for the
 # jar and the GraalVM program (native-image compiles for x86-64-v3 by default).
-#   scripts/build-bench.sh [gokt|cgo|original|native|bench|all]
+#   scripts/build-bench.sh [gokt|cgo|original|native|ktor|bench|all]
 #     gokt-realworld-v3      gokt-realworld for x86-64-v3
 #     gokt-realworld-cgo     the same with SQLite in C (github.com/mattn/go-sqlite3) in place of SQLite translated to Go
 #     realworld-original-v3  the original Go program at the commit of the port
 #     realworld-native-v3    the Kotlin/Native program for x86-64-v3
+#     realworld-jvm-ktor, realworld-native-ktor-v3
+#                            the programs on a Ktor server, Netty (realworld-ktor.jar) and CIO (x86-64-v3)
 #     bench                  the program that measures them (bench/)
 set -euo pipefail
 source "$(dirname "$0")/docker.sh"
@@ -44,6 +46,14 @@ build_native() {
     install -D -m 755 "$ROOT/build/bin/linuxX64/releaseExecutable/realworld-native.kexe" "$ROOT/build/dist/realworld-native-v3"
 }
 
+build_ktor() {
+    gradle_in_container -Pserver=ktor fatJar
+    install -D -m 644 "$ROOT/build/ktor/libs/realworld-ktor.jar" "$ROOT/build/dist/realworld-ktor.jar"
+    install -D -m 755 "$ROOT/scripts/realworld-jvm-ktor" "$ROOT/build/dist/realworld-jvm-ktor"
+    NATIVE_CPU=x86-64-v3 gradle_in_container -Pserver=ktor linkReleaseExecutableLinuxX64
+    install -D -m 755 "$ROOT/build/ktor/bin/linuxX64/releaseExecutable/realworld-native.kexe" "$ROOT/build/dist/realworld-native-ktor-v3"
+}
+
 build_tool() { go_build 0 'cd /work/bench && go build -buildvcs=false -o /work/build/dist/bench .'; }
 
 case ${1:-all} in
@@ -51,8 +61,9 @@ case ${1:-all} in
     cgo) build_cgo ;;
     original) build_original ;;
     native) build_native ;;
+    ktor) build_ktor ;;
     bench) build_tool ;;
-    all) build_tool; build_gokt; build_cgo; build_original; build_native ;;
-    *) sed -n '2,9p' "$0"; exit 2 ;;
+    all) build_tool; build_gokt; build_cgo; build_original; build_native; build_ktor ;;
+    *) sed -n '2,11p' "$0"; exit 2 ;;
 esac
 ls -l "$ROOT/build/dist"
