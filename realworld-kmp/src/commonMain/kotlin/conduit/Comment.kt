@@ -9,7 +9,7 @@ import conduit.sqlite.Database
 import kotlinx.serialization.Serializable
 
 /** Without a fraction for whole seconds, unlike the time of an article. */
-private fun commentTime(stored: String): String = stored.replace(' ', 'T') + "Z"
+internal fun commentTime(stored: String): String = stored.replace(' ', 'T') + "Z"
 
 private class CommentPostRequest : JsonStruct("main.commentPostRequest") {
     val body by string()
@@ -30,7 +30,7 @@ class CommentResponseBody(val comment: CommentPayload)
 @Serializable
 class CommentsResponseBody(val comments: List<CommentPayload>)
 
-private fun CommentRow.payload(following: Boolean) =
+internal fun CommentRow.payload(following: Boolean) =
     CommentPayload(id, commentTime(createdAt), commentTime(updatedAt), body,
         AuthorProfile(authorUsername, authorBio ?: "", authorImage ?: "", following))
 

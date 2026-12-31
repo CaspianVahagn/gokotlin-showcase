@@ -12,13 +12,15 @@ One code base gives three programs with the same flags and output. All three pas
 
 [report.md](report.md) compares the code, the libraries and the work per target with gokt-realworld.
 
+There is also a version on a Ktor server, as an example of the usual way to write this in Kotlin: routing, `ContentNegotiation` with kotlinx.serialization, `StatusPages`, `Authentication` and `CORS`, on Netty for the jar (`realworld-jvm-ktor` with `realworld-ktor.jar`) and on CIO for Kotlin/Native (`realworld-native-ktor-v3`). `-Pserver=ktor` builds it: it takes `src/ktor*` in place of `Main.kt` and uses the database, data classes, JWT check, flags and log of the other programs. It gives the same answers to ordinary requests, but its JSON has no newline at the end and it does not copy how Go answers odd input, so it does not pass the acceptance test. Build it with `scripts/build-bench.sh ktor`, test it with `scripts/test.sh ktor`.
+
 ## Build and test
 
 Only Docker and git are needed. Every build runs in a container that is removed afterwards. The toolchains and downloads stay in images and volumes whose names start with `realworld-kmp-`, and nothing is installed in the home directory.
 
 ```bash
 scripts/build.sh all            # or native, jvm, graal; MEMORY=8g CPUS=6 are the limits of a container
-scripts/test.sh all             # unit tests on the JVM and Kotlin/Native
+scripts/test.sh all             # unit tests on the JVM and Kotlin/Native, of both versions
 scripts/accept.sh               # acceptance test of gokt-realworld against all three (needs go, sqlite3 and Java 25)
 scripts/loc.sh                  # lines of code, next to gokt-realworld
 scripts/clean-docker.sh         # removes the images and volumes of this project
@@ -65,6 +67,7 @@ docker rmi gradle:9.5.0-jdk25-noble ghcr.io/graalvm/native-image-community:25.0.
 | `.../json`, `.../golang` | JSON input with the rules and messages of Go, flags, log lines |
 | `src/jvmMain`, `src/linuxX64Main` | program name, signals, output, memory statistics |
 | `src/jvmMain/resources/META-INF/native-image` | options and reachability metadata for GraalVM |
+| `src/ktor`, `src/ktorJvm`, `src/ktorNative`, `src/ktorTest` | the Ktor version, its two engines and its tests |
 
 ## Licences
 

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"strings"
 	"sync"
 	"sync/atomic"
 )
@@ -19,11 +20,12 @@ var masks = []struct {
 	{regexp.MustCompile(`"(?i)(uptime|version|lastCommitHash|lastCommitTime|dirtyBuild|revision|time)":("[^"]*"|true|false|[\d.]+)`), `"$1":<masked>`},
 }
 
+// The line end that Go's json.Encoder writes behind a value does not count: Ktor writes none.
 func masked(answer []byte) string {
 	for _, m := range masks {
 		answer = m.pattern.ReplaceAll(answer, []byte(m.mask))
 	}
-	return string(answer)
+	return strings.TrimRight(string(answer), "\n")
 }
 
 // check sends every measured request to every program, one at a time and from all clients at once, and compares the answers with

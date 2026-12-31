@@ -34,7 +34,7 @@ fun parseInt64(s: String): Long? {
 }
 
 /** SQLite's `2026-01-31 12:00:00` as `2026-01-31T12:00:00.000Z`: it stores whole seconds. */
-private fun articleTime(stored: String): String = stored.replace(' ', 'T') + ".000Z"
+internal fun articleTime(stored: String): String = stored.replace(' ', 'T') + ".000Z"
 
 // ---- JSON shapes
 
@@ -194,7 +194,7 @@ private fun Request.page(): Pair<Long, Long> {
 }
 
 /** The articles of a page as the list shape: favorites, tags and (when [userId] is set) the favorited / following flags in batch queries. */
-private fun Queries.listResponse(articles: List<ArticleRow>, userId: Long?, alwaysFollowing: Boolean): List<ArticleListResponse> {
+internal fun Queries.listResponse(articles: List<ArticleRow>, userId: Long?, alwaysFollowing: Boolean): List<ArticleListResponse> {
     val articleIds = articles.map { it.id }
     val favoritesMap = HashMap<Long, Long>()
     val favoritedMap = HashMap<Long, Boolean>()
