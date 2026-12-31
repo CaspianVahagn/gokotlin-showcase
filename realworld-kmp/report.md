@@ -7,11 +7,50 @@
 **No program wins everywhere. For this service gokt is the best choice if low memory, a quick start and short builds count, and the jar if the highest throughput on a database counts.**
 
 - **Speed with a database:** the jar is the fastest with eight connections, at 1.4 to 3.9 times the requests of the port. With one connection the Kotlin programs are ahead of the port too, by a factor of 2.2 to 3.0 for the jar.
-- **Tuning closes much of that gap.** Three small changes to how the gokt service uses its database make it 1.9 to 2.9 times as fast with one connection and 1.2 to 1.8 times with eight. It then keeps up with the jar on a login with eight connections, and stays far behind on the list of articles. The Kotlin programs did not get such a round.
+- **[Tuning](#the-candidates) closes much of that gap.** Three small changes to the gokt service make it 1.9 to 2.9 times as fast with one connection and 1.2 to 1.8 times with eight. It then keeps up with the jar on a login with eight connections, and stays far behind on the list of articles. The Kotlin programs did not get such a round.
 - **Speed without a database:** gokt is the fastest, 1.3 to 1.8 times the jar and 4.6 to 5.7 times Kotlin/Native.
 - **The translation costs little.** The port is as fast as the Go program that it was ported from, within 6 % on every request with a database.
 - **Memory under load:** gokt 21 to 27 MB, tuned 35 to 42, GraalVM 32 to 95, Kotlin/Native 95 to 138 and with Ktor up to 349, both jars about 400 to 470 (means, eight threads).
 - **Builds after a change:** the jar 4.0 s, gokt 5.6 s, GraalVM 40 s, Kotlin/Native 50 s.
+
+### The candidates
+
+All of them are the same service, written in Kotlin. They differ in what the compiler makes of it.
+
+**gokt** (the port) turns the Kotlin code into Go source code, and the Go toolchain compiles that to one program.
+- *Good:* small memory, a start in milliseconds, quick builds, one file that needs nothing else, and all Go libraries.
+- *Price:* Go libraries instead of the Kotlin and Java ones, and gokt is still an alpha version. Go compiles ahead of time and cannot optimise further while the program runs.
+
+**gokt tuned** is the same service, changed in three places. "Tuned" means here: a queue in front of each database connection, no extra work for cancelling queries, and a garbage collector that runs less often. The answers and the SQL are the same, and gokt itself is not changed. Details are in [The tuned version of gokt](#the-tuned-version-of-gokt).
+- *Good:* 1.2 to 2.9 times the throughput of the port with a database file, depending on the request.
+- *Price:* about 12 MB more memory, one more file of code, and a query that has begun is finished even if the client has left.
+
+**Jar** is Kotlin in its usual form: bytecode that a Java runtime executes. The runtime watches the program and compiles the busy parts to machine code while it runs.
+- *Good:* the highest throughput with a database, quick builds, and every Java library.
+- *Price:* a Java runtime on the target machine, a start of about 0.3 s, a warm-up until it is fast, and the most memory.
+
+**GraalVM** compiles that jar ahead of time to a native program with `native-image`.
+- *Good:* starts almost like gokt and needs far less memory than the jar.
+- *Price:* `native-image` must know at build time what the program will use. What is looked up only at run time (reflection, calls from C libraries, resource files) has to be listed in `reachability-metadata.json`. If an entry is missing, the build still succeeds and the program fails when it gets there. Here the file has 157 lines, recorded by a tool while the jar was running, and it has to be checked again after each new library. Each build takes about 40 s.
+
+**Kotlin/Native** compiles Kotlin through LLVM straight to machine code, without Java.
+- *Good:* the smallest program, a quick start, and direct calls to C libraries.
+- *Price:* a toolchain of its own (compiler, LLVM and system headers) that is downloaded first, the slowest builds after a change, and only libraries that are published for Kotlin/Native. Things that Java or Go bring along may be missing: here signals needed 20 lines of C.
+
+**With Ktor** means the jar or the Kotlin/Native program on a common server framework instead of the HTTP server written for this comparison. It shows the usual way, with little more than a third of the code for that part.
+
+### Why a tuned version is a bit more fair
+
+The defaults of the platforms are far apart, and the port is measured with those of Go:
+
+| Default | gokt | gokt tuned | jar | GraalVM, Kotlin/Native |
+|---|---|---|---|---|
+| when the garbage collector starts | from a heap of 4 MB | from 16 MB | the heap begins at about 500 MB on this machine and may grow to 8 GB | GraalVM: the heap may grow to 80 % of the memory; Kotlin/Native decides by memory pressure and a timer |
+| a client leaves during a query | the query is cancelled, which takes extra goroutines for each one | it is finished | it is finished | it is finished |
+
+- **Memory:** Java takes much memory first and cleans up rarely. Go keeps the heap small and cleans up all the time. That is why the port needs so little memory, and also a reason why it is slower. `GOGC=400` moves Go one step towards Java, and it still needs less than a tenth of the jar's memory.
+- **Cancelling:** the port does work that the Kotlin programs do not do. Without it, all do the same.
+- **The queue is different.** It makes up for no default, it is a real optimisation of how the connection is shared. The Kotlin programs did not get anything like it, so the comparison with gokt tuned is not entirely even. Read the port as "written without tuning", and gokt tuned as "what is possible with a little work".
 
 ### Which one to take
 
@@ -89,7 +128,7 @@ The area of a shape is no overall score. It depends on the order of the axes, an
 ### How far this carries
 
 - One small service on one machine, with two to eight runs of 5 s per value. Differences below about 10 % say nothing. Factors of two and more, memory and build times are solid for this service.
-- **Only gokt got a tuning round.** The port is the fair comparison for "written once, not optimised". gokt tuned shows what the platform can give, and nobody has looked for the same in the Kotlin programs. Two of its three changes only take away what the Kotlin programs never had: work for cancelling a query, and a very small heap.
+- **Only gokt got a tuning round.** The port is the fair comparison for "written once, not optimised". gokt tuned shows what the platform can give, and nobody has looked for the same in the Kotlin programs. Which of its changes make the comparison [more even](#why-a-tuned-version-is-a-bit-more-fair), and which do not, is explained above.
 - **The HTTP server of the three Kotlin programs is written by hand** and used nowhere else, see [HTTP](#http). The two Ktor programs show the usual way.
 - **The acceptance test favours gokt.** Its answers were recorded from a Go program, and gokt-realworld uses the same Go libraries as that program. More than half of the lines of the Kotlin project stand in for Go's standard library. They say nothing about Kotlin Multiplatform as such.
 
