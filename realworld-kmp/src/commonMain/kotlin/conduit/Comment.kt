@@ -54,7 +54,7 @@ fun handlePostArticlesSlugComments(db: Database): Handler = guarded { r ->
 fun handleGetArticlesSlugComments(db: Database): Handler = guarded { r ->
     val slug = r.pathValue("slug")
     val userId = r.userId
-    val response = db.transaction {
+    val response = db.readTransaction {
         getArticleBySlug(slug) ?: apiError(404, "article not found")
         val comments = getCommentsByArticleSlug(slug)
 

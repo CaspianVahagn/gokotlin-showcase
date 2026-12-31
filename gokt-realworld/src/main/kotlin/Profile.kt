@@ -2,8 +2,8 @@ import go.database.sql.DB
 import go.net.http.Request
 import go.net.http.ResponseWriter
 import gokotlin.GoTags
-import gokotlin.sql.transaction
-import sqlite.Queries
+import sqlite.read
+import sqlite.write
 import sqlite.User
 
 @GoTags("json")
@@ -19,8 +19,7 @@ fun handleGetProfilesUsername(db: DB): (ResponseWriter, Request) -> Unit = { w, 
     guarded(w) {
         val username = r.pathValue("username")
         val viewerId = r.userId
-        val response = db.transaction(r.context()) {
-            val queries = Queries(this, r.context())
+        val response = db.read(r.context()) { queries ->
             val user = queries.getUserByUsername(username) ?: apiError(404, "profile not found")
             profileResponse(user, viewerId != null && queries.isFollowing(viewerId, user.id))
         }
@@ -32,8 +31,7 @@ fun handlePostProfilesUsernameFollow(db: DB): (ResponseWriter, Request) -> Unit 
     guarded(w) {
         val username = r.pathValue("username")
         val followerId = r.userId ?: apiError(401, "unauthorized")
-        val response = db.transaction(r.context()) {
-            val queries = Queries(this, r.context())
+        val response = db.write(r.context()) { queries ->
             val followed = queries.getUserByUsername(username) ?: apiError(404, "profile not found")
             if (followed.id == followerId) apiError(422, "cannot follow yourself")
             queries.createFollow(followerId, followed.id)
@@ -47,8 +45,7 @@ fun handleDeleteProfilesUsernameFollow(db: DB): (ResponseWriter, Request) -> Uni
     guarded(w) {
         val username = r.pathValue("username")
         val followerId = r.userId ?: apiError(401, "unauthorized")
-        val response = db.transaction(r.context()) {
-            val queries = Queries(this, r.context())
+        val response = db.write(r.context()) { queries ->
             val followed = queries.getUserByUsername(username) ?: apiError(404, "profile not found")
             if (followed.id == followerId) apiError(422, "cannot unfollow yourself")
             queries.deleteFollow(followerId, followed.id)

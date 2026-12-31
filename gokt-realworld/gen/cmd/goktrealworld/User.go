@@ -318,7 +318,7 @@ func UserResponse(user *sqlite.User, token string) *UserPostResponseBody {
 
 //line ../../../src/main/kotlin/User.kt:95:1
 func HandlePostUsers(db *sql.DB, jwtSecret string) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/User.kt:109:2
+//line ../../../src/main/kotlin/User.kt:108:2
 	return func(w http.ResponseWriter, r *http.Request) {
 //line ../../../src/main/kotlin/User.kt:96:5
 		Guarded(w, func() {
@@ -330,173 +330,133 @@ func HandlePostUsers(db *sql.DB, jwtSecret string) func(http.ResponseWriter, *ht
 			}
 //line ../../../src/main/kotlin/User.kt:100:9
 			fields := rt.NotNilPtr(request.User)
-//line ../../../src/main/kotlin/User.kt:102:23
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/User.kt:102:23
-			var _t1 *sqlite.User
-//line ../../../src/main/kotlin/User.kt:102:23
-			func() {
-//line ../../../src/main/kotlin/User.kt:102:23
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+//line ../../../src/main/kotlin/User.kt:102:9
+			user := sqlite.DB_write(db, r.Context(), func(queries *sqlite.Queries) *sqlite.User {
 				if queries.GetUserByEmail(fields.Email) != nil {
-//line ../../../src/main/kotlin/User.kt:104:63
+//line ../../../src/main/kotlin/User.kt:103:63
 					ApiError(409, "user with email "+fields.Email+" already exists")
 				}
-//line ../../../src/main/kotlin/User.kt:102:23
-				result := queries.CreateUser(fields.Username, fields.Email, fields.Password)
-//line ../../../src/main/kotlin/User.kt:102:23
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/User.kt:102:23
-				_t1 = result
-//line ../../../src/main/kotlin/User.kt:102:23
-			}()
-//line ../../../src/main/kotlin/User.kt:102:9
-			user := _t1
-//line ../../../src/main/kotlin/User.kt:107:9
+//line ../../../src/main/kotlin/User.kt:104:79
+				return queries.CreateUser(fields.Username, fields.Email, fields.Password)
+			})
 			EncodeResponse(201, UserResponse(user, auth.GenerateToken(user.Id, user.Username, jwtSecret)), w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/User.kt:113:1
+//line ../../../src/main/kotlin/User.kt:112:1
 type UserLoginFields struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
 
-//line ../../../src/main/kotlin/User.kt:114:22
+//line ../../../src/main/kotlin/User.kt:113:22
 func NewUserLoginFields(email string, password string) *UserLoginFields {
-//line ../../../src/main/kotlin/User.kt:114:22
+//line ../../../src/main/kotlin/User.kt:113:22
 	return &UserLoginFields{Email: email, Password: password}
 }
 
-//line ../../../src/main/kotlin/User.kt:116:1
+//line ../../../src/main/kotlin/User.kt:115:1
 type userLoginRequestBody struct {
 	User *UserLoginFields `json:"user"`
 }
 
-//line ../../../src/main/kotlin/User.kt:117:35
+//line ../../../src/main/kotlin/User.kt:116:35
 func newUserLoginRequestBody(user *UserLoginFields) *userLoginRequestBody {
-//line ../../../src/main/kotlin/User.kt:117:35
+//line ../../../src/main/kotlin/User.kt:116:35
 	return &userLoginRequestBody{User: user}
 }
 
-//line ../../../src/main/kotlin/User.kt:118:5
+//line ../../../src/main/kotlin/User.kt:117:5
 func (u *userLoginRequestBody) Validate() []string {
 	u_ := u.User
-//line ../../../src/main/kotlin/User.kt:119:17
+//line ../../../src/main/kotlin/User.kt:118:17
 	if u_ == nil {
-//line ../../../src/main/kotlin/User.kt:119:25
+//line ../../../src/main/kotlin/User.kt:118:25
 		u_ = NewUserLoginFields("", "")
 	}
-//line ../../../src/main/kotlin/User.kt:120:16
+//line ../../../src/main/kotlin/User.kt:119:16
 	list := []string{}
 	if len(u_.Email) == 0 {
-//line ../../../src/main/kotlin/User.kt:121:36
+//line ../../../src/main/kotlin/User.kt:120:36
 		list = append(list, "email is required")
 	}
-//line ../../../src/main/kotlin/User.kt:122:17
+//line ../../../src/main/kotlin/User.kt:121:17
 	if len(u_.Password) == 0 {
-//line ../../../src/main/kotlin/User.kt:122:39
+//line ../../../src/main/kotlin/User.kt:121:39
 		list = append(list, "password is required")
 	}
-//line ../../../src/main/kotlin/User.kt:120:9
+//line ../../../src/main/kotlin/User.kt:119:9
 	return list
 }
 
-//line ../../../src/main/kotlin/User.kt:116:1
+//line ../../../src/main/kotlin/User.kt:115:1
 func init() {
-//line ../../../src/main/kotlin/User.kt:116:1
+//line ../../../src/main/kotlin/User.kt:115:1
 	rt.RegisterClassName(new(userLoginRequestBody), "UserLoginRequestBody")
 }
 
-//line ../../../src/main/kotlin/User.kt:127:1
+//line ../../../src/main/kotlin/User.kt:126:1
 func HandlePostUsersLogin(db *sql.DB, jwtSecret string) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/User.kt:139:2
+//line ../../../src/main/kotlin/User.kt:138:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/User.kt:128:5
+//line ../../../src/main/kotlin/User.kt:127:5
 		Guarded(w, func() {
 			request := Request_decodeBody(r, newUserLoginRequestBody(NewUserLoginFields("", "")))
 			errs := request.Validate()
 			if len(errs) > 0 {
-//line ../../../src/main/kotlin/User.kt:131:32
+//line ../../../src/main/kotlin/User.kt:130:32
 				panic(NewApiException(422, errs))
 			}
-//line ../../../src/main/kotlin/User.kt:132:9
+//line ../../../src/main/kotlin/User.kt:131:9
 			fields := rt.NotNilPtr(request.User)
-//line ../../../src/main/kotlin/User.kt:134:23
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/User.kt:134:23
-			var _t1 *sqlite.User
-//line ../../../src/main/kotlin/User.kt:134:23
-			func() {
-//line ../../../src/main/kotlin/User.kt:134:23
-				defer tx.Rollback()
-//line ../../../src/main/kotlin/User.kt:134:23
-				result := sqlite.NewQueries(tx, r.Context()).GetUserByEmail(fields.Email)
-//line ../../../src/main/kotlin/User.kt:134:23
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/User.kt:134:23
-				_t1 = result
-//line ../../../src/main/kotlin/User.kt:134:23
-			}()
-//line ../../../src/main/kotlin/User.kt:134:9
-			user := _t1
+//line ../../../src/main/kotlin/User.kt:133:9
+			user := sqlite.DB_read(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
+//line ../../../src/main/kotlin/User.kt:133:74
+				return it.GetUserByEmail(fields.Email)
+			})
 			// plain text comparison, as upstream
+//line ../../../src/main/kotlin/User.kt:135:13
 			if user == nil || user.Password != fields.Password {
-//line ../../../src/main/kotlin/User.kt:136:63
+//line ../../../src/main/kotlin/User.kt:135:63
 				ApiError(401, "invalid credentials")
 			}
-//line ../../../src/main/kotlin/User.kt:137:9
+//line ../../../src/main/kotlin/User.kt:136:9
 			EncodeResponse(200, UserResponse(user, auth.GenerateToken(user.Id, user.Username, jwtSecret)), w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/User.kt:143:1
+//line ../../../src/main/kotlin/User.kt:142:1
 func HandleGetUser(db *sql.DB, jwtSecret string) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/User.kt:149:2
+//line ../../../src/main/kotlin/User.kt:148:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/User.kt:144:5
+//line ../../../src/main/kotlin/User.kt:143:5
 		Guarded(w, func() {
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/User.kt:145:22
+//line ../../../src/main/kotlin/User.kt:144:22
 			if _t1 == nil {
-//line ../../../src/main/kotlin/User.kt:145:34
+//line ../../../src/main/kotlin/User.kt:144:34
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/User.kt:145:9
+//line ../../../src/main/kotlin/User.kt:144:9
 			userId := *_t1
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/User.kt:146:23
-			var _t2 *sqlite.User
-//line ../../../src/main/kotlin/User.kt:146:23
-			func() {
-//line ../../../src/main/kotlin/User.kt:146:23
-				defer tx.Rollback()
-//line ../../../src/main/kotlin/User.kt:146:23
-				result := sqlite.NewQueries(tx, r.Context()).GetUserById(userId)
-//line ../../../src/main/kotlin/User.kt:146:23
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/User.kt:146:23
-				_t2 = result
-//line ../../../src/main/kotlin/User.kt:146:23
-			}()
-//line ../../../src/main/kotlin/User.kt:146:9
-			user := _t2
-//line ../../../src/main/kotlin/User.kt:146:20
+			user := sqlite.DB_read(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
+//line ../../../src/main/kotlin/User.kt:145:65
+				return it.GetUserById(userId)
+			})
+//line ../../../src/main/kotlin/User.kt:145:20
 			if user == nil {
-//line ../../../src/main/kotlin/User.kt:146:102
+//line ../../../src/main/kotlin/User.kt:145:71
 				ApiError(401, "user not found")
 			}
-//line ../../../src/main/kotlin/User.kt:147:9
+//line ../../../src/main/kotlin/User.kt:146:9
 			EncodeResponse(200, UserResponse(user, auth.GenerateToken(user.Id, user.Username, jwtSecret)), w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/User.kt:151:1
+//line ../../../src/main/kotlin/User.kt:150:1
 type UserPutFields struct {
 	Email    string `json:"email,omitempty"`
 	Username string `json:"username,omitempty"`
@@ -505,69 +465,54 @@ type UserPutFields struct {
 	Image    string `json:"image,omitempty"`
 }
 
-//line ../../../src/main/kotlin/User.kt:152:20
+//line ../../../src/main/kotlin/User.kt:151:20
 func NewUserPutFields(email string, username string, password string, bio string, image string) *UserPutFields {
-//line ../../../src/main/kotlin/User.kt:152:20
+//line ../../../src/main/kotlin/User.kt:151:20
 	return &UserPutFields{Email: email, Username: username, Password: password, Bio: bio, Image: image}
 }
 
-//line ../../../src/main/kotlin/User.kt:160:1
+//line ../../../src/main/kotlin/User.kt:159:1
 type userPutRequestBody struct {
 	User *UserPutFields `json:"user"`
 }
 
-//line ../../../src/main/kotlin/User.kt:161:33
+//line ../../../src/main/kotlin/User.kt:160:33
 func newUserPutRequestBody(user *UserPutFields) *userPutRequestBody {
-//line ../../../src/main/kotlin/User.kt:161:33
+//line ../../../src/main/kotlin/User.kt:160:33
 	return &userPutRequestBody{User: user}
 }
 
-//line ../../../src/main/kotlin/User.kt:160:1
+//line ../../../src/main/kotlin/User.kt:159:1
 func init() {
-//line ../../../src/main/kotlin/User.kt:160:1
+//line ../../../src/main/kotlin/User.kt:159:1
 	rt.RegisterClassName(new(userPutRequestBody), "UserPutRequestBody")
 }
 
-//line ../../../src/main/kotlin/User.kt:163:1
+//line ../../../src/main/kotlin/User.kt:162:1
 func HandlePutUser(db *sql.DB, jwtSecret string) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/User.kt:175:2
+//line ../../../src/main/kotlin/User.kt:174:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/User.kt:164:5
+//line ../../../src/main/kotlin/User.kt:163:5
 		Guarded(w, func() {
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/User.kt:165:22
+//line ../../../src/main/kotlin/User.kt:164:22
 			if _t1 == nil {
-//line ../../../src/main/kotlin/User.kt:165:34
+//line ../../../src/main/kotlin/User.kt:164:34
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/User.kt:165:9
+//line ../../../src/main/kotlin/User.kt:164:9
 			userId := *_t1
 			request := Request_decodeBody(r, newUserPutRequestBody(NewUserPutFields("", "", "", "", "")))
 			fields := request.User
-//line ../../../src/main/kotlin/User.kt:167:22
+//line ../../../src/main/kotlin/User.kt:166:22
 			if fields == nil {
-//line ../../../src/main/kotlin/User.kt:167:38
+//line ../../../src/main/kotlin/User.kt:166:38
 				fields = NewUserPutFields("", "", "", "", "")
 			}
 			// an empty field keeps the stored value (COALESCE)
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/User.kt:170:23
-			var _t2 *sqlite.User
-//line ../../../src/main/kotlin/User.kt:170:23
-			func() {
-//line ../../../src/main/kotlin/User.kt:170:23
-				defer tx.Rollback()
-//line ../../../src/main/kotlin/User.kt:170:23
-				result := sqlite.NewQueries(tx, r.Context()).UpdateUser(userId, String_orNull(fields.Email), String_orNull(fields.Username), String_orNull(fields.Password), String_orNull(fields.Bio), String_orNull(fields.Image))
-//line ../../../src/main/kotlin/User.kt:170:23
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/User.kt:170:23
-				_t2 = result
-//line ../../../src/main/kotlin/User.kt:170:23
-			}()
-//line ../../../src/main/kotlin/User.kt:170:9
-			user := _t2
-//line ../../../src/main/kotlin/User.kt:173:9
+			user := sqlite.DB_write(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
+				return it.UpdateUser(userId, String_orNull(fields.Email), String_orNull(fields.Username), String_orNull(fields.Password), String_orNull(fields.Bio), String_orNull(fields.Image))
+			})
 			EncodeResponse(200, UserResponse(user, auth.GenerateToken(user.Id, user.Username, jwtSecret)), w)
 		})
 	}

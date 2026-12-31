@@ -7,7 +7,6 @@ import (
 	"net/http"
 
 	"example.com/goktrealworld/gen/sqlite"
-	"github.com/CaspianVahagn/gokotlin/rt"
 )
 
 //line ../../../src/main/kotlin/Profile.kt:9:1
@@ -62,141 +61,94 @@ func ProfileResponse(user *sqlite.User, following bool) *ProfileGetResponseWrapp
 
 //line ../../../src/main/kotlin/Profile.kt:18:1
 func HandleGetProfilesUsername(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Profile.kt:29:2
+//line ../../../src/main/kotlin/Profile.kt:28:2
 	return func(w http.ResponseWriter, r *http.Request) {
 //line ../../../src/main/kotlin/Profile.kt:19:5
 		Guarded(w, func() {
 			username := r.PathValue("username")
 			viewerId := Request_getUserId(r)
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Profile.kt:22:27
-			var _t1 *ProfileGetResponseWrapper
-//line ../../../src/main/kotlin/Profile.kt:22:27
-			func() {
-//line ../../../src/main/kotlin/Profile.kt:22:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+			response := sqlite.DB_read(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
 				user := queries.GetUserByUsername(username)
-//line ../../../src/main/kotlin/Profile.kt:24:24
+//line ../../../src/main/kotlin/Profile.kt:23:24
 				if user == nil {
-//line ../../../src/main/kotlin/Profile.kt:24:63
+//line ../../../src/main/kotlin/Profile.kt:23:63
 					ApiError(404, "profile not found")
 				}
-//line ../../../src/main/kotlin/Profile.kt:22:27
-				result := ProfileResponse(user, viewerId != nil && queries.IsFollowing(*viewerId, user.Id))
-//line ../../../src/main/kotlin/Profile.kt:22:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Profile.kt:22:27
-				_t1 = result
-//line ../../../src/main/kotlin/Profile.kt:22:27
-			}()
-//line ../../../src/main/kotlin/Profile.kt:22:9
-			response := _t1
-//line ../../../src/main/kotlin/Profile.kt:27:9
+//line ../../../src/main/kotlin/Profile.kt:24:94
+				return ProfileResponse(user, viewerId != nil && queries.IsFollowing(*viewerId, user.Id))
+			})
 			EncodeResponse(200, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Profile.kt:31:1
+//line ../../../src/main/kotlin/Profile.kt:30:1
 func HandlePostProfilesUsernameFollow(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Profile.kt:44:2
+//line ../../../src/main/kotlin/Profile.kt:42:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Profile.kt:32:5
+//line ../../../src/main/kotlin/Profile.kt:31:5
 		Guarded(w, func() {
 			username := r.PathValue("username")
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/Profile.kt:34:26
+//line ../../../src/main/kotlin/Profile.kt:33:26
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Profile.kt:34:38
+//line ../../../src/main/kotlin/Profile.kt:33:38
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/Profile.kt:34:9
+//line ../../../src/main/kotlin/Profile.kt:33:9
 			followerId := *_t1
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Profile.kt:35:27
-			var _t2 *ProfileGetResponseWrapper
-//line ../../../src/main/kotlin/Profile.kt:35:27
-			func() {
-//line ../../../src/main/kotlin/Profile.kt:35:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+			response := sqlite.DB_write(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
 				followed := queries.GetUserByUsername(username)
-//line ../../../src/main/kotlin/Profile.kt:37:28
+//line ../../../src/main/kotlin/Profile.kt:35:28
 				if followed == nil {
-//line ../../../src/main/kotlin/Profile.kt:37:67
+//line ../../../src/main/kotlin/Profile.kt:35:67
 					ApiError(404, "profile not found")
 				}
-//line ../../../src/main/kotlin/Profile.kt:38:17
+//line ../../../src/main/kotlin/Profile.kt:36:17
 				if followed.Id == followerId {
-//line ../../../src/main/kotlin/Profile.kt:38:44
+//line ../../../src/main/kotlin/Profile.kt:36:44
 					ApiError(422, "cannot follow yourself")
 				}
-//line ../../../src/main/kotlin/Profile.kt:39:21
+//line ../../../src/main/kotlin/Profile.kt:37:21
 				queries.CreateFollow(followerId, followed.Id)
-//line ../../../src/main/kotlin/Profile.kt:35:27
-				result := ProfileResponse(followed, true)
-//line ../../../src/main/kotlin/Profile.kt:35:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Profile.kt:35:27
-				_t2 = result
-//line ../../../src/main/kotlin/Profile.kt:35:27
-			}()
-//line ../../../src/main/kotlin/Profile.kt:35:9
-			response := _t2
-//line ../../../src/main/kotlin/Profile.kt:42:9
+				return ProfileResponse(followed, true)
+			})
 			EncodeResponse(200, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Profile.kt:46:1
+//line ../../../src/main/kotlin/Profile.kt:44:1
 func HandleDeleteProfilesUsernameFollow(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Profile.kt:59:2
+//line ../../../src/main/kotlin/Profile.kt:56:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Profile.kt:47:5
+//line ../../../src/main/kotlin/Profile.kt:45:5
 		Guarded(w, func() {
 			username := r.PathValue("username")
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/Profile.kt:49:26
+//line ../../../src/main/kotlin/Profile.kt:47:26
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Profile.kt:49:38
+//line ../../../src/main/kotlin/Profile.kt:47:38
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/Profile.kt:49:9
+//line ../../../src/main/kotlin/Profile.kt:47:9
 			followerId := *_t1
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Profile.kt:50:27
-			var _t2 *ProfileGetResponseWrapper
-//line ../../../src/main/kotlin/Profile.kt:50:27
-			func() {
-//line ../../../src/main/kotlin/Profile.kt:50:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+			response := sqlite.DB_write(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
 				followed := queries.GetUserByUsername(username)
-//line ../../../src/main/kotlin/Profile.kt:52:28
+//line ../../../src/main/kotlin/Profile.kt:49:28
 				if followed == nil {
-//line ../../../src/main/kotlin/Profile.kt:52:67
+//line ../../../src/main/kotlin/Profile.kt:49:67
 					ApiError(404, "profile not found")
 				}
-//line ../../../src/main/kotlin/Profile.kt:53:17
+//line ../../../src/main/kotlin/Profile.kt:50:17
 				if followed.Id == followerId {
-//line ../../../src/main/kotlin/Profile.kt:53:44
+//line ../../../src/main/kotlin/Profile.kt:50:44
 					ApiError(422, "cannot unfollow yourself")
 				}
-//line ../../../src/main/kotlin/Profile.kt:54:21
+//line ../../../src/main/kotlin/Profile.kt:51:21
 				queries.DeleteFollow(followerId, followed.Id)
-//line ../../../src/main/kotlin/Profile.kt:50:27
-				result := ProfileResponse(followed, false)
-//line ../../../src/main/kotlin/Profile.kt:50:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Profile.kt:50:27
-				_t2 = result
-//line ../../../src/main/kotlin/Profile.kt:50:27
-			}()
-//line ../../../src/main/kotlin/Profile.kt:50:9
-			response := _t2
-//line ../../../src/main/kotlin/Profile.kt:57:9
+				return ProfileResponse(followed, false)
+			})
 			EncodeResponse(200, response, w)
 		})
 	}

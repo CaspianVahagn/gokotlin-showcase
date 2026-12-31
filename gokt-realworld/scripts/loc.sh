@@ -31,7 +31,7 @@ for r in main user profile article comment tag; do
 done
 g=$(count "$REF/internal/auth/jwt.go"); k=$(count src/main/kotlin/auth/Jwt.kt); z=$(count gen/auth/Jwt.go)
 row auth "$g" "$k" "$z"; tg=$((tg + g)); tk=$((tk + k)); tz=$((tz + z))
-g=$(count "$REF/internal/sqlite/query.sql"); k=$(count src/main/kotlin/sqlite/Queries.kt); z=$(count gen/sqlite/Queries.go)
+g=$(count "$REF/internal/sqlite/query.sql"); k=$(count src/main/kotlin/sqlite/*.kt); z=$(count gen/sqlite/{Queries,Transactions}.go)
 row "queries (query.sql)" "$g" "$k" "$z"; tg=$((tg + g)); tk=$((tk + k)); tz=$((tz + z))
 row total "$tg" "$tk" "$tz"
 row "sqlc output" "$(count "$REF"/internal/sqlite/{query.sql.go,models.go,db.go})" "-" "-"

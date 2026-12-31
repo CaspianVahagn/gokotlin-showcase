@@ -35,7 +35,7 @@ fun Route.articleRoutes(db: Database) = route("/articles") {
             val author = call.request.queryParameters["author"] ?: ""
             val favorited = call.request.queryParameters["favorited"] ?: ""
             val viewerId = call.viewerId
-            val response = db.transaction {
+            val response = db.readTransaction {
                 val (articles, total) =
                     if (tag.isNotEmpty() || author.isNotEmpty() || favorited.isNotEmpty()) {
                         listArticlesWithFilters(tag, author, favorited, limit, offset)
@@ -49,7 +49,7 @@ fun Route.articleRoutes(db: Database) = route("/articles") {
         get("/{slug}") {
             val slug = call.parameters["slug"]!!
             val viewerId = call.viewerId
-            val response = db.transaction {
+            val response = db.readTransaction {
                 val article = getArticleBySlug(slug) ?: apiError(404, "article not found")
                 val tags = getArticleTagsByArticleId(article.id)
                 val favoritesCount = getFavoritesCount(article.id)
@@ -64,7 +64,7 @@ fun Route.articleRoutes(db: Database) = route("/articles") {
         get("/feed") {
             val userId = call.userId
             val (limit, offset) = call.page()
-            val response = db.transaction {
+            val response = db.readTransaction {
                 val articles = listArticlesFeed(userId, limit, offset)
                 val total = countArticlesFeed(userId)
                 // every author of the feed is followed

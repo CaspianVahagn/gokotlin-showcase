@@ -39,7 +39,6 @@ import gokotlin.embedded
 import gokotlin.http.*
 import gokotlin.slog.attr
 import gokotlin.slog.jsonLogger
-import gokotlin.sql.transaction
 import go.time.now
 
 fun main() {
@@ -76,7 +75,9 @@ fun run(parent: Context, w: Writer, args: List<String>, version: String) {
     setDefault(jsonLogger(w))
     val log = go.log.slog.default()
 
-    val db = open("sqlite", if (dbPath.isNotEmpty()) dbPath else ":memory:")
+    // immediate: a transaction that writes takes the write lock at BEGIN, where SQLite waits for it (busy_timeout). If it reads first and wants
+    // the lock later, SQLite may refuse at once with "database is locked". A `read` begins without the lock.
+    val db = open("sqlite", if (dbPath.isNotEmpty()) dbPath + (if ('?' in dbPath) "&" else "?") + "_txlock=immediate" else ":memory:")
     try {
         // one connection: SQLite locks, and an in-memory database lives in a single connection
         val connections = getenv("REALWORLD_CONNECTIONS")

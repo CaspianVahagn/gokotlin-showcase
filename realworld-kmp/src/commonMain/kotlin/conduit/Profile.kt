@@ -18,7 +18,7 @@ fun profileResponse(user: User, following: Boolean) =
 fun handleGetProfilesUsername(db: Database): Handler = guarded { r ->
     val username = r.pathValue("username")
     val viewerId = r.userId
-    val response = db.transaction {
+    val response = db.readTransaction {
         val user = getUserByUsername(username) ?: apiError(404, "profile not found")
         profileResponse(user, viewerId != null && isFollowing(viewerId, user.id))
     }

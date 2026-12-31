@@ -60,7 +60,7 @@ fun Application.conduit(db: Database, jwtSecret: String, version: String, log: L
             articleRoutes(db)
             commentRoutes(db)
             get("/tags") {
-                call.respond(TagsResponseBody(db.transaction { getAllTags() }))
+                call.respond(TagsResponseBody(db.readTransaction { getAllTags() }))
             }
         }
     }

@@ -38,7 +38,7 @@ fun handlePostArticlesSlugComments(db: Database): (ResponseWriter, Request) -> U
         val userId = r.userId ?: apiError(401, "unauthorized")
         val slug = r.pathValue("slug")
 
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.write(r.context()) { queries ->
             val article = queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             val comment = queries.createComment(request.comment!!.body, article.id, userId)
             val withAuthor = queries.getCommentWithAuthor(comment.id)
@@ -53,7 +53,7 @@ fun handleGetArticlesSlugComments(db: Database): (ResponseWriter, Request) -> Un
     guarded(w) {
         val slug = r.pathValue("slug")
         val userId = r.userId
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.read(r.context()) { queries ->
             queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             val comments = queries.getCommentsByArticleSlug(slug)
 
@@ -74,7 +74,7 @@ fun handleDeleteArticlesSlugCommentsID(db: Database): (ResponseWriter, Request) 
         val slug = r.pathValue("slug")
         val commentId = parseInt64(r.pathValue("id")) ?: apiError(400, "invalid comment ID")
         val userId = r.userId ?: apiError(401, "unauthorized")
-        db.transaction(r.context()) { queries ->
+        db.write(r.context()) { queries ->
             val article = queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             val comment = queries.getCommentById(commentId) ?: apiError(404, "comment not found")
             // a comment of another article is not found: the id alone must not reach it

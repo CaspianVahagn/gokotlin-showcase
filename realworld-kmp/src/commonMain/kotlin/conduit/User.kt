@@ -107,7 +107,7 @@ fun handlePostUsersLogin(db: Database, jwtSecret: String): Handler = guarded { r
     if (errs.isNotEmpty()) throw ApiException(422, errs)
     val fields = request.user
 
-    val user = db.transaction { getUserByEmail(fields.email) }
+    val user = db.readTransaction { getUserByEmail(fields.email) }
     // plain text comparison, as upstream
     if (user == null || user.password != fields.password) apiError(401, "invalid credentials")
     json(userResponse(user, generateToken(user.id, user.username, jwtSecret)))
@@ -117,7 +117,7 @@ fun handlePostUsersLogin(db: Database, jwtSecret: String): Handler = guarded { r
 
 fun handleGetUser(db: Database, jwtSecret: String): Handler = guarded { r ->
     val userId = r.userId ?: apiError(401, "unauthorized")
-    val user = db.transaction { getUserById(userId) } ?: apiError(401, "user not found")
+    val user = db.readTransaction { getUserById(userId) } ?: apiError(401, "user not found")
     json(userResponse(user, generateToken(user.id, user.username, jwtSecret)))
 }
 

@@ -9,9 +9,9 @@ import gokotlin.GoTags
 import gokotlin.http.json
 import gokotlin.json.jsonDecoder
 import gokotlin.sql.isNoRows
-import gokotlin.sql.transaction
 import go.context.withValue
-import sqlite.Queries
+import sqlite.read
+import sqlite.write
 
 /** The key of the signed-in user's id in the request context (upstream: `type contextKey string`). */
 object UserIDKey
@@ -99,8 +99,7 @@ fun handlePostUsers(db: DB, jwtSecret: String): (ResponseWriter, Request) -> Uni
         if (errs.isNotEmpty()) throw ApiException(422, errs)
         val fields = request.user!!
 
-        val user = db.transaction(r.context()) {
-            val queries = Queries(this, r.context())
+        val user = db.write(r.context()) { queries ->
             if (queries.getUserByEmail(fields.email) != null) apiError(409, "user with email ${fields.email} already exists")
             queries.createUser(fields.username, fields.email, fields.password)
         }
@@ -131,7 +130,7 @@ fun handlePostUsersLogin(db: DB, jwtSecret: String): (ResponseWriter, Request) -
         if (errs.isNotEmpty()) throw ApiException(422, errs)
         val fields = request.user!!
 
-        val user = db.transaction(r.context()) { Queries(this, r.context()).getUserByEmail(fields.email) }
+        val user = db.read(r.context()) { it.getUserByEmail(fields.email) }
         // plain text comparison, as upstream
         if (user == null || user.password != fields.password) apiError(401, "invalid credentials")
         encodeResponse(200, userResponse(user, generateToken(user.id, user.username, jwtSecret)), w)
@@ -143,7 +142,7 @@ fun handlePostUsersLogin(db: DB, jwtSecret: String): (ResponseWriter, Request) -
 fun handleGetUser(db: DB, jwtSecret: String): (ResponseWriter, Request) -> Unit = { w, r ->
     guarded(w) {
         val userId = r.userId ?: apiError(401, "unauthorized")
-        val user = db.transaction(r.context()) { Queries(this, r.context()).getUserById(userId) } ?: apiError(401, "user not found")
+        val user = db.read(r.context()) { it.getUserById(userId) } ?: apiError(401, "user not found")
         encodeResponse(200, userResponse(user, generateToken(user.id, user.username, jwtSecret)), w)
     }
 }
@@ -167,8 +166,8 @@ fun handlePutUser(db: DB, jwtSecret: String): (ResponseWriter, Request) -> Unit 
         val fields = request.user ?: UserPutFields()
 
         // an empty field keeps the stored value (COALESCE)
-        val user = db.transaction(r.context()) {
-            Queries(this, r.context()).updateUser(userId, fields.email.orNull(), fields.username.orNull(), fields.password.orNull(), fields.bio.orNull(), fields.image.orNull())
+        val user = db.write(r.context()) {
+            it.updateUser(userId, fields.email.orNull(), fields.username.orNull(), fields.password.orNull(), fields.bio.orNull(), fields.image.orNull())
         }
         encodeResponse(200, userResponse(user, generateToken(user.id, user.username, jwtSecret)), w)
     }

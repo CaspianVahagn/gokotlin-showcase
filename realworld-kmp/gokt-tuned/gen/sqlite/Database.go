@@ -49,87 +49,104 @@ func NewDatabase(db *sql.DB, workers int) *Database {
 	return d
 }
 
-//line ../../src/main/kotlin/sqlite/Database.kt:26:1
+//line ../../src/main/kotlin/sqlite/Database.kt:28:1
+
+// Runs [block] in a transaction that may write. It takes the write lock at once: SQLite waits for it there, but may refuse a transaction that has
+// read before with "database is locked".
+func Database_write[T any](d *Database, ctx context.Context, block func(*Queries) T) T {
+//line ../../src/main/kotlin/sqlite/Database.kt:31:95
+	return database_run(d, ctx, "BEGIN IMMEDIATE", block)
+}
+
+//line ../../src/main/kotlin/sqlite/Database.kt:32:1
+
+// Runs [block], which only reads, in a transaction; it waits for no writer.
+func Database_read[T any](d *Database, ctx context.Context, block func(*Queries) T) T {
+//line ../../src/main/kotlin/sqlite/Database.kt:34:84
+	return database_run(d, ctx, "BEGIN", block)
+}
+
+//line ../../src/main/kotlin/sqlite/Database.kt:35:1
 
 // Runs [block] in a transaction and returns its result, or throws what it throws. A request whose client leaves while it waits gives up its place.
-func Database_transaction[T any](d *Database, ctx context.Context, block func(*Queries) T) T {
+func database_run[T any](d *Database, ctx context.Context, begin string, block func(*Queries) T) T {
 	if d.workers == 0 {
 		conn := rt.NonNil(rt.Must(d.db.Conn(ctx)), "sql.DB.Conn")
 		var _t1 T
-//line ../../src/main/kotlin/sqlite/Database.kt:31:13
+//line ../../src/main/kotlin/sqlite/Database.kt:40:13
 		func() {
-//line ../../src/main/kotlin/sqlite/Database.kt:31:13
+//line ../../src/main/kotlin/sqlite/Database.kt:40:13
 			defer func() {
-//line ../../src/main/kotlin/sqlite/Database.kt:34:22
+//line ../../src/main/kotlin/sqlite/Database.kt:43:22
 				rt.Check(conn.Close())
-//line ../../src/main/kotlin/sqlite/Database.kt:31:13
+//line ../../src/main/kotlin/sqlite/Database.kt:40:13
 			}()
-			_t1 = database_execute(d, conn, block)
-//line ../../src/main/kotlin/sqlite/Database.kt:31:13
+			_t1 = database_execute(d, conn, begin, block)
+//line ../../src/main/kotlin/sqlite/Database.kt:40:13
 		}()
 		return _t1
 	}
-//line ../../src/main/kotlin/sqlite/Database.kt:37:9
+//line ../../src/main/kotlin/sqlite/Database.kt:46:9
 	done := make(chan *rt.Result[T], 1)
 	job := func(conn *sql.Conn) {
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
 		var _t2 *rt.Result[T]
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
 		func() {
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
 			defer func() {
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
 				if _t3 := recover(); _t3 != nil {
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
 					switch e := rt.ToThrowable(_t3).(type) {
 					case rt.Throwable:
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
 						_t2 = rt.ResultFailure[T](e)
 					}
 				}
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
 			}()
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
-			_t2 = rt.ResultSuccess[T](database_execute(d, conn, block))
-//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
+			_t2 = rt.ResultSuccess[T](database_execute(d, conn, begin, block))
+//line ../../src/main/kotlin/sqlite/Database.kt:47:45
 		}()
-//line ../../src/main/kotlin/sqlite/Database.kt:38:40
+//line ../../src/main/kotlin/sqlite/Database.kt:47:40
 		done <- _t2
 	}
-//line ../../src/main/kotlin/sqlite/Database.kt:39:9
+//line ../../src/main/kotlin/sqlite/Database.kt:48:9
 	select {
 	case d.jobs <- job:
 	case <-ctx.Done():
-//line ../../src/main/kotlin/sqlite/Database.kt:41:27
+//line ../../src/main/kotlin/sqlite/Database.kt:50:27
 		panic(rt.NotNil(rt.WrapError(ctx.Err())))
 	}
 	_t2 := <-done
-//line ../../src/main/kotlin/sqlite/Database.kt:43:31
+//line ../../src/main/kotlin/sqlite/Database.kt:52:31
 	if _t2.IsFailure() {
-//line ../../src/main/kotlin/sqlite/Database.kt:43:31
+//line ../../src/main/kotlin/sqlite/Database.kt:52:31
 		panic(_t2.Exception())
 	}
-//line ../../src/main/kotlin/sqlite/Database.kt:43:9
+//line ../../src/main/kotlin/sqlite/Database.kt:52:9
 	return _t2.Value()
 }
 
-//line ../../src/main/kotlin/sqlite/Database.kt:47:1
+//line ../../src/main/kotlin/sqlite/Database.kt:56:1
 
 // BEGIN and COMMIT as statements, and a context that is never cancelled. A `Tx` always has a context that can be cancelled: database/sql then starts a
 // goroutine for the transaction and one for every result, and modernc.org/sqlite one for every statement. So a transaction that has begun is
 // finished when its client leaves; that takes a few milliseconds at most here.
-func database_execute[T any](d *Database, conn *sql.Conn, block func(*Queries) T) T {
+func database_execute[T any](d *Database, conn *sql.Conn, begin string, block func(*Queries) T) T {
 	ctx := context.Background()
-	rt.Must(conn.ExecContext(ctx, "BEGIN"))
+	rt.Must(conn.ExecContext(ctx, begin))
 	committed := false
 	defer func() {
 		// the error is dropped: SQLite may have rolled back itself
-//line ../../src/main/kotlin/sqlite/Database.kt:62:17
+//line ../../src/main/kotlin/sqlite/Database.kt:71:17
 		if !committed {
-//line ../../src/main/kotlin/sqlite/Database.kt:62:34
+//line ../../src/main/kotlin/sqlite/Database.kt:71:34
 			_, _ = conn.ExecContext(ctx, "ROLLBACK")
 		}
-//line ../../src/main/kotlin/sqlite/Database.kt:55:9
+//line ../../src/main/kotlin/sqlite/Database.kt:64:9
 	}()
 	result := block(NewQueries(conn, ctx))
 	rt.Must(conn.ExecContext(ctx, "COMMIT"))

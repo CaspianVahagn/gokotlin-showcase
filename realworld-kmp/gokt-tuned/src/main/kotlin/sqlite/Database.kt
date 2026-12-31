@@ -24,18 +24,27 @@ class Database(private val db: DB, private val workers: Int) {
         }
     }
 
+    /**
+     * Runs [block] in a transaction that may write. It takes the write lock at once: SQLite waits for it there, but may refuse a transaction that has
+     * read before with "database is locked".
+     */
+    fun <T> write(ctx: Context, block: (Queries) -> T): T = run(ctx, "BEGIN IMMEDIATE", block)
+
+    /** Runs [block], which only reads, in a transaction; it waits for no writer. */
+    fun <T> read(ctx: Context, block: (Queries) -> T): T = run(ctx, "BEGIN", block)
+
     /** Runs [block] in a transaction and returns its result, or throws what it throws. A request whose client leaves while it waits gives up its place. */
-    fun <T> transaction(ctx: Context, block: (Queries) -> T): T {
+    private fun <T> run(ctx: Context, begin: String, block: (Queries) -> T): T {
         if (workers == 0) {
             val conn = db.conn(ctx)
             try {
-                return execute(conn, block)
+                return execute(conn, begin, block)
             } finally {
                 conn.close()
             }
         }
         val done = Chan<Result<T>>(1)
-        val job = { conn: Conn -> done.send(runCatching { execute(conn, block) }) }
+        val job = { conn: Conn -> done.send(runCatching { execute(conn, begin, block) }) }
         select {
             onSend(jobs, job) {}
             onDone(ctx) { throw ctx.err()!! }
@@ -48,9 +57,9 @@ class Database(private val db: DB, private val workers: Int) {
      * goroutine for the transaction and one for every result, and modernc.org/sqlite one for every statement. So a transaction that has begun is
      * finished when its client leaves; that takes a few milliseconds at most here.
      */
-    private fun <T> execute(conn: Conn, block: (Queries) -> T): T {
+    private fun <T> execute(conn: Conn, begin: String, block: (Queries) -> T): T {
         val ctx = background()
-        conn.execContext(ctx, "BEGIN")
+        conn.execContext(ctx, begin)
         var committed = false
         try {
             val result = block(Queries(conn, ctx))

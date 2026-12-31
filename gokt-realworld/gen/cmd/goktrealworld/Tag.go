@@ -7,43 +7,30 @@ import (
 	"net/http"
 
 	"example.com/goktrealworld/gen/sqlite"
-	"github.com/CaspianVahagn/gokotlin/rt"
 )
 
-//line ../../../src/main/kotlin/Tag.kt:8:1
+//line ../../../src/main/kotlin/Tag.kt:7:1
 type TagsResponseBody struct {
 	Tags []string `json:"tags"`
 }
 
-//line ../../../src/main/kotlin/Tag.kt:9:23
+//line ../../../src/main/kotlin/Tag.kt:8:23
 func NewTagsResponseBody(tags []string) *TagsResponseBody {
-//line ../../../src/main/kotlin/Tag.kt:9:23
+//line ../../../src/main/kotlin/Tag.kt:8:23
 	return &TagsResponseBody{Tags: tags}
 }
 
-//line ../../../src/main/kotlin/Tag.kt:11:1
+//line ../../../src/main/kotlin/Tag.kt:10:1
 func HandleGetTags(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Tag.kt:16:2
+//line ../../../src/main/kotlin/Tag.kt:15:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Tag.kt:12:5
+//line ../../../src/main/kotlin/Tag.kt:11:5
 		Guarded(w, func() {
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Tag.kt:13:23
-			var _t1 []string
-//line ../../../src/main/kotlin/Tag.kt:13:23
-			func() {
-//line ../../../src/main/kotlin/Tag.kt:13:23
-				defer tx.Rollback()
-//line ../../../src/main/kotlin/Tag.kt:13:23
-				result := sqlite.NewQueries(tx, r.Context()).GetAllTags()
-//line ../../../src/main/kotlin/Tag.kt:13:23
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Tag.kt:13:23
-				_t1 = result
-//line ../../../src/main/kotlin/Tag.kt:13:23
-			}()
+			tags := sqlite.DB_read(db, r.Context(), func(it *sqlite.Queries) []string {
+//line ../../../src/main/kotlin/Tag.kt:12:58
+				return it.GetAllTags()
+			})
 //line ../../../src/main/kotlin/Tag.kt:13:9
-			tags := _t1
 			EncodeResponse(200, NewTagsResponseBody(tags), w)
 		})
 	}

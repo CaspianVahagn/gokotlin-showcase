@@ -9,6 +9,6 @@ import kotlinx.serialization.Serializable
 class TagsResponseBody(val tags: List<String>)
 
 fun handleGetTags(db: Database): Handler = guarded {
-    val tags = db.transaction { getAllTags() }
+    val tags = db.readTransaction { getAllTags() }
     json(TagsResponseBody(tags))
 }

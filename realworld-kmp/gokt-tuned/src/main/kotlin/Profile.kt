@@ -17,7 +17,7 @@ fun handleGetProfilesUsername(db: Database): (ResponseWriter, Request) -> Unit =
     guarded(w) {
         val username = r.pathValue("username")
         val viewerId = r.userId
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.read(r.context()) { queries ->
             val user = queries.getUserByUsername(username) ?: apiError(404, "profile not found")
             profileResponse(user, viewerId != null && queries.isFollowing(viewerId, user.id))
         }
@@ -29,7 +29,7 @@ fun handlePostProfilesUsernameFollow(db: Database): (ResponseWriter, Request) ->
     guarded(w) {
         val username = r.pathValue("username")
         val followerId = r.userId ?: apiError(401, "unauthorized")
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.write(r.context()) { queries ->
             val followed = queries.getUserByUsername(username) ?: apiError(404, "profile not found")
             if (followed.id == followerId) apiError(422, "cannot follow yourself")
             queries.createFollow(followerId, followed.id)
@@ -43,7 +43,7 @@ fun handleDeleteProfilesUsernameFollow(db: Database): (ResponseWriter, Request) 
     guarded(w) {
         val username = r.pathValue("username")
         val followerId = r.userId ?: apiError(401, "unauthorized")
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.write(r.context()) { queries ->
             val followed = queries.getUserByUsername(username) ?: apiError(404, "profile not found")
             if (followed.id == followerId) apiError(422, "cannot unfollow yourself")
             queries.deleteFollow(followerId, followed.id)

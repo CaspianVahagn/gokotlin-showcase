@@ -12,37 +12,26 @@ git diff --no-index -w gokt-realworld/src/main realworld-kmp/gokt-tuned/src/main
 
 | Part | Port | Tuned | What changed |
 |---|---|---|---|
-| **database access** | `db.transaction` of gokt's library, on `database/sql` | [Database.kt](src/main/kotlin/sqlite/Database.kt), 45 lines of code | **new file: changes 1 and 2** |
+| **database access** | [Transactions.kt](../../gokt-realworld/src/main/kotlin/sqlite/Transactions.kt): `read` and `write` on `database/sql` | [Database.kt](src/main/kotlin/sqlite/Database.kt), 47 lines of code: `read` and `write` | **new file: changes 1 and 2** |
 | **start** | [Main.kt](../../gokt-realworld/src/main/kotlin/Main.kt) | [Main.kt](src/main/kotlin/Main.kt#L80-L81) | **change 3**, and [creating the `Database`](src/main/kotlin/Main.kt#L95-L97) |
 | queries | [Queries.kt](../../gokt-realworld/src/main/kotlin/sqlite/Queries.kt) | [Queries.kt](src/main/kotlin/sqlite/Queries.kt) | `Conn` instead of `Tx`; the same SQL |
-| handlers | [Article](../../gokt-realworld/src/main/kotlin/Article.kt), [Comment](../../gokt-realworld/src/main/kotlin/Comment.kt), [Profile](../../gokt-realworld/src/main/kotlin/Profile.kt), [Tag](../../gokt-realworld/src/main/kotlin/Tag.kt), [User](../../gokt-realworld/src/main/kotlin/User.kt) | [Article](src/main/kotlin/Article.kt), [Comment](src/main/kotlin/Comment.kt), [Profile](src/main/kotlin/Profile.kt), [Tag](src/main/kotlin/Tag.kt), [User](src/main/kotlin/User.kt) | the type of `db`, and how a transaction gets its `Queries` |
+| handlers | [Article](../../gokt-realworld/src/main/kotlin/Article.kt), [Comment](../../gokt-realworld/src/main/kotlin/Comment.kt), [Profile](../../gokt-realworld/src/main/kotlin/Profile.kt), [Tag](../../gokt-realworld/src/main/kotlin/Tag.kt), [User](../../gokt-realworld/src/main/kotlin/User.kt) | [Article](src/main/kotlin/Article.kt), [Comment](src/main/kotlin/Comment.kt), [Profile](src/main/kotlin/Profile.kt), [Tag](src/main/kotlin/Tag.kt), [User](src/main/kotlin/User.kt) | only the type of `db` |
 | tokens (`auth/`) | | | nothing |
 
-All handlers change in the same way:
+The handlers read the same in both, `db.read(r.context()) { queries -> ... }` and `db.write(r.context()) { queries -> ... }`. Both begin a transaction that writes with `BEGIN IMMEDIATE`, and both finish a transaction that has begun.
 
-```kotlin
-// port
-val response = db.transaction(r.context()) {
-    val queries = Queries(this, r.context())
-    ...
-}
-
-// tuned
-val response = db.transaction(r.context()) { queries ->
-    ...
-}
-```
+> The numbers below were measured before two faults were fixed, see the [report](../report.md#two-faults-found-afterwards). In the measured port a client that left also cancelled its query, and both versions began every transaction with a plain `BEGIN`. They will be measured again.
 
 ## Change 1: no extra work for cancelling
 
-The port gives the context of the request to the transaction and to every query. When the client leaves, the query stops. To make that possible, `database/sql` starts a goroutine for each transaction and each result, and the SQLite driver one for each statement.
+For a transaction, `database/sql` starts a goroutine for the transaction and one for each result, so that both could be cancelled. The measured port also gave the context of the request to every query, for which the SQLite driver starts a goroutine for each statement. The port does not do that any more, so only the goroutines of `database/sql` are left as a difference.
 
-The tuned copy sends `BEGIN` and `COMMIT` itself, with a context that is never cancelled ([Database.kt, `execute`](src/main/kotlin/sqlite/Database.kt#L51-L64)):
+The tuned copy sends `BEGIN` and `COMMIT` itself, with a context that is never cancelled ([Database.kt, `execute`](src/main/kotlin/sqlite/Database.kt#L60-L73)):
 
 ```kotlin
-private fun <T> execute(conn: Conn, block: (Queries) -> T): T {
+private fun <T> execute(conn: Conn, begin: String, block: (Queries) -> T): T {
     val ctx = background()
-    conn.execContext(ctx, "BEGIN")
+    conn.execContext(ctx, begin)
     var committed = false
     try {
         val result = block(Queries(conn, ctx))
@@ -56,13 +45,13 @@ private fun <T> execute(conn: Conn, block: (Queries) -> T): T {
 }
 ```
 
-**In the Kotlin programs:** the same. [`Connection.transaction`](../src/commonMain/kotlin/conduit/sqlite/Database.kt) sends `BEGIN`, `COMMIT` and `ROLLBACK` as statements and never cancels.
+**In the Kotlin programs:** the same. [`Connection.transaction`](../src/commonMain/kotlin/conduit/sqlite/Database.kt) sends the `BEGIN`, `COMMIT` and `ROLLBACK` as statements and never cancels.
 
 ## Change 2: a queue for each connection
 
 In the port, each request takes the connection, uses it on its own goroutine and gives it back. The next request has to be woken first, often on another thread.
 
-In the tuned copy each connection belongs to one goroutine. The requests hand over their work and wait for the result ([Database.kt, `init`](src/main/kotlin/sqlite/Database.kt#L18-L25) and [`transaction`](src/main/kotlin/sqlite/Database.kt#L28-L44)):
+In the tuned copy each connection belongs to one goroutine. The requests hand over their work and wait for the result ([Database.kt, `init`](src/main/kotlin/sqlite/Database.kt#L18-L25) and [`run`](src/main/kotlin/sqlite/Database.kt#L37-L53)):
 
 ```kotlin
 private val jobs = Chan<(Conn) -> Unit>()
@@ -74,9 +63,9 @@ init {
     }
 }
 
-// in transaction():
+// in run(), which read and write call:
 val done = Chan<Result<T>>(1)
-val job = { conn: Conn -> done.send(runCatching { execute(conn, block) }) }
+val job = { conn: Conn -> done.send(runCatching { execute(conn, begin, block) }) }
 select {
     onSend(jobs, job) {}
     onDone(ctx) { throw ctx.err()!! }
@@ -84,7 +73,7 @@ select {
 return done.receive().getOrThrow()
 ```
 
-**In the Kotlin programs:** nothing like it. There, as in the port, a request waits for a free connection (with a `Semaphore`) and then runs its transaction itself, see [`Database.transaction`](../src/commonMain/kotlin/conduit/sqlite/Database.kt).
+**In the Kotlin programs:** nothing like it. There, as in the port, a request waits for a free connection (with a `Semaphore`) and then runs its transaction itself, see [`Database.run`](../src/commonMain/kotlin/conduit/sqlite/Database.kt).
 
 ## Change 3: garbage collection less often
 
@@ -123,10 +112,10 @@ To repeat the steps with the same program:
 
 | Change | Evens out a difference to the Kotlin programs? | What the user of the service notices |
 |---|---|---|
-| 1: cancelling | **yes**, they do not cancel either | a query that has begun is finished although the client has left; a few milliseconds at most here |
+| 1: cancelling | **yes**, they do not cancel either | nothing any more; before the fix the port stopped a query whose client had left |
 | 2: queue | **no**, it is an optimisation that they did not get | nothing; a request whose client leaves while it waits gives up its place |
 | 3: garbage collection | **partly**, their heaps are larger by default | about 12 MB more memory |
 
-So the port against the Kotlin programs compares services that nobody has tuned. gokt-tuned shows what is possible with a new file of 45 lines, small edits in the handlers and queries, and one setting. A queue in the Kotlin programs could make them faster too; that was not tried.
+So the port against the Kotlin programs compares services that nobody has tuned. gokt-tuned shows what is possible with a file of 47 lines, small edits in the queries, and one setting. A queue in the Kotlin programs could make them faster too; that was not tried.
 
 **What was checked:** gokt-tuned gives the same answers as the port to all measured requests, with one and with eight connections, and passes the same acceptance test with the same result, 26 of 27 cases and one documented difference. With Go's race detector the test reports no data race.

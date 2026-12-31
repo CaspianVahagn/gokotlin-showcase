@@ -13,15 +13,15 @@ import (
 	"github.com/CaspianVahagn/gokotlin/rt/strutil"
 )
 
-//line ../../../src/main/kotlin/Article.kt:13:7
+//line ../../../src/main/kotlin/Article.kt:14:7
 const ARTICLE_TIME = "2006-01-02T15:04:05.000Z"
 
 var notSlugChars = regexp.MustCompile("[^a-z0-9-]+")
 
-//line ../../../src/main/kotlin/Article.kt:16:9
+//line ../../../src/main/kotlin/Article.kt:17:9
 var dashRuns = regexp.MustCompile("-+")
 
-//line ../../../src/main/kotlin/Article.kt:17:1
+//line ../../../src/main/kotlin/Article.kt:18:1
 
 // `My Title!` becomes `my-title`: lowercase, spaces to hyphens, only `a-z`, `0-9` and `-`, no repeated or outer hyphens.
 func GenerateSlug(title string) string {
@@ -29,95 +29,95 @@ func GenerateSlug(title string) string {
 	return strings.Trim(dashRuns.ReplaceAllString(slug, "-"), string([]rune{'-'}))
 }
 
-//line ../../../src/main/kotlin/Article.kt:25:1
+//line ../../../src/main/kotlin/Article.kt:26:1
 
 // The integer that `fmt.Sscanf(s, "%d", &n)` reads: spaces, an optional sign, digits; text after the digits is ignored.
 // Null where Sscanf fails (no digits, a newline before them, more than 64 bits).
 func ParseInt64(s string) *int64 {
 	// Go counts U+0085 as a space
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 	var _t1 string
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 loop:
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 	for {
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 		text := s
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 		start := 0
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 		for _, it := range text {
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 			if !(it != '\n' && (strutil.IsWhitespace(it) || it == '\u0085')) {
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 				_t1 = text[start:]
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 				break loop
 			}
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 			start += strutil.RuneWidth(text, start)
 		}
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 		_t1 = ""
-//line ../../../src/main/kotlin/Article.kt:29:15
+//line ../../../src/main/kotlin/Article.kt:30:15
 		break
 	}
-//line ../../../src/main/kotlin/Article.kt:29:5
+//line ../../../src/main/kotlin/Article.kt:30:5
 	t := _t1
 	var i int
-//line ../../../src/main/kotlin/Article.kt:30:17
+//line ../../../src/main/kotlin/Article.kt:31:17
 	if strings.HasPrefix(t, string('+')) || strings.HasPrefix(t, string('-')) {
-//line ../../../src/main/kotlin/Article.kt:30:57
+//line ../../../src/main/kotlin/Article.kt:31:57
 		i = 1
 	} else {
-//line ../../../src/main/kotlin/Article.kt:30:64
+//line ../../../src/main/kotlin/Article.kt:31:64
 		i = 0
 	}
-//line ../../../src/main/kotlin/Article.kt:31:5
+//line ../../../src/main/kotlin/Article.kt:32:5
 	digits := i
 	for {
-//line ../../../src/main/kotlin/Article.kt:32:12
+//line ../../../src/main/kotlin/Article.kt:33:12
 		var _t2 bool
-//line ../../../src/main/kotlin/Article.kt:32:12
+//line ../../../src/main/kotlin/Article.kt:33:12
 		if i < len(t) {
-//line ../../../src/main/kotlin/Article.kt:32:28
+//line ../../../src/main/kotlin/Article.kt:33:28
 			_t3 := strutil.CharAt(t, i)
-//line ../../../src/main/kotlin/Article.kt:32:28
+//line ../../../src/main/kotlin/Article.kt:33:28
 			_t2 = _t3 >= '0' && _t3 <= '9'
 		} else {
-//line ../../../src/main/kotlin/Article.kt:32:28
+//line ../../../src/main/kotlin/Article.kt:33:28
 			_t2 = false
 		}
-//line ../../../src/main/kotlin/Article.kt:32:12
+//line ../../../src/main/kotlin/Article.kt:33:12
 		if !_t2 {
-//line ../../../src/main/kotlin/Article.kt:32:12
+//line ../../../src/main/kotlin/Article.kt:33:12
 			break
 		}
-//line ../../../src/main/kotlin/Article.kt:32:46
+//line ../../../src/main/kotlin/Article.kt:33:46
 		i++
 	}
-//line ../../../src/main/kotlin/Article.kt:33:9
+//line ../../../src/main/kotlin/Article.kt:34:9
 	if i == digits {
-//line ../../../src/main/kotlin/Article.kt:33:22
+//line ../../../src/main/kotlin/Article.kt:34:22
 		return nil
 	}
-//line ../../../src/main/kotlin/Article.kt:34:30
+//line ../../../src/main/kotlin/Article.kt:35:30
 	text := t[0:i]
-//line ../../../src/main/kotlin/Article.kt:34:30
+//line ../../../src/main/kotlin/Article.kt:35:30
 	var _t4 string
-//line ../../../src/main/kotlin/Article.kt:34:30
+//line ../../../src/main/kotlin/Article.kt:35:30
 	if strings.HasPrefix(text, "+") {
-//line ../../../src/main/kotlin/Article.kt:34:30
+//line ../../../src/main/kotlin/Article.kt:35:30
 		_t4 = text[len("+"):]
 	} else {
-//line ../../../src/main/kotlin/Article.kt:34:30
+//line ../../../src/main/kotlin/Article.kt:35:30
 		_t4 = text
 	}
-//line ../../../src/main/kotlin/Article.kt:34:5
+//line ../../../src/main/kotlin/Article.kt:35:5
 	return strutil.ParseInt64OrNil(_t4)
 }
 
-//line ../../../src/main/kotlin/Article.kt:39:1
+//line ../../../src/main/kotlin/Article.kt:40:1
 type AuthorProfile struct {
 	Username  string `json:"username"`
 	Bio       string `json:"bio"`
@@ -125,13 +125,13 @@ type AuthorProfile struct {
 	Following bool   `json:"following"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:40:20
+//line ../../../src/main/kotlin/Article.kt:41:20
 func NewAuthorProfile(username string, bio string, image string, following bool) *AuthorProfile {
-//line ../../../src/main/kotlin/Article.kt:40:20
+//line ../../../src/main/kotlin/Article.kt:41:20
 	return &AuthorProfile{Username: username, Bio: bio, Image: image, Following: following}
 }
 
-//line ../../../src/main/kotlin/Article.kt:42:1
+//line ../../../src/main/kotlin/Article.kt:43:1
 type ArticleResponse struct {
 	Slug           string         `json:"slug"`
 	Title          string         `json:"title"`
@@ -145,24 +145,24 @@ type ArticleResponse struct {
 	Author         *AuthorProfile `json:"author"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:43:22
+//line ../../../src/main/kotlin/Article.kt:44:22
 func NewArticleResponse(slug string, title string, description string, body string, tagList []string, createdAt string, updatedAt string, favorited bool, favoritesCount int64, author *AuthorProfile) *ArticleResponse {
-//line ../../../src/main/kotlin/Article.kt:43:22
+//line ../../../src/main/kotlin/Article.kt:44:22
 	return &ArticleResponse{Slug: slug, Title: title, Description: description, Body: body, TagList: tagList, CreatedAt: createdAt, UpdatedAt: updatedAt, Favorited: favorited, FavoritesCount: favoritesCount, Author: author}
 }
 
-//line ../../../src/main/kotlin/Article.kt:56:1
+//line ../../../src/main/kotlin/Article.kt:57:1
 type ArticleResponseBody struct {
 	Article *ArticleResponse `json:"article"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:57:26
+//line ../../../src/main/kotlin/Article.kt:58:26
 func NewArticleResponseBody(article *ArticleResponse) *ArticleResponseBody {
-//line ../../../src/main/kotlin/Article.kt:57:26
+//line ../../../src/main/kotlin/Article.kt:58:26
 	return &ArticleResponseBody{Article: article}
 }
 
-//line ../../../src/main/kotlin/Article.kt:59:1
+//line ../../../src/main/kotlin/Article.kt:60:1
 type ArticleListResponse struct {
 	Slug           string         `json:"slug"`
 	Title          string         `json:"title"`
@@ -175,57 +175,57 @@ type ArticleListResponse struct {
 	Author         *AuthorProfile `json:"author"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:60:26
+//line ../../../src/main/kotlin/Article.kt:61:26
 func NewArticleListResponse(slug string, title string, description string, tagList []string, createdAt string, updatedAt string, favorited bool, favoritesCount int64, author *AuthorProfile) *ArticleListResponse {
-//line ../../../src/main/kotlin/Article.kt:60:26
+//line ../../../src/main/kotlin/Article.kt:61:26
 	return &ArticleListResponse{Slug: slug, Title: title, Description: description, TagList: tagList, CreatedAt: createdAt, UpdatedAt: updatedAt, Favorited: favorited, FavoritesCount: favoritesCount, Author: author}
 }
 
-//line ../../../src/main/kotlin/Article.kt:72:1
+//line ../../../src/main/kotlin/Article.kt:73:1
 type ArticlesResponseBody struct {
 	Articles      []*ArticleListResponse `json:"articles"`
 	ArticlesCount int64                  `json:"articlesCount"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:73:27
+//line ../../../src/main/kotlin/Article.kt:74:27
 func NewArticlesResponseBody(articles []*ArticleListResponse, articlesCount int64) *ArticlesResponseBody {
-//line ../../../src/main/kotlin/Article.kt:73:27
+//line ../../../src/main/kotlin/Article.kt:74:27
 	return &ArticlesResponseBody{Articles: articles, ArticlesCount: articlesCount}
 }
 
-//line ../../../src/main/kotlin/Article.kt:75:1
+//line ../../../src/main/kotlin/Article.kt:76:1
 func ArticleRow_author(a *sqlite.ArticleRow, following bool) *AuthorProfile {
-//line ../../../src/main/kotlin/Article.kt:75:75
+//line ../../../src/main/kotlin/Article.kt:76:75
 	var _t1 string
-//line ../../../src/main/kotlin/Article.kt:75:75
+//line ../../../src/main/kotlin/Article.kt:76:75
 	if a.AuthorBio == nil {
-//line ../../../src/main/kotlin/Article.kt:75:88
+//line ../../../src/main/kotlin/Article.kt:76:88
 		_t1 = ""
 	} else {
-//line ../../../src/main/kotlin/Article.kt:75:75
+//line ../../../src/main/kotlin/Article.kt:76:75
 		_t1 = *a.AuthorBio
 	}
-//line ../../../src/main/kotlin/Article.kt:75:92
+//line ../../../src/main/kotlin/Article.kt:76:92
 	var _t2 string
-//line ../../../src/main/kotlin/Article.kt:75:92
+//line ../../../src/main/kotlin/Article.kt:76:92
 	if a.AuthorImage == nil {
-//line ../../../src/main/kotlin/Article.kt:75:107
+//line ../../../src/main/kotlin/Article.kt:76:107
 		_t2 = ""
 	} else {
-//line ../../../src/main/kotlin/Article.kt:75:92
+//line ../../../src/main/kotlin/Article.kt:76:92
 		_t2 = *a.AuthorImage
 	}
-//line ../../../src/main/kotlin/Article.kt:75:121
+//line ../../../src/main/kotlin/Article.kt:76:121
 	return NewAuthorProfile(a.AuthorUsername, _t1, _t2, following)
 }
 
-//line ../../../src/main/kotlin/Article.kt:77:1
+//line ../../../src/main/kotlin/Article.kt:78:1
 func ArticleRow_response(a *sqlite.ArticleRow, tags []string, favorited bool, favoritesCount int64, following bool) *ArticleResponseBody {
-//line ../../../src/main/kotlin/Article.kt:79:55
+//line ../../../src/main/kotlin/Article.kt:80:55
 	return NewArticleResponseBody(NewArticleResponse(a.Slug, a.Title, a.Description, a.Body, tags, a.CreatedAt.Format(ARTICLE_TIME), a.UpdatedAt.Format(ARTICLE_TIME), favorited, favoritesCount, ArticleRow_author(a, following)))
 }
 
-//line ../../../src/main/kotlin/Article.kt:83:1
+//line ../../../src/main/kotlin/Article.kt:84:1
 type articlePostRequest struct {
 	Title       string   `json:"title"`
 	Description string   `json:"description"`
@@ -233,15 +233,15 @@ type articlePostRequest struct {
 	TagList     []string `json:"tagList"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:84:33
+//line ../../../src/main/kotlin/Article.kt:85:33
 func newArticlePostRequest(title string, description string, body string, tagList []string) *articlePostRequest {
-//line ../../../src/main/kotlin/Article.kt:84:33
+//line ../../../src/main/kotlin/Article.kt:85:33
 	return &articlePostRequest{Title: title, Description: description, Body: body, TagList: tagList}
 }
 
-//line ../../../src/main/kotlin/Article.kt:83:1
+//line ../../../src/main/kotlin/Article.kt:84:1
 func init() {
-//line ../../../src/main/kotlin/Article.kt:83:1
+//line ../../../src/main/kotlin/Article.kt:84:1
 	rt.RegisterClassName(new(articlePostRequest), "ArticlePostRequest")
 }
 
@@ -249,77 +249,70 @@ type articlePostRequestBody struct {
 	Article *articlePostRequest `json:"article"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:87:37
+//line ../../../src/main/kotlin/Article.kt:88:37
 func newArticlePostRequestBody(article *articlePostRequest) *articlePostRequestBody {
-//line ../../../src/main/kotlin/Article.kt:87:37
+//line ../../../src/main/kotlin/Article.kt:88:37
 	return &articlePostRequestBody{Article: article}
 }
 
-//line ../../../src/main/kotlin/Article.kt:88:5
+//line ../../../src/main/kotlin/Article.kt:89:5
 func (a *articlePostRequestBody) Validate() []string {
 	a_ := a.Article
-//line ../../../src/main/kotlin/Article.kt:89:17
+//line ../../../src/main/kotlin/Article.kt:90:17
 	if a_ == nil {
-//line ../../../src/main/kotlin/Article.kt:89:28
+//line ../../../src/main/kotlin/Article.kt:90:28
 		a_ = newArticlePostRequest("", "", "", []string{})
 	}
-//line ../../../src/main/kotlin/Article.kt:90:16
+//line ../../../src/main/kotlin/Article.kt:91:16
 	list := []string{}
 	if len(a_.Title) == 0 {
-//line ../../../src/main/kotlin/Article.kt:91:36
+//line ../../../src/main/kotlin/Article.kt:92:36
 		list = append(list, "title is required")
 	}
-//line ../../../src/main/kotlin/Article.kt:92:17
+//line ../../../src/main/kotlin/Article.kt:93:17
 	if len(a_.Description) == 0 {
-//line ../../../src/main/kotlin/Article.kt:92:42
+//line ../../../src/main/kotlin/Article.kt:93:42
 		list = append(list, "description is required")
 	}
-//line ../../../src/main/kotlin/Article.kt:93:17
+//line ../../../src/main/kotlin/Article.kt:94:17
 	if len(a_.Body) == 0 {
-//line ../../../src/main/kotlin/Article.kt:93:35
+//line ../../../src/main/kotlin/Article.kt:94:35
 		list = append(list, "body is required")
 	}
-//line ../../../src/main/kotlin/Article.kt:90:9
+//line ../../../src/main/kotlin/Article.kt:91:9
 	return list
 }
 
-//line ../../../src/main/kotlin/Article.kt:86:1
+//line ../../../src/main/kotlin/Article.kt:87:1
 func init() {
-//line ../../../src/main/kotlin/Article.kt:86:1
+//line ../../../src/main/kotlin/Article.kt:87:1
 	rt.RegisterClassName(new(articlePostRequestBody), "ArticlePostRequestBody")
 }
 
-//line ../../../src/main/kotlin/Article.kt:98:1
+//line ../../../src/main/kotlin/Article.kt:99:1
 func HandlePostArticles(db *sql.DB) func(http.ResponseWriter, *http.Request) {
 //line ../../../src/main/kotlin/Article.kt:121:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:99:5
+//line ../../../src/main/kotlin/Article.kt:100:5
 		Guarded(w, func() {
 			request := Request_decodeBody(r, newArticlePostRequestBody(newArticlePostRequest("", "", "", []string{})))
 			errs := request.Validate()
 			if len(errs) > 0 {
-//line ../../../src/main/kotlin/Article.kt:102:32
+//line ../../../src/main/kotlin/Article.kt:103:32
 				panic(NewApiException(422, errs))
 			}
-//line ../../../src/main/kotlin/Article.kt:103:22
+//line ../../../src/main/kotlin/Article.kt:104:22
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/Article.kt:103:22
+//line ../../../src/main/kotlin/Article.kt:104:22
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Article.kt:103:34
+//line ../../../src/main/kotlin/Article.kt:104:34
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/Article.kt:103:9
+//line ../../../src/main/kotlin/Article.kt:104:9
 			userId := *_t1
 			fields := rt.NotNilPtr(request.Article)
-//line ../../../src/main/kotlin/Article.kt:106:27
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Article.kt:106:27
-			var _t2 *ArticleResponseBody
-//line ../../../src/main/kotlin/Article.kt:106:27
-			func() {
-//line ../../../src/main/kotlin/Article.kt:106:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+//line ../../../src/main/kotlin/Article.kt:107:9
+			response := sqlite.DB_write(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
 				article := queries.CreateArticle(GenerateSlug(fields.Title), fields.Title, fields.Description, fields.Body, userId)
 				for _, tagName := range fields.TagList {
 					tag := queries.GetOrCreateTag(tagName)
@@ -334,39 +327,31 @@ func HandlePostArticles(db *sql.DB) func(http.ResponseWriter, *http.Request) {
 //line ../../../src/main/kotlin/Article.kt:114:13
 				tags := queries.GetArticleTagsByArticleId(article.Id)
 //line ../../../src/main/kotlin/Article.kt:116:35
-				_t3 := article.CreatedAt.Format(ARTICLE_TIME)
+				_t1 := article.CreatedAt.Format(ARTICLE_TIME)
 //line ../../../src/main/kotlin/Article.kt:116:75
-				_t4 := article.UpdatedAt.Format(ARTICLE_TIME)
-				var _t5 string
+				_t2 := article.UpdatedAt.Format(ARTICLE_TIME)
+				var _t3 string
 //line ../../../src/main/kotlin/Article.kt:117:48
 				if author.Bio == nil {
 //line ../../../src/main/kotlin/Article.kt:117:62
-					_t5 = ""
+					_t3 = ""
 				} else {
 //line ../../../src/main/kotlin/Article.kt:117:55
-					_t5 = *author.Bio
+					_t3 = *author.Bio
 				}
 //line ../../../src/main/kotlin/Article.kt:117:66
-				var _t6 string
+				var _t4 string
 //line ../../../src/main/kotlin/Article.kt:117:66
 				if author.Image == nil {
 //line ../../../src/main/kotlin/Article.kt:117:82
-					_t6 = ""
+					_t4 = ""
 				} else {
 //line ../../../src/main/kotlin/Article.kt:117:73
-					_t6 = *author.Image
+					_t4 = *author.Image
 				}
-//line ../../../src/main/kotlin/Article.kt:106:27
-				result := NewArticleResponseBody(NewArticleResponse(article.Slug, article.Title, article.Description, article.Body, tags, _t3, _t4, false, 0, NewAuthorProfile(author.Username, _t5, _t6, false)))
-//line ../../../src/main/kotlin/Article.kt:106:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Article.kt:106:27
-				_t2 = result
-//line ../../../src/main/kotlin/Article.kt:106:27
-			}()
-//line ../../../src/main/kotlin/Article.kt:106:9
-			response := _t2
-//line ../../../src/main/kotlin/Article.kt:119:9
+//line ../../../src/main/kotlin/Article.kt:117:94
+				return NewArticleResponseBody(NewArticleResponse(article.Slug, article.Title, article.Description, article.Body, tags, _t1, _t2, false, 0, NewAuthorProfile(author.Username, _t3, _t4, false)))
+			})
 			EncodeResponse(201, response, w)
 		})
 	}
@@ -374,63 +359,47 @@ func HandlePostArticles(db *sql.DB) func(http.ResponseWriter, *http.Request) {
 
 //line ../../../src/main/kotlin/Article.kt:125:1
 func HandleGetArticlesSlug(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:140:2
+//line ../../../src/main/kotlin/Article.kt:139:2
 	return func(w http.ResponseWriter, r *http.Request) {
 //line ../../../src/main/kotlin/Article.kt:126:5
 		Guarded(w, func() {
 			slug := r.PathValue("slug")
 			userId := Request_getUserId(r)
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Article.kt:129:27
-			var _t1 *ArticleResponseBody
-//line ../../../src/main/kotlin/Article.kt:129:27
-			func() {
-//line ../../../src/main/kotlin/Article.kt:129:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+			response := sqlite.DB_read(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
 				article := queries.GetArticleBySlug(slug)
-//line ../../../src/main/kotlin/Article.kt:131:27
+//line ../../../src/main/kotlin/Article.kt:130:27
 				if article == nil {
-//line ../../../src/main/kotlin/Article.kt:131:61
+//line ../../../src/main/kotlin/Article.kt:130:61
 					ApiError(404, "article not found")
 				}
-//line ../../../src/main/kotlin/Article.kt:132:13
+//line ../../../src/main/kotlin/Article.kt:131:13
 				tags := queries.GetArticleTagsByArticleId(article.Id)
 				favoritesCount := queries.GetFavoritesCount(article.Id)
 				favorited := userId != nil && queries.IsFavorited(*userId, article.Id)
 				following := userId != nil && queries.IsFollowing(*userId, article.AuthorId)
-//line ../../../src/main/kotlin/Article.kt:129:27
-				result := ArticleRow_response(article, tags, favorited, favoritesCount, following)
-//line ../../../src/main/kotlin/Article.kt:129:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Article.kt:129:27
-				_t1 = result
-//line ../../../src/main/kotlin/Article.kt:129:27
-			}()
-//line ../../../src/main/kotlin/Article.kt:129:9
-			response := _t1
-//line ../../../src/main/kotlin/Article.kt:138:9
+				return ArticleRow_response(article, tags, favorited, favoritesCount, following)
+			})
 			EncodeResponse(200, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Article.kt:144:1
+//line ../../../src/main/kotlin/Article.kt:143:1
 type articlePutRequest struct {
 	Title       *string `json:"title"`
 	Description *string `json:"description"`
 	Body        *string `json:"body"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:145:32
+//line ../../../src/main/kotlin/Article.kt:144:32
 func newArticlePutRequest(title *string, description *string, body *string) *articlePutRequest {
-//line ../../../src/main/kotlin/Article.kt:145:32
+//line ../../../src/main/kotlin/Article.kt:144:32
 	return &articlePutRequest{Title: title, Description: description, Body: body}
 }
 
-//line ../../../src/main/kotlin/Article.kt:144:1
+//line ../../../src/main/kotlin/Article.kt:143:1
 func init() {
-//line ../../../src/main/kotlin/Article.kt:144:1
+//line ../../../src/main/kotlin/Article.kt:143:1
 	rt.RegisterClassName(new(articlePutRequest), "ArticlePutRequest")
 }
 
@@ -438,588 +407,518 @@ type articlePutRequestBody struct {
 	Article *articlePutRequest `json:"article"`
 }
 
-//line ../../../src/main/kotlin/Article.kt:148:36
+//line ../../../src/main/kotlin/Article.kt:147:36
 func newArticlePutRequestBody(article *articlePutRequest) *articlePutRequestBody {
-//line ../../../src/main/kotlin/Article.kt:148:36
+//line ../../../src/main/kotlin/Article.kt:147:36
 	return &articlePutRequestBody{Article: article}
 }
 
-//line ../../../src/main/kotlin/Article.kt:147:1
+//line ../../../src/main/kotlin/Article.kt:146:1
 func init() {
-//line ../../../src/main/kotlin/Article.kt:147:1
+//line ../../../src/main/kotlin/Article.kt:146:1
 	rt.RegisterClassName(new(articlePutRequestBody), "ArticlePutRequestBody")
 }
 
-//line ../../../src/main/kotlin/Article.kt:150:1
+//line ../../../src/main/kotlin/Article.kt:149:1
 func HandlePutArticlesSlug(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:173:2
+//line ../../../src/main/kotlin/Article.kt:171:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:151:5
+//line ../../../src/main/kotlin/Article.kt:150:5
 		Guarded(w, func() {
 			slug := r.PathValue("slug")
 			request := Request_decodeBody(r, newArticlePutRequestBody(newArticlePutRequest(nil, nil, nil)))
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/Article.kt:154:22
+//line ../../../src/main/kotlin/Article.kt:153:22
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Article.kt:154:34
+//line ../../../src/main/kotlin/Article.kt:153:34
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/Article.kt:154:9
+//line ../../../src/main/kotlin/Article.kt:153:9
 			userId := *_t1
 			fields := request.Article
-//line ../../../src/main/kotlin/Article.kt:155:22
+//line ../../../src/main/kotlin/Article.kt:154:22
 			if fields == nil {
-//line ../../../src/main/kotlin/Article.kt:155:41
+//line ../../../src/main/kotlin/Article.kt:154:41
 				fields = newArticlePutRequest(nil, nil, nil)
 			}
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Article.kt:157:27
-			var _t2 *ArticleResponseBody
-//line ../../../src/main/kotlin/Article.kt:157:27
-			func() {
-//line ../../../src/main/kotlin/Article.kt:157:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+			response := sqlite.DB_write(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
 				existing := queries.GetArticleBySlug(slug)
-//line ../../../src/main/kotlin/Article.kt:159:28
+//line ../../../src/main/kotlin/Article.kt:157:28
 				if existing == nil {
-//line ../../../src/main/kotlin/Article.kt:159:62
+//line ../../../src/main/kotlin/Article.kt:157:62
 					ApiError(404, "article not found")
 				}
-//line ../../../src/main/kotlin/Article.kt:160:17
+//line ../../../src/main/kotlin/Article.kt:158:17
 				if existing.AuthorId != userId {
-//line ../../../src/main/kotlin/Article.kt:160:46
+//line ../../../src/main/kotlin/Article.kt:158:46
 					ApiError(403, "not authorized to update this article")
 				}
 				// a new title also renews the slug
-				_t3 := fields.Title
-//line ../../../src/main/kotlin/Article.kt:163:76
-				var _t4 *string
-//line ../../../src/main/kotlin/Article.kt:163:76
-				if _t3 != nil {
-//line ../../../src/main/kotlin/Article.kt:163:82
-					_t4 = rt.Ptr(GenerateSlug(*_t3))
+				_t1 := fields.Title
+//line ../../../src/main/kotlin/Article.kt:161:76
+				var _t2 *string
+//line ../../../src/main/kotlin/Article.kt:161:76
+				if _t1 != nil {
+//line ../../../src/main/kotlin/Article.kt:161:82
+					_t2 = rt.Ptr(GenerateSlug(*_t1))
 				}
-//line ../../../src/main/kotlin/Article.kt:163:13
-				article := queries.UpdateArticle(existing.Id, _t4, fields.Title, fields.Description, fields.Body)
+//line ../../../src/main/kotlin/Article.kt:161:13
+				article := queries.UpdateArticle(existing.Id, _t2, fields.Title, fields.Description, fields.Body)
 				author := queries.GetUserById(userId)
-//line ../../../src/main/kotlin/Article.kt:164:26
+//line ../../../src/main/kotlin/Article.kt:162:26
 				if author == nil {
-//line ../../../src/main/kotlin/Article.kt:164:57
+//line ../../../src/main/kotlin/Article.kt:162:57
 					ApiError(500, "sql: no rows in result set")
 				}
-//line ../../../src/main/kotlin/Article.kt:165:13
+//line ../../../src/main/kotlin/Article.kt:163:13
 				tags := queries.GetArticleTagsByArticleId(article.Id)
 				favoritesCount := queries.GetFavoritesCount(article.Id)
-//line ../../../src/main/kotlin/Article.kt:168:35
-				_t5 := article.CreatedAt.Format(ARTICLE_TIME)
-//line ../../../src/main/kotlin/Article.kt:168:75
-				_t6 := article.UpdatedAt.Format(ARTICLE_TIME)
-				var _t7 string
-//line ../../../src/main/kotlin/Article.kt:169:48
+//line ../../../src/main/kotlin/Article.kt:166:35
+				_t3 := article.CreatedAt.Format(ARTICLE_TIME)
+//line ../../../src/main/kotlin/Article.kt:166:75
+				_t4 := article.UpdatedAt.Format(ARTICLE_TIME)
+				var _t5 string
+//line ../../../src/main/kotlin/Article.kt:167:48
 				if author.Bio == nil {
-//line ../../../src/main/kotlin/Article.kt:169:62
-					_t7 = ""
+//line ../../../src/main/kotlin/Article.kt:167:62
+					_t5 = ""
 				} else {
-//line ../../../src/main/kotlin/Article.kt:169:55
-					_t7 = *author.Bio
+//line ../../../src/main/kotlin/Article.kt:167:55
+					_t5 = *author.Bio
 				}
-//line ../../../src/main/kotlin/Article.kt:169:66
-				var _t8 string
-//line ../../../src/main/kotlin/Article.kt:169:66
+//line ../../../src/main/kotlin/Article.kt:167:66
+				var _t6 string
+//line ../../../src/main/kotlin/Article.kt:167:66
 				if author.Image == nil {
-//line ../../../src/main/kotlin/Article.kt:169:82
-					_t8 = ""
+//line ../../../src/main/kotlin/Article.kt:167:82
+					_t6 = ""
 				} else {
-//line ../../../src/main/kotlin/Article.kt:169:73
-					_t8 = *author.Image
+//line ../../../src/main/kotlin/Article.kt:167:73
+					_t6 = *author.Image
 				}
-//line ../../../src/main/kotlin/Article.kt:157:27
-				result := NewArticleResponseBody(NewArticleResponse(article.Slug, article.Title, article.Description, article.Body, tags, _t5, _t6, false, favoritesCount, NewAuthorProfile(author.Username, _t7, _t8, false)))
-//line ../../../src/main/kotlin/Article.kt:157:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Article.kt:157:27
-				_t2 = result
-//line ../../../src/main/kotlin/Article.kt:157:27
-			}()
-//line ../../../src/main/kotlin/Article.kt:157:9
-			response := _t2
-//line ../../../src/main/kotlin/Article.kt:171:9
+//line ../../../src/main/kotlin/Article.kt:167:94
+				return NewArticleResponseBody(NewArticleResponse(article.Slug, article.Title, article.Description, article.Body, tags, _t3, _t4, false, favoritesCount, NewAuthorProfile(author.Username, _t5, _t6, false)))
+			})
 			EncodeResponse(200, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Article.kt:177:1
+//line ../../../src/main/kotlin/Article.kt:175:1
 func HandleDeleteArticlesSlug(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:189:2
+//line ../../../src/main/kotlin/Article.kt:186:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:178:5
+//line ../../../src/main/kotlin/Article.kt:176:5
 		Guarded(w, func() {
 			slug := r.PathValue("slug")
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/Article.kt:180:22
+//line ../../../src/main/kotlin/Article.kt:178:22
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Article.kt:180:34
+//line ../../../src/main/kotlin/Article.kt:178:34
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/Article.kt:180:9
+//line ../../../src/main/kotlin/Article.kt:178:9
 			userId := *_t1
-			{
-//line ../../../src/main/kotlin/Article.kt:181:12
-				tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Article.kt:181:12
-				func() {
-//line ../../../src/main/kotlin/Article.kt:181:12
-					defer tx.Rollback()
-					queries := sqlite.NewQueries(tx, r.Context())
-					article := queries.GetArticleBySlug(slug)
-//line ../../../src/main/kotlin/Article.kt:183:27
-					if article == nil {
-//line ../../../src/main/kotlin/Article.kt:183:61
-						ApiError(404, "article not found")
-					}
-//line ../../../src/main/kotlin/Article.kt:184:17
-					if article.AuthorId != userId {
-//line ../../../src/main/kotlin/Article.kt:184:45
-						ApiError(403, "not authorized to delete this article")
-					}
-//line ../../../src/main/kotlin/Article.kt:185:21
-					queries.DeleteArticle(article.Id)
-//line ../../../src/main/kotlin/Article.kt:181:12
-					rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Article.kt:181:12
-				}()
-			}
-//line ../../../src/main/kotlin/Article.kt:187:11
+			sqlite.DB_write[struct{}](db, r.Context(), func(queries *sqlite.Queries) struct{} {
+				article := queries.GetArticleBySlug(slug)
+//line ../../../src/main/kotlin/Article.kt:180:27
+				if article == nil {
+//line ../../../src/main/kotlin/Article.kt:180:61
+					ApiError(404, "article not found")
+				}
+//line ../../../src/main/kotlin/Article.kt:181:17
+				if article.AuthorId != userId {
+//line ../../../src/main/kotlin/Article.kt:181:45
+					ApiError(403, "not authorized to delete this article")
+				}
+//line ../../../src/main/kotlin/Article.kt:182:21
+				queries.DeleteArticle(article.Id)
+//line ../../../src/main/kotlin/Article.kt:179:31
+				return struct{}{}
+			})
+//line ../../../src/main/kotlin/Article.kt:184:11
 			w.WriteHeader(200)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Article.kt:192:1
+//line ../../../src/main/kotlin/Article.kt:189:1
 
 // `limit` and `offset` of the query: a value that does not parse or is out of range (limit < 1, offset < 0) keeps the default.
 func request_page(r *http.Request) (int64, int64) {
 	q := rt.NonNil(r.URL, "http.Request.URL").Query()
-//line ../../../src/main/kotlin/Article.kt:195:17
+//line ../../../src/main/kotlin/Article.kt:192:17
 	var _t1 *string
-//line ../../../src/main/kotlin/Article.kt:195:17
+//line ../../../src/main/kotlin/Article.kt:192:17
 	if q.Has("limit") {
-//line ../../../src/main/kotlin/Article.kt:195:17
+//line ../../../src/main/kotlin/Article.kt:192:17
 		_t1 = rt.Ptr(q.Get("limit"))
 	}
-//line ../../../src/main/kotlin/Article.kt:195:33
+//line ../../../src/main/kotlin/Article.kt:192:33
 	var _t2 *int64
-//line ../../../src/main/kotlin/Article.kt:195:33
+//line ../../../src/main/kotlin/Article.kt:192:33
 	if _t1 != nil {
-//line ../../../src/main/kotlin/Article.kt:195:39
+//line ../../../src/main/kotlin/Article.kt:192:39
 		_t2 = ParseInt64(*_t1)
 	}
-//line ../../../src/main/kotlin/Article.kt:195:57
+//line ../../../src/main/kotlin/Article.kt:192:57
 	var _t3 *int64
-//line ../../../src/main/kotlin/Article.kt:195:57
+//line ../../../src/main/kotlin/Article.kt:192:57
 	if _t2 != nil {
-//line ../../../src/main/kotlin/Article.kt:195:57
+//line ../../../src/main/kotlin/Article.kt:192:57
 		_t4 := *_t2
-//line ../../../src/main/kotlin/Article.kt:195:57
+//line ../../../src/main/kotlin/Article.kt:192:57
 		if _t4 > int64(0) {
-//line ../../../src/main/kotlin/Article.kt:195:57
+//line ../../../src/main/kotlin/Article.kt:192:57
 			_t3 = rt.Ptr(_t4)
 		} else {
-//line ../../../src/main/kotlin/Article.kt:195:57
+//line ../../../src/main/kotlin/Article.kt:192:57
 			_t3 = nil
 		}
 	}
-//line ../../../src/main/kotlin/Article.kt:195:5
+//line ../../../src/main/kotlin/Article.kt:192:5
 	var limit int64
-//line ../../../src/main/kotlin/Article.kt:195:17
+//line ../../../src/main/kotlin/Article.kt:192:17
 	if _t3 == nil {
-//line ../../../src/main/kotlin/Article.kt:195:78
+//line ../../../src/main/kotlin/Article.kt:192:78
 		limit = 20
 	} else {
-//line ../../../src/main/kotlin/Article.kt:195:17
+//line ../../../src/main/kotlin/Article.kt:192:17
 		limit = *_t3
 	}
-//line ../../../src/main/kotlin/Article.kt:196:18
+//line ../../../src/main/kotlin/Article.kt:193:18
 	q_1 := rt.NonNil(r.URL, "http.Request.URL").Query()
-//line ../../../src/main/kotlin/Article.kt:196:18
+//line ../../../src/main/kotlin/Article.kt:193:18
 	var _t5 *string
-//line ../../../src/main/kotlin/Article.kt:196:18
+//line ../../../src/main/kotlin/Article.kt:193:18
 	if q_1.Has("offset") {
-//line ../../../src/main/kotlin/Article.kt:196:18
+//line ../../../src/main/kotlin/Article.kt:193:18
 		_t5 = rt.Ptr(q_1.Get("offset"))
 	}
-//line ../../../src/main/kotlin/Article.kt:196:35
+//line ../../../src/main/kotlin/Article.kt:193:35
 	var _t6 *int64
-//line ../../../src/main/kotlin/Article.kt:196:35
+//line ../../../src/main/kotlin/Article.kt:193:35
 	if _t5 != nil {
-//line ../../../src/main/kotlin/Article.kt:196:41
+//line ../../../src/main/kotlin/Article.kt:193:41
 		_t6 = ParseInt64(*_t5)
 	}
-//line ../../../src/main/kotlin/Article.kt:196:59
+//line ../../../src/main/kotlin/Article.kt:193:59
 	var _t7 *int64
-//line ../../../src/main/kotlin/Article.kt:196:59
+//line ../../../src/main/kotlin/Article.kt:193:59
 	if _t6 != nil {
-//line ../../../src/main/kotlin/Article.kt:196:59
+//line ../../../src/main/kotlin/Article.kt:193:59
 		_t8 := *_t6
-//line ../../../src/main/kotlin/Article.kt:196:59
+//line ../../../src/main/kotlin/Article.kt:193:59
 		if _t8 >= int64(0) {
-//line ../../../src/main/kotlin/Article.kt:196:59
+//line ../../../src/main/kotlin/Article.kt:193:59
 			_t7 = rt.Ptr(_t8)
 		} else {
-//line ../../../src/main/kotlin/Article.kt:196:59
+//line ../../../src/main/kotlin/Article.kt:193:59
 			_t7 = nil
 		}
 	}
-//line ../../../src/main/kotlin/Article.kt:196:5
+//line ../../../src/main/kotlin/Article.kt:193:5
 	var offset int64
-//line ../../../src/main/kotlin/Article.kt:196:18
+//line ../../../src/main/kotlin/Article.kt:193:18
 	if _t7 == nil {
-//line ../../../src/main/kotlin/Article.kt:196:81
+//line ../../../src/main/kotlin/Article.kt:193:81
 		offset = 0
 	} else {
-//line ../../../src/main/kotlin/Article.kt:196:18
+//line ../../../src/main/kotlin/Article.kt:193:18
 		offset = *_t7
 	}
-//line ../../../src/main/kotlin/Article.kt:197:5
+//line ../../../src/main/kotlin/Article.kt:194:5
 	return limit, offset
 }
 
-//line ../../../src/main/kotlin/Article.kt:199:1
+//line ../../../src/main/kotlin/Article.kt:196:1
 
 // The articles of a page as the list shape: favorites, tags and (when [userId] is set) the favorited / following flags in batch queries.
 func queries_listResponse(q *sqlite.Queries, articles []*sqlite.ArticleRow, userId *int64, alwaysFollowing bool) []*ArticleListResponse {
 	articleIds := make([]int64, 0, len(articles))
-//line ../../../src/main/kotlin/Article.kt:202:31
+//line ../../../src/main/kotlin/Article.kt:199:31
 	for _, it := range articles {
-//line ../../../src/main/kotlin/Article.kt:202:31
+//line ../../../src/main/kotlin/Article.kt:199:31
 		articleIds = append(articleIds, it.Id)
 	}
-//line ../../../src/main/kotlin/Article.kt:203:5
+//line ../../../src/main/kotlin/Article.kt:200:5
 	favoritesMap := map[int64]int64{}
 	favoritedMap := map[int64]bool{}
 	followingMap := map[int64]bool{}
 	tagsMap := map[int64]*[]string{}
 	if len(articleIds) > 0 {
 		for _, fc := range q.GetFavoritesByArticleIds(articleIds) {
-//line ../../../src/main/kotlin/Article.kt:208:58
+//line ../../../src/main/kotlin/Article.kt:205:58
 			favoritesMap[fc.ArticleId] = fc.Count
 		}
-//line ../../../src/main/kotlin/Article.kt:209:13
+//line ../../../src/main/kotlin/Article.kt:206:13
 		if userId != nil {
 			for _, id := range q.CheckFavoritedByUser(*userId, articleIds) {
-//line ../../../src/main/kotlin/Article.kt:210:66
+//line ../../../src/main/kotlin/Article.kt:207:66
 				favoritedMap[id] = true
 			}
-//line ../../../src/main/kotlin/Article.kt:211:17
+//line ../../../src/main/kotlin/Article.kt:208:17
 			if !alwaysFollowing {
-//line ../../../src/main/kotlin/Article.kt:211:64
+//line ../../../src/main/kotlin/Article.kt:208:64
 				_t1 := *userId
-//line ../../../src/main/kotlin/Article.kt:211:81
+//line ../../../src/main/kotlin/Article.kt:208:81
 				result_1 := make([]int64, 0, len(articles))
-//line ../../../src/main/kotlin/Article.kt:211:81
+//line ../../../src/main/kotlin/Article.kt:208:81
 				for _, it := range articles {
-//line ../../../src/main/kotlin/Article.kt:211:81
+//line ../../../src/main/kotlin/Article.kt:208:81
 					result_1 = append(result_1, it.AuthorId)
 				}
-//line ../../../src/main/kotlin/Article.kt:211:46
+//line ../../../src/main/kotlin/Article.kt:208:46
 				_t2 := q.GetFollowingByIds(_t1, result_1)
-//line ../../../src/main/kotlin/Article.kt:211:35
+//line ../../../src/main/kotlin/Article.kt:208:35
 				for _, id := range _t2 {
-//line ../../../src/main/kotlin/Article.kt:211:103
+//line ../../../src/main/kotlin/Article.kt:208:103
 					followingMap[id] = true
 				}
 			}
 		}
-//line ../../../src/main/kotlin/Article.kt:213:9
+//line ../../../src/main/kotlin/Article.kt:210:9
 		for _, at := range q.GetArticleTagsByArticleIds(articleIds) {
-//line ../../../src/main/kotlin/Article.kt:213:68
+//line ../../../src/main/kotlin/Article.kt:210:68
 			if _, ok_3 := tagsMap[at.ArticleId]; !ok_3 {
-//line ../../../src/main/kotlin/Article.kt:213:68
+//line ../../../src/main/kotlin/Article.kt:210:68
 				tagsMap[at.ArticleId] = &[]string{}
 			}
-//line ../../../src/main/kotlin/Article.kt:213:68
+//line ../../../src/main/kotlin/Article.kt:210:68
 			_t3 := tagsMap[at.ArticleId]
-//line ../../../src/main/kotlin/Article.kt:213:111
+//line ../../../src/main/kotlin/Article.kt:210:111
 			*_t3 = append(*_t3, at.Name)
 		}
 	}
-//line ../../../src/main/kotlin/Article.kt:215:21
+//line ../../../src/main/kotlin/Article.kt:212:21
 	result_2 := make([]*ArticleListResponse, 0, len(articles))
-//line ../../../src/main/kotlin/Article.kt:215:21
+//line ../../../src/main/kotlin/Article.kt:212:21
 	for _, it := range articles {
 		_t4 := tagsMap[it.Id]
-//line ../../../src/main/kotlin/Article.kt:216:64
+//line ../../../src/main/kotlin/Article.kt:213:64
 		var _t5 []string
-//line ../../../src/main/kotlin/Article.kt:216:64
+//line ../../../src/main/kotlin/Article.kt:213:64
 		if _t4 == nil {
-//line ../../../src/main/kotlin/Article.kt:216:82
+//line ../../../src/main/kotlin/Article.kt:213:82
 			_t5 = []string{}
 		} else {
-//line ../../../src/main/kotlin/Article.kt:216:64
+//line ../../../src/main/kotlin/Article.kt:213:64
 			_t5 = *_t4
 		}
-//line ../../../src/main/kotlin/Article.kt:217:26
+//line ../../../src/main/kotlin/Article.kt:214:26
 		_t6 := it.CreatedAt.Format(ARTICLE_TIME)
-//line ../../../src/main/kotlin/Article.kt:217:61
+//line ../../../src/main/kotlin/Article.kt:214:61
 		_t7 := it.UpdatedAt.Format(ARTICLE_TIME)
 		_t8, ok := favoritedMap[it.Id]
-//line ../../../src/main/kotlin/Article.kt:218:13
+//line ../../../src/main/kotlin/Article.kt:215:13
 		var _t9 bool
-//line ../../../src/main/kotlin/Article.kt:218:13
+//line ../../../src/main/kotlin/Article.kt:215:13
 		if !ok {
-//line ../../../src/main/kotlin/Article.kt:218:36
+//line ../../../src/main/kotlin/Article.kt:215:36
 			_t9 = false
 		} else {
-//line ../../../src/main/kotlin/Article.kt:218:13
+//line ../../../src/main/kotlin/Article.kt:215:13
 			_t9 = _t8
 		}
-//line ../../../src/main/kotlin/Article.kt:218:43
+//line ../../../src/main/kotlin/Article.kt:215:43
 		_t10, ok_1 := favoritesMap[it.Id]
-//line ../../../src/main/kotlin/Article.kt:218:43
+//line ../../../src/main/kotlin/Article.kt:215:43
 		var _t11 int64
-//line ../../../src/main/kotlin/Article.kt:218:43
+//line ../../../src/main/kotlin/Article.kt:215:43
 		if !ok_1 {
-//line ../../../src/main/kotlin/Article.kt:218:66
+//line ../../../src/main/kotlin/Article.kt:215:66
 			_t11 = 0
 		} else {
-//line ../../../src/main/kotlin/Article.kt:218:43
+//line ../../../src/main/kotlin/Article.kt:215:43
 			_t11 = _t10
 		}
-//line ../../../src/main/kotlin/Article.kt:219:23
+//line ../../../src/main/kotlin/Article.kt:216:23
 		var _t12 bool
-//line ../../../src/main/kotlin/Article.kt:219:23
+//line ../../../src/main/kotlin/Article.kt:216:23
 		if alwaysFollowing {
-//line ../../../src/main/kotlin/Article.kt:219:23
+//line ../../../src/main/kotlin/Article.kt:216:23
 			_t12 = true
 		} else {
-//line ../../../src/main/kotlin/Article.kt:219:43
+//line ../../../src/main/kotlin/Article.kt:216:43
 			_t13, ok_2 := followingMap[it.AuthorId]
-//line ../../../src/main/kotlin/Article.kt:219:43
+//line ../../../src/main/kotlin/Article.kt:216:43
 			if !ok_2 {
-//line ../../../src/main/kotlin/Article.kt:219:72
+//line ../../../src/main/kotlin/Article.kt:216:72
 				_t12 = false
 			} else {
-//line ../../../src/main/kotlin/Article.kt:219:43
+//line ../../../src/main/kotlin/Article.kt:216:43
 				_t12 = _t13
 			}
 		}
-//line ../../../src/main/kotlin/Article.kt:215:21
+//line ../../../src/main/kotlin/Article.kt:212:21
 		result_2 = append(result_2, NewArticleListResponse(it.Slug, it.Title, it.Description, _t5, _t6, _t7, _t9, _t11, ArticleRow_author(it, _t12)))
 	}
-//line ../../../src/main/kotlin/Article.kt:215:5
+//line ../../../src/main/kotlin/Article.kt:212:5
 	return result_2
 }
 
-//line ../../../src/main/kotlin/Article.kt:223:1
+//line ../../../src/main/kotlin/Article.kt:220:1
 func HandleGetArticles(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:241:2
+//line ../../../src/main/kotlin/Article.kt:237:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:224:5
+//line ../../../src/main/kotlin/Article.kt:221:5
 		Guarded(w, func() {
 			limit, offset := request_page(r)
 			q := rt.NonNil(r.URL, "http.Request.URL").Query()
-//line ../../../src/main/kotlin/Article.kt:226:21
+//line ../../../src/main/kotlin/Article.kt:223:21
 			var _t1 *string
-//line ../../../src/main/kotlin/Article.kt:226:21
+//line ../../../src/main/kotlin/Article.kt:223:21
 			if q.Has("tag") {
-//line ../../../src/main/kotlin/Article.kt:226:21
+//line ../../../src/main/kotlin/Article.kt:223:21
 				_t1 = rt.Ptr(q.Get("tag"))
 			}
-//line ../../../src/main/kotlin/Article.kt:226:9
+//line ../../../src/main/kotlin/Article.kt:223:9
 			var tag string
-//line ../../../src/main/kotlin/Article.kt:226:19
+//line ../../../src/main/kotlin/Article.kt:223:19
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Article.kt:226:37
+//line ../../../src/main/kotlin/Article.kt:223:37
 				tag = ""
 			} else {
-//line ../../../src/main/kotlin/Article.kt:226:19
+//line ../../../src/main/kotlin/Article.kt:223:19
 				tag = *_t1
 			}
-//line ../../../src/main/kotlin/Article.kt:227:24
+//line ../../../src/main/kotlin/Article.kt:224:24
 			q_1 := rt.NonNil(r.URL, "http.Request.URL").Query()
-//line ../../../src/main/kotlin/Article.kt:227:24
+//line ../../../src/main/kotlin/Article.kt:224:24
 			var _t2 *string
-//line ../../../src/main/kotlin/Article.kt:227:24
+//line ../../../src/main/kotlin/Article.kt:224:24
 			if q_1.Has("author") {
-//line ../../../src/main/kotlin/Article.kt:227:24
+//line ../../../src/main/kotlin/Article.kt:224:24
 				_t2 = rt.Ptr(q_1.Get("author"))
 			}
-//line ../../../src/main/kotlin/Article.kt:227:9
+//line ../../../src/main/kotlin/Article.kt:224:9
 			var author string
-//line ../../../src/main/kotlin/Article.kt:227:22
+//line ../../../src/main/kotlin/Article.kt:224:22
 			if _t2 == nil {
-//line ../../../src/main/kotlin/Article.kt:227:43
+//line ../../../src/main/kotlin/Article.kt:224:43
 				author = ""
 			} else {
-//line ../../../src/main/kotlin/Article.kt:227:22
+//line ../../../src/main/kotlin/Article.kt:224:22
 				author = *_t2
 			}
-//line ../../../src/main/kotlin/Article.kt:228:27
+//line ../../../src/main/kotlin/Article.kt:225:27
 			q_2 := rt.NonNil(r.URL, "http.Request.URL").Query()
-//line ../../../src/main/kotlin/Article.kt:228:27
+//line ../../../src/main/kotlin/Article.kt:225:27
 			var _t3 *string
-//line ../../../src/main/kotlin/Article.kt:228:27
+//line ../../../src/main/kotlin/Article.kt:225:27
 			if q_2.Has("favorited") {
-//line ../../../src/main/kotlin/Article.kt:228:27
+//line ../../../src/main/kotlin/Article.kt:225:27
 				_t3 = rt.Ptr(q_2.Get("favorited"))
 			}
-//line ../../../src/main/kotlin/Article.kt:228:9
+//line ../../../src/main/kotlin/Article.kt:225:9
 			var favorited string
-//line ../../../src/main/kotlin/Article.kt:228:25
+//line ../../../src/main/kotlin/Article.kt:225:25
 			if _t3 == nil {
-//line ../../../src/main/kotlin/Article.kt:228:49
+//line ../../../src/main/kotlin/Article.kt:225:49
 				favorited = ""
 			} else {
-//line ../../../src/main/kotlin/Article.kt:228:25
+//line ../../../src/main/kotlin/Article.kt:225:25
 				favorited = *_t3
 			}
-//line ../../../src/main/kotlin/Article.kt:229:9
+//line ../../../src/main/kotlin/Article.kt:226:9
 			userId := Request_getUserId(r)
-//line ../../../src/main/kotlin/Article.kt:231:27
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Article.kt:231:27
-			var _t4 *ArticlesResponseBody
-//line ../../../src/main/kotlin/Article.kt:231:27
-			func() {
-//line ../../../src/main/kotlin/Article.kt:231:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+//line ../../../src/main/kotlin/Article.kt:228:9
+			response := sqlite.DB_read(db, r.Context(), func(queries *sqlite.Queries) *ArticlesResponseBody {
 				// sqlc cannot generate a dynamic WHERE: with a filter the query is built at run time
-//line ../../../src/main/kotlin/Article.kt:235:17
+//line ../../../src/main/kotlin/Article.kt:231:17
 				var articles []*sqlite.ArticleRow
-//line ../../../src/main/kotlin/Article.kt:235:17
+//line ../../../src/main/kotlin/Article.kt:231:17
 				var total int64
-//line ../../../src/main/kotlin/Article.kt:235:21
+//line ../../../src/main/kotlin/Article.kt:231:21
 				if len(tag) != 0 || len(author) != 0 || len(favorited) != 0 {
-//line ../../../src/main/kotlin/Article.kt:235:96
+//line ../../../src/main/kotlin/Article.kt:231:96
 					articles, total = queries.ListArticlesWithFilters(tag, author, favorited, limit, offset)
 				} else {
-//line ../../../src/main/kotlin/Article.kt:236:22
+//line ../../../src/main/kotlin/Article.kt:232:22
 					articles, total = queries.ListArticles(limit, offset), queries.CountArticles()
 				}
-//line ../../../src/main/kotlin/Article.kt:231:27
-				result := NewArticlesResponseBody(queries_listResponse(queries, articles, userId, false), total)
-//line ../../../src/main/kotlin/Article.kt:231:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Article.kt:231:27
-				_t4 = result
-//line ../../../src/main/kotlin/Article.kt:231:27
-			}()
-//line ../../../src/main/kotlin/Article.kt:231:9
-			response := _t4
-//line ../../../src/main/kotlin/Article.kt:239:9
+//line ../../../src/main/kotlin/Article.kt:233:87
+				return NewArticlesResponseBody(queries_listResponse(queries, articles, userId, false), total)
+			})
 			EncodeResponse(200, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Article.kt:243:1
+//line ../../../src/main/kotlin/Article.kt:239:1
 func HandleGetArticlesFeed(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:256:2
+//line ../../../src/main/kotlin/Article.kt:251:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:244:5
+//line ../../../src/main/kotlin/Article.kt:240:5
 		Guarded(w, func() {
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/Article.kt:245:22
+//line ../../../src/main/kotlin/Article.kt:241:22
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Article.kt:245:34
+//line ../../../src/main/kotlin/Article.kt:241:34
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/Article.kt:245:9
+//line ../../../src/main/kotlin/Article.kt:241:9
 			userId := *_t1
 			limit, offset := request_page(r)
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Article.kt:247:27
-			var _t2 *ArticlesResponseBody
-//line ../../../src/main/kotlin/Article.kt:247:27
-			func() {
-//line ../../../src/main/kotlin/Article.kt:247:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+			response := sqlite.DB_read(db, r.Context(), func(queries *sqlite.Queries) *ArticlesResponseBody {
 				articles := queries.ListArticlesFeed(userId, limit, offset)
 				total := queries.CountArticlesFeed(userId)
-//line ../../../src/main/kotlin/Article.kt:247:27
-				result := NewArticlesResponseBody(queries_listResponse(queries, articles, rt.Ptr(userId), true), total)
-//line ../../../src/main/kotlin/Article.kt:247:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Article.kt:247:27
-				_t2 = result
-//line ../../../src/main/kotlin/Article.kt:247:27
-			}()
-//line ../../../src/main/kotlin/Article.kt:247:9
-			response := _t2
-//line ../../../src/main/kotlin/Article.kt:254:9
+				// every author of the feed is followed
+				return NewArticlesResponseBody(queries_listResponse(queries, articles, rt.Ptr(userId), true), total)
+			})
 			EncodeResponse(200, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Article.kt:260:9
+//line ../../../src/main/kotlin/Article.kt:255:9
 func handleFavorite(db *sql.DB, favorite bool) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:274:2
+//line ../../../src/main/kotlin/Article.kt:268:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:261:5
+//line ../../../src/main/kotlin/Article.kt:256:5
 		Guarded(w, func() {
 			slug := r.PathValue("slug")
 			_t1 := Request_getUserId(r)
-//line ../../../src/main/kotlin/Article.kt:263:22
+//line ../../../src/main/kotlin/Article.kt:258:22
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Article.kt:263:34
+//line ../../../src/main/kotlin/Article.kt:258:34
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/Article.kt:263:9
+//line ../../../src/main/kotlin/Article.kt:258:9
 			userId := *_t1
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Article.kt:264:27
-			var _t2 *ArticleResponseBody
-//line ../../../src/main/kotlin/Article.kt:264:27
-			func() {
-//line ../../../src/main/kotlin/Article.kt:264:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+			response := sqlite.DB_write(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
 				article := queries.GetArticleBySlug(slug)
-//line ../../../src/main/kotlin/Article.kt:266:27
+//line ../../../src/main/kotlin/Article.kt:260:27
 				if article == nil {
-//line ../../../src/main/kotlin/Article.kt:266:61
+//line ../../../src/main/kotlin/Article.kt:260:61
 					ApiError(404, "article not found")
 				}
-//line ../../../src/main/kotlin/Article.kt:267:17
+//line ../../../src/main/kotlin/Article.kt:261:17
 				if favorite {
-//line ../../../src/main/kotlin/Article.kt:267:35
+//line ../../../src/main/kotlin/Article.kt:261:35
 					queries.CreateFavorite(userId, article.Id)
 				} else {
-//line ../../../src/main/kotlin/Article.kt:267:83
+//line ../../../src/main/kotlin/Article.kt:261:83
 					queries.DeleteFavorite(userId, article.Id)
 				}
-//line ../../../src/main/kotlin/Article.kt:268:13
+//line ../../../src/main/kotlin/Article.kt:262:13
 				tags := queries.GetArticleTagsByArticleId(article.Id)
 				favoritesCount := queries.GetFavoritesCount(article.Id)
-//line ../../../src/main/kotlin/Article.kt:264:27
-				result := ArticleRow_response(article, tags, favorite, favoritesCount, queries.IsFollowing(userId, article.AuthorId))
-//line ../../../src/main/kotlin/Article.kt:264:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Article.kt:264:27
-				_t2 = result
-//line ../../../src/main/kotlin/Article.kt:264:27
-			}()
-//line ../../../src/main/kotlin/Article.kt:264:9
-			response := _t2
-//line ../../../src/main/kotlin/Article.kt:272:9
+				return ArticleRow_response(article, tags, favorite, favoritesCount, queries.IsFollowing(userId, article.AuthorId))
+			})
 			EncodeResponse(200, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Article.kt:276:1
+//line ../../../src/main/kotlin/Article.kt:270:1
 func HandlePostArticlesSlugFavorite(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:276:70
+//line ../../../src/main/kotlin/Article.kt:270:70
 	return handleFavorite(db, true)
 }
 
-//line ../../../src/main/kotlin/Article.kt:278:1
+//line ../../../src/main/kotlin/Article.kt:272:1
 func HandleDeleteArticlesSlugFavorite(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Article.kt:278:73
+//line ../../../src/main/kotlin/Article.kt:272:73
 	return handleFavorite(db, false)
 }

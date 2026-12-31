@@ -311,7 +311,7 @@ func HandlePostArticles(db *sqlite.Database) func(http.ResponseWriter, *http.Req
 			userId := *_t1
 			fields := rt.NotNilPtr(request.Article)
 //line ../../../src/main/kotlin/Article.kt:105:9
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
+			response := sqlite.Database_write(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
 				article := queries.CreateArticle(GenerateSlug(fields.Title), fields.Title, fields.Description, fields.Body, userId)
 				for _, tagName := range fields.TagList {
 					tag := queries.GetOrCreateTag(tagName)
@@ -364,7 +364,7 @@ func HandleGetArticlesSlug(db *sqlite.Database) func(http.ResponseWriter, *http.
 		Guarded(w, func() {
 			slug := r.PathValue("slug")
 			userId := Request_getUserId(r)
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
+			response := sqlite.Database_read(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
 				article := queries.GetArticleBySlug(slug)
 //line ../../../src/main/kotlin/Article.kt:128:27
 				if article == nil {
@@ -440,7 +440,7 @@ func HandlePutArticlesSlug(db *sqlite.Database) func(http.ResponseWriter, *http.
 //line ../../../src/main/kotlin/Article.kt:152:41
 				fields = newArticlePutRequest(nil, nil, nil)
 			}
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
+			response := sqlite.Database_write(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
 				existing := queries.GetArticleBySlug(slug)
 //line ../../../src/main/kotlin/Article.kt:155:28
 				if existing == nil {
@@ -518,7 +518,7 @@ func HandleDeleteArticlesSlug(db *sqlite.Database) func(http.ResponseWriter, *ht
 			}
 //line ../../../src/main/kotlin/Article.kt:176:9
 			userId := *_t1
-			sqlite.Database_transaction[struct{}](db, r.Context(), func(queries *sqlite.Queries) struct{} {
+			sqlite.Database_write[struct{}](db, r.Context(), func(queries *sqlite.Queries) struct{} {
 				article := queries.GetArticleBySlug(slug)
 //line ../../../src/main/kotlin/Article.kt:178:27
 				if article == nil {
@@ -532,7 +532,7 @@ func HandleDeleteArticlesSlug(db *sqlite.Database) func(http.ResponseWriter, *ht
 				}
 //line ../../../src/main/kotlin/Article.kt:180:21
 				queries.DeleteArticle(article.Id)
-//line ../../../src/main/kotlin/Article.kt:177:37
+//line ../../../src/main/kotlin/Article.kt:177:31
 				return struct{}{}
 			})
 //line ../../../src/main/kotlin/Article.kt:182:11
@@ -822,7 +822,7 @@ func HandleGetArticles(db *sqlite.Database) func(http.ResponseWriter, *http.Requ
 //line ../../../src/main/kotlin/Article.kt:224:9
 			userId := Request_getUserId(r)
 //line ../../../src/main/kotlin/Article.kt:226:9
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ArticlesResponseBody {
+			response := sqlite.Database_read(db, r.Context(), func(queries *sqlite.Queries) *ArticlesResponseBody {
 				// sqlc cannot generate a dynamic WHERE: with a filter the query is built at run time
 //line ../../../src/main/kotlin/Article.kt:229:17
 				var articles []*sqlite.ArticleRow
@@ -859,7 +859,7 @@ func HandleGetArticlesFeed(db *sqlite.Database) func(http.ResponseWriter, *http.
 //line ../../../src/main/kotlin/Article.kt:239:9
 			userId := *_t1
 			limit, offset := request_page(r)
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ArticlesResponseBody {
+			response := sqlite.Database_read(db, r.Context(), func(queries *sqlite.Queries) *ArticlesResponseBody {
 				articles := queries.ListArticlesFeed(userId, limit, offset)
 				total := queries.CountArticlesFeed(userId)
 				// every author of the feed is followed
@@ -885,7 +885,7 @@ func handleFavorite(db *sqlite.Database, favorite bool) func(http.ResponseWriter
 			}
 //line ../../../src/main/kotlin/Article.kt:256:9
 			userId := *_t1
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
+			response := sqlite.Database_write(db, r.Context(), func(queries *sqlite.Queries) *ArticleResponseBody {
 				article := queries.GetArticleBySlug(slug)
 //line ../../../src/main/kotlin/Article.kt:258:27
 				if article == nil {

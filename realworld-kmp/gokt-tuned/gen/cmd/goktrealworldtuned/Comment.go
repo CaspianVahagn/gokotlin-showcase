@@ -151,7 +151,7 @@ func HandlePostArticlesSlugComments(db *sqlite.Database) func(http.ResponseWrite
 			userId := *_t1
 			slug := r.PathValue("slug")
 //line ../../../src/main/kotlin/Comment.kt:41:9
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *CommentResponseBody {
+			response := sqlite.Database_write(db, r.Context(), func(queries *sqlite.Queries) *CommentResponseBody {
 				article := queries.GetArticleBySlug(slug)
 //line ../../../src/main/kotlin/Comment.kt:42:27
 				if article == nil {
@@ -177,7 +177,7 @@ func HandleGetArticlesSlugComments(db *sqlite.Database) func(http.ResponseWriter
 		Guarded(w, func() {
 			slug := r.PathValue("slug")
 			userId := Request_getUserId(r)
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *CommentsResponseBody {
+			response := sqlite.Database_read(db, r.Context(), func(queries *sqlite.Queries) *CommentsResponseBody {
 				_t1 := queries.GetArticleBySlug(slug)
 //line ../../../src/main/kotlin/Comment.kt:57:13
 				if _t1 == nil {
@@ -262,7 +262,7 @@ func HandleDeleteArticlesSlugCommentsID(db *sqlite.Database) func(http.ResponseW
 			}
 //line ../../../src/main/kotlin/Comment.kt:76:9
 			userId := *_t2
-			sqlite.Database_transaction[struct{}](db, r.Context(), func(queries *sqlite.Queries) struct{} {
+			sqlite.Database_write[struct{}](db, r.Context(), func(queries *sqlite.Queries) struct{} {
 				article := queries.GetArticleBySlug(slug)
 //line ../../../src/main/kotlin/Comment.kt:78:27
 				if article == nil {
@@ -289,7 +289,7 @@ func HandleDeleteArticlesSlugCommentsID(db *sqlite.Database) func(http.ResponseW
 				}
 //line ../../../src/main/kotlin/Comment.kt:83:21
 				queries.DeleteComment(commentId)
-//line ../../../src/main/kotlin/Comment.kt:77:37
+//line ../../../src/main/kotlin/Comment.kt:77:31
 				return struct{}{}
 			})
 //line ../../../src/main/kotlin/Comment.kt:85:11

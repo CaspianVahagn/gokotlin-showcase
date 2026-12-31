@@ -32,7 +32,7 @@ Without blank lines, comments and tests, counted by `scripts/loc.sh` in each pro
 |---|---:|---:|---:|---:|---:|
 | goktmark | 9,594 | 12,250 | 0.78 | 14,151 | 1.16 |
 | gokt-1brc | 855 | 1,223 | 0.70 | 1,263 | 1.03 |
-| gokt-realworld | 1,097 | 2,044 | 0.54 | 2,286 | 1.12 |
+| gokt-realworld | 1,106 | 2,044 | 0.54 | 2,204 | 1.08 |
 | gokt-mqqt | 3,075 | 6,144 | 0.50 | 6,927 | 1.13 |
 | nats-gokt, shared features | 1,771 | 3,831 | 0.46 | 2,820 | 0.74 |
 | eva-absolute-monitor | 6,948 |  |  | 12,329 |  |

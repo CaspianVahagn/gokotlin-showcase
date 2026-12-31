@@ -66,7 +66,7 @@ func HandleGetProfilesUsername(db *sqlite.Database) func(http.ResponseWriter, *h
 		Guarded(w, func() {
 			username := r.PathValue("username")
 			viewerId := Request_getUserId(r)
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
+			response := sqlite.Database_read(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
 				user := queries.GetUserByUsername(username)
 //line ../../../src/main/kotlin/Profile.kt:21:24
 				if user == nil {
@@ -96,7 +96,7 @@ func HandlePostProfilesUsernameFollow(db *sqlite.Database) func(http.ResponseWri
 			}
 //line ../../../src/main/kotlin/Profile.kt:31:9
 			followerId := *_t1
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
+			response := sqlite.Database_write(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
 				followed := queries.GetUserByUsername(username)
 //line ../../../src/main/kotlin/Profile.kt:33:28
 				if followed == nil {
@@ -132,7 +132,7 @@ func HandleDeleteProfilesUsernameFollow(db *sqlite.Database) func(http.ResponseW
 			}
 //line ../../../src/main/kotlin/Profile.kt:45:9
 			followerId := *_t1
-			response := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
+			response := sqlite.Database_write(db, r.Context(), func(queries *sqlite.Queries) *ProfileGetResponseWrapper {
 				followed := queries.GetUserByUsername(username)
 //line ../../../src/main/kotlin/Profile.kt:47:28
 				if followed == nil {

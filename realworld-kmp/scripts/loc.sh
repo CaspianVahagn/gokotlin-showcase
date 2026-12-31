@@ -21,7 +21,7 @@ part() { local name=$1 g=$2 k=$3; row "$name" "$g" "$k"; gt=$((gt + g)); kt=$((k
 part "main, middleware, health, debug pages" "$(count $G/Main.kt)" "$(count $C/Main.kt $C/Health.kt)"
 for f in User Profile Article Comment Tag; do part "$f.kt" "$(count $G/$f.kt)" "$(count $C/$f.kt)"; done
 part "auth (JWT)" "$(count $G/auth/*.kt)" "$(count $C/auth/*.kt)"
-part "queries" "$(count $G/sqlite/Queries.kt)" "$(count $C/sqlite/Queries.kt)"
+part "queries, transactions" "$(count $G/sqlite/*.kt)" "$(count $C/sqlite/Queries.kt)"
 row "subtotal, the application" $gt $kt
 part "database access, driver errors" 0 "$(count $C/sqlite/Database.kt)"
 part "HTTP server, routing, URLs" 0 "$(count $C/http/*.kt)"

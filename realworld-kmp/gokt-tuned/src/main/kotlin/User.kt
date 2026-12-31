@@ -97,7 +97,7 @@ fun handlePostUsers(db: Database, jwtSecret: String): (ResponseWriter, Request) 
         if (errs.isNotEmpty()) throw ApiException(422, errs)
         val fields = request.user!!
 
-        val user = db.transaction(r.context()) { queries ->
+        val user = db.write(r.context()) { queries ->
             if (queries.getUserByEmail(fields.email) != null) apiError(409, "user with email ${fields.email} already exists")
             queries.createUser(fields.username, fields.email, fields.password)
         }
@@ -128,7 +128,7 @@ fun handlePostUsersLogin(db: Database, jwtSecret: String): (ResponseWriter, Requ
         if (errs.isNotEmpty()) throw ApiException(422, errs)
         val fields = request.user!!
 
-        val user = db.transaction(r.context()) { it.getUserByEmail(fields.email) }
+        val user = db.read(r.context()) { it.getUserByEmail(fields.email) }
         // plain text comparison, as upstream
         if (user == null || user.password != fields.password) apiError(401, "invalid credentials")
         encodeResponse(200, userResponse(user, generateToken(user.id, user.username, jwtSecret)), w)
@@ -140,7 +140,7 @@ fun handlePostUsersLogin(db: Database, jwtSecret: String): (ResponseWriter, Requ
 fun handleGetUser(db: Database, jwtSecret: String): (ResponseWriter, Request) -> Unit = { w, r ->
     guarded(w) {
         val userId = r.userId ?: apiError(401, "unauthorized")
-        val user = db.transaction(r.context()) { it.getUserById(userId) } ?: apiError(401, "user not found")
+        val user = db.read(r.context()) { it.getUserById(userId) } ?: apiError(401, "user not found")
         encodeResponse(200, userResponse(user, generateToken(user.id, user.username, jwtSecret)), w)
     }
 }
@@ -164,7 +164,7 @@ fun handlePutUser(db: Database, jwtSecret: String): (ResponseWriter, Request) ->
         val fields = request.user ?: UserPutFields()
 
         // an empty field keeps the stored value (COALESCE)
-        val user = db.transaction(r.context()) {
+        val user = db.write(r.context()) {
             it.updateUser(userId, fields.email.orNull(), fields.username.orNull(), fields.password.orNull(), fields.bio.orNull(), fields.image.orNull())
         }
         encodeResponse(200, userResponse(user, generateToken(user.id, user.username, jwtSecret)), w)

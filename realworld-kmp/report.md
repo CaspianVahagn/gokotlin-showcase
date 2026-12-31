@@ -13,6 +13,8 @@
 - **Memory under load:** gokt 21 to 27 MB, tuned 35 to 42, GraalVM 32 to 95, Kotlin/Native 95 to 138 and with Ktor up to 349, both jars about 400 to 470 (means, eight threads).
 - **Builds after a change:** the jar 4.0 s, gokt 5.6 s, GraalVM 40 s, Kotlin/Native 50 s.
 
+> **Two faults were fixed after this measurement**, see [Two faults found afterwards](#two-faults-found-afterwards). They touch how a transaction begins and what happens when a client leaves, in all versions. The numbers here are those of the code before the fixes and will be measured again, together with edits on eight connections, a jar with a small heap and the builds.
+
 ### The candidates
 
 All of them are the same service, written in Kotlin. They differ in what the compiler makes of it.
@@ -250,7 +252,7 @@ server.shutdown(10.seconds)
 
 ### Concurrency
 
-Go has a goroutine per connection and blocking calls. Here it is a coroutine per connection and suspending calls, so `Handler` is a `suspend` function type. SQLite calls block their thread in both. A client that goes away cancels its running query in gokt-realworld, through the request's context; here the query runs to its end.
+Go has a goroutine per connection and blocking calls. Here it is a coroutine per connection and suspending calls, so `Handler` is a `suspend` function type. SQLite calls block their thread in both. A client that goes away gives up its place in gokt-realworld while its request waits for a connection, through the request's context. A query that has begun runs to its end in both.
 
 ### Errors
 
@@ -282,7 +284,7 @@ The usual way to write this service in Kotlin: `src/ktor`, with routing, `Conten
 | 2 | one goroutine per connection runs all transactions; the requests queue for it | otherwise the connection goes from one waiting request to the next, and each time Go wakes a goroutine, often on another thread |
 | 3 | `GOGC=400` instead of 100 | the live heap is a few megabytes, so Go collects it all the time under load, and with several threads that holds up the one that has the connection |
 
-What it costs: about 12 MB more memory, 26 more lines, and a transaction that has begun is finished even if its client has left, as in the Kotlin programs. `REALWORLD_QUEUE=off` leaves out step 2 and `GOGC=100` step 3, which is how the steps were measured.
+What it costs: about 12 MB more memory, 28 more lines than the measured port, and a transaction that has begun is finished even if its client has left, as in the Kotlin programs. `REALWORLD_QUEUE=off` leaves out step 2 and `GOGC=100` step 3, which is how the steps were measured.
 
 Requests per second, eight threads, each step with the ones before it:
 
@@ -333,6 +335,29 @@ The light bar is the throughput with eight connections, the dark bar in front of
 - **With SQLite in C, gokt tuned reaches the jar:** 1.0 to 1.9 times its throughput with one connection, 0.8 to 1.2 times with eight, and 1.7 times when writing, with a twelfth of the memory. The price is a C compiler for the build and a program that depends on the C library. This variant exists only for the measurement; its database error messages are worded differently, so it passes 22 of the 27 acceptance cases.
 - **On one core the tuning brings only 5 to 10 %.** `GOGC=400` makes no difference there beyond 2 %. So what the port loses is not the work itself, but what happens between several threads while one of them has the connection.
 
+## Two faults found afterwards
+
+A reader's test showed both. [repro.py](../gokt-realworld/repro.py) in gokt-realworld repeats them, for any of the programs.
+
+**Edits failed with eight connections.** 16 clients change articles at the same time, 800 edits, of which some get a 500 with "database is locked":
+
+| Failed edits of 800, one run | before | after |
+|---|---:|---:|
+| gokt | 624 | 0 |
+| gokt tuned | 489 | 0 |
+| gokt, SQLite in C | 482 | 0 |
+| jar | 401 | 0 |
+| GraalVM | 374 | not built yet |
+| jar, Ktor | 350 | 0 |
+| Kotlin/Native, Ktor | 308 | not built yet |
+| Kotlin/Native | 157 | not built yet |
+
+How many fail depends on timing, so the numbers do not rank the programs. The cause is the design that all of them share, not a compiler: a transaction that reads first and writes later needs the write lock in the middle. If another one has written meanwhile, SQLite refuses at once, and `busy_timeout` does not help. Now a transaction that writes begins with `BEGIN IMMEDIATE` and waits for the lock at the start. Transactions that only read still begin with a plain `BEGIN`, as they would otherwise wait for each other.
+
+**The database in memory could be lost.** When a client left at a bad moment, every later request failed with "no such table: articles". The original Go program has this fault, and so had the port, with both SQLite drivers. A client that leaves cancels its query, and the driver interrupts SQLite. If the interrupt comes just as the query ends, `modernc.org/sqlite` 1.40.1 reports the connection as unusable and Go closes it, and a database in memory is gone with its only connection. With `modernc.org/sqlite`, the original lost its database in under a second in the hardest test, the port after 4 to 5 seconds. gokt tuned and the Kotlin programs never cancel a query and are not affected.
+
+Now the port does not cancel a transaction that has begun either. A request that still waits for a connection gives up its place when its client leaves. The original is unchanged.
+
 ## Lines of code
 
 This is the comparison with the hand-written server; for Ktor see [above](#the-version-with-ktor).
@@ -341,27 +366,27 @@ Without blank lines and comments, counted by `scripts/loc.sh`. Tests, the schema
 
 | Part | gokt-realworld | realworld-kmp |
 |---|---:|---:|
-| main, middleware, health, debug pages | 269 | 190 |
-| User.kt | 131 | 109 |
-| Profile.kt | 53 | 43 |
-| Article.kt | 224 | 208 |
-| Comment.kt | 78 | 68 |
-| Tag.kt | 14 | 11 |
+| main, middleware, health, debug pages | 268 | 190 |
+| User.kt | 130 | 109 |
+| Profile.kt | 50 | 43 |
+| Article.kt | 218 | 208 |
+| Comment.kt | 75 | 68 |
+| Tag.kt | 13 | 11 |
 | auth (JWT) | 24 | 96 |
-| queries | 304 | 204 |
-| **subtotal, the application** | 1,097 | 929 |
-| database access, driver errors |  | 149 |
+| queries, transactions | 328 | 204 |
+| **subtotal, the application** | 1,106 | 929 |
+| database access, driver errors |  | 151 |
 | HTTP server, routing, URLs |  | 620 |
 | JSON reading, errors, escapes |  | 296 |
 | flags, log, durations, quoting |  | 227 |
 | declarations of the platform parts |  | 13 |
 | `jvmMain` |  | 37 |
 | `linuxX64Main` with `signals.def` |  | 83 |
-| **total** | 1,097 | 2,354 |
+| **total** | 1,106 | 2,356 |
 
 The code of the application itself is shorter here, mostly because rows are read with less text. The JWT part is longer, as the library is missing.
 
-By source set, `commonMain` has 2,234 lines, `jvmMain` 37 and `linuxX64Main` 83. Counted apart:
+By source set, `commonMain` has 2,236 lines, `jvmMain` 37 and `linuxX64Main` 83. Counted apart:
 
 | | gokt-realworld | realworld-kmp |
 |---|---:|---:|
@@ -370,7 +395,7 @@ By source set, `commonMain` has 2,234 lines, `jvmMain` 37 and `linuxX64Main` 83.
 | scripts to build, test and clean | 11 | 58 |
 | GraalVM options and metadata, recorded by a tool |  | 158 |
 
-gokt-realworld also has 2,286 lines of generated Go in `gen/`. The unit tests here have 329 lines and cover only the parts written by hand; the tests of gokt-realworld were not ported.
+gokt-realworld also has 2,204 lines of generated Go in `gen/`. The unit tests here have 329 lines and cover only the parts written by hand; the tests of gokt-realworld were not ported.
 
 ## Third-party libraries
 
@@ -455,7 +480,7 @@ The documented difference is `hostile/wrong-type-of-the-user`, the same as in go
 
 The cases do not cover everything. A script also sent random connections with broken JSON, paths, headers, chunks and tokens to both sides and compared the answers with those of gokt-realworld: about 14,000 to the jar, 1,500 to the native program and 800 to the native image. It found several differences, which were fixed. These are known and remain:
 
-- When a client goes away, gokt-realworld cancels its query. This project finishes it.
+- When a client goes away while its request waits for a connection, gokt-realworld drops the request. This project finishes it.
 - gokt-realworld answers as soon as the first JSON value is complete or broken. This project reads the whole body first, so a client that stalls behind a complete value waits. With `Expect: 100-continue` and broken JSON, gokt-realworld may close the connection where this one keeps it.
 - Bytes in a path that are neither escaped nor valid UTF-8 come back as U+FFFD in the `Location` of a redirect.
 

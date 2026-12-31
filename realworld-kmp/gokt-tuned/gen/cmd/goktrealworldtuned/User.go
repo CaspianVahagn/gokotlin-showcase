@@ -330,7 +330,7 @@ func HandlePostUsers(db *sqlite.Database, jwtSecret string) func(http.ResponseWr
 //line ../../../src/main/kotlin/User.kt:98:9
 			fields := rt.NotNilPtr(request.User)
 //line ../../../src/main/kotlin/User.kt:100:9
-			user := sqlite.Database_transaction(db, r.Context(), func(queries *sqlite.Queries) *sqlite.User {
+			user := sqlite.Database_write(db, r.Context(), func(queries *sqlite.Queries) *sqlite.User {
 				if queries.GetUserByEmail(fields.Email) != nil {
 //line ../../../src/main/kotlin/User.kt:101:63
 					ApiError(409, "user with email "+fields.Email+" already exists")
@@ -410,8 +410,8 @@ func HandlePostUsersLogin(db *sqlite.Database, jwtSecret string) func(http.Respo
 //line ../../../src/main/kotlin/User.kt:129:9
 			fields := rt.NotNilPtr(request.User)
 //line ../../../src/main/kotlin/User.kt:131:9
-			user := sqlite.Database_transaction(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
-//line ../../../src/main/kotlin/User.kt:131:81
+			user := sqlite.Database_read(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
+//line ../../../src/main/kotlin/User.kt:131:74
 				return it.GetUserByEmail(fields.Email)
 			})
 			// plain text comparison, as upstream
@@ -440,13 +440,13 @@ func HandleGetUser(db *sqlite.Database, jwtSecret string) func(http.ResponseWrit
 			}
 //line ../../../src/main/kotlin/User.kt:142:9
 			userId := *_t1
-			user := sqlite.Database_transaction(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
-//line ../../../src/main/kotlin/User.kt:143:72
+			user := sqlite.Database_read(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
+//line ../../../src/main/kotlin/User.kt:143:65
 				return it.GetUserById(userId)
 			})
 //line ../../../src/main/kotlin/User.kt:143:20
 			if user == nil {
-//line ../../../src/main/kotlin/User.kt:143:78
+//line ../../../src/main/kotlin/User.kt:143:71
 				ApiError(401, "user not found")
 			}
 //line ../../../src/main/kotlin/User.kt:144:9
@@ -509,7 +509,7 @@ func HandlePutUser(db *sqlite.Database, jwtSecret string) func(http.ResponseWrit
 				fields = NewUserPutFields("", "", "", "", "")
 			}
 			// an empty field keeps the stored value (COALESCE)
-			user := sqlite.Database_transaction(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
+			user := sqlite.Database_write(db, r.Context(), func(it *sqlite.Queries) *sqlite.User {
 				return it.UpdateUser(userId, String_orNull(fields.Email), String_orNull(fields.Username), String_orNull(fields.Password), String_orNull(fields.Bio), String_orNull(fields.Image))
 			})
 			EncodeResponse(200, UserResponse(user, auth.GenerateToken(user.Id, user.Username, jwtSecret)), w)

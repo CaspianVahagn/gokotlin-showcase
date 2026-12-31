@@ -126,7 +126,7 @@ fun handlePostArticles(db: Database): Handler = guarded { r ->
 fun handleGetArticlesSlug(db: Database): Handler = guarded { r ->
     val slug = r.pathValue("slug")
     val userId = r.userId
-    val response = db.transaction {
+    val response = db.readTransaction {
         val article = getArticleBySlug(slug) ?: apiError(404, "article not found")
         val tags = getArticleTagsByArticleId(article.id)
         val favoritesCount = getFavoritesCount(article.id)
@@ -223,7 +223,7 @@ fun handleGetArticles(db: Database): Handler = guarded { r ->
     val favorited = r.query("favorited") ?: ""
     val userId = r.userId
 
-    val response = db.transaction {
+    val response = db.readTransaction {
         val (articles, total) =
             if (tag.isNotEmpty() || author.isNotEmpty() || favorited.isNotEmpty()) listArticlesWithFilters(tag, author, favorited, limit, offset)
             else Pair(listArticles(limit, offset), countArticles())
@@ -235,7 +235,7 @@ fun handleGetArticles(db: Database): Handler = guarded { r ->
 fun handleGetArticlesFeed(db: Database): Handler = guarded { r ->
     val userId = r.userId ?: apiError(401, "unauthorized")
     val (limit, offset) = r.page()
-    val response = db.transaction {
+    val response = db.readTransaction {
         val articles = listArticlesFeed(userId, limit, offset)
         val total = countArticlesFeed(userId)
         // every author of the feed is followed

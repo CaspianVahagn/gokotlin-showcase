@@ -22,7 +22,7 @@ fun Route.commentRoutes(db: Database) = route("/articles/{slug}/comments") {
         get {
             val slug = call.parameters["slug"]!!
             val viewerId = call.viewerId
-            val response = db.transaction {
+            val response = db.readTransaction {
                 getArticleBySlug(slug) ?: apiError(404, "article not found")
                 val comments = getCommentsByArticleSlug(slug)
                 // one query for the whole page instead of one per author

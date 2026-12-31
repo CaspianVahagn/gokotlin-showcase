@@ -2,9 +2,9 @@ import go.database.sql.DB
 import go.net.http.Request
 import go.net.http.ResponseWriter
 import gokotlin.GoTags
-import gokotlin.sql.transaction
 import sqlite.CommentRow
-import sqlite.Queries
+import sqlite.read
+import sqlite.write
 
 private const val COMMENT_TIME = "2006-01-02T15:04:05.999Z"
 
@@ -40,8 +40,7 @@ fun handlePostArticlesSlugComments(db: DB): (ResponseWriter, Request) -> Unit = 
         val userId = r.userId ?: apiError(401, "unauthorized")
         val slug = r.pathValue("slug")
 
-        val response = db.transaction(r.context()) {
-            val queries = Queries(this, r.context())
+        val response = db.write(r.context()) { queries ->
             val article = queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             val comment = queries.createComment(request.comment!!.body, article.id, userId)
             val withAuthor = queries.getCommentWithAuthor(comment.id)
@@ -56,8 +55,7 @@ fun handleGetArticlesSlugComments(db: DB): (ResponseWriter, Request) -> Unit = {
     guarded(w) {
         val slug = r.pathValue("slug")
         val userId = r.userId
-        val response = db.transaction(r.context()) {
-            val queries = Queries(this, r.context())
+        val response = db.read(r.context()) { queries ->
             queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             val comments = queries.getCommentsByArticleSlug(slug)
 
@@ -78,8 +76,7 @@ fun handleDeleteArticlesSlugCommentsID(db: DB): (ResponseWriter, Request) -> Uni
         val slug = r.pathValue("slug")
         val commentId = parseInt64(r.pathValue("id")) ?: apiError(400, "invalid comment ID")
         val userId = r.userId ?: apiError(401, "unauthorized")
-        db.transaction(r.context()) {
-            val queries = Queries(this, r.context())
+        db.write(r.context()) { queries ->
             val article = queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             val comment = queries.getCommentById(commentId) ?: apiError(404, "comment not found")
             // a comment of another article is not found: the id alone must not reach it

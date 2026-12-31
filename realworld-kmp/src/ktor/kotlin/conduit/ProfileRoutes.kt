@@ -13,7 +13,7 @@ fun Route.profileRoutes(db: Database) = route("/profiles/{username}") {
         get {
             val username = call.parameters["username"]!!
             val viewerId = call.viewerId
-            val response = db.transaction {
+            val response = db.readTransaction {
                 val user = getUserByUsername(username) ?: apiError(404, "profile not found")
                 profileResponse(user, viewerId != null && isFollowing(viewerId, user.id))
             }

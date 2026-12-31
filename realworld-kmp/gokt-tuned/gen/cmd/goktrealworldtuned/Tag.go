@@ -25,8 +25,8 @@ func HandleGetTags(db *sqlite.Database) func(http.ResponseWriter, *http.Request)
 	return func(w http.ResponseWriter, r *http.Request) {
 //line ../../../src/main/kotlin/Tag.kt:10:5
 		Guarded(w, func() {
-			tags := sqlite.Database_transaction(db, r.Context(), func(it *sqlite.Queries) []string {
-//line ../../../src/main/kotlin/Tag.kt:11:65
+			tags := sqlite.Database_read(db, r.Context(), func(it *sqlite.Queries) []string {
+//line ../../../src/main/kotlin/Tag.kt:11:58
 				return it.GetAllTags()
 			})
 //line ../../../src/main/kotlin/Tag.kt:12:9

@@ -29,11 +29,19 @@ class Database private constructor(private val connections: List<Connection>) {
     private val free = AtomicReference(connections.fold(null as Free?) { next, connection -> Free(connection, next) })
     private val permits = Semaphore(connections.size)
 
-    /** Runs [block] in a transaction: committed when it returns, rolled back when it throws. */
-    suspend fun <T> transaction(block: Queries.() -> T): T = permits.withPermit {
+    /**
+     * Runs [block] in a transaction that may write: committed when it returns, rolled back when it throws. It takes the write lock at once:
+     * SQLite waits for it there, but may refuse a transaction that has read before with "database is locked".
+     */
+    suspend fun <T> transaction(block: Queries.() -> T): T = run("BEGIN IMMEDIATE", block)
+
+    /** The same for a [block] that only reads; it waits for no writer. */
+    suspend fun <T> readTransaction(block: Queries.() -> T): T = run("BEGIN", block)
+
+    private suspend fun <T> run(begin: String, block: Queries.() -> T): T = permits.withPermit {
         val connection = free.fetchAndUpdate { it!!.next }!!.connection // there is one for every permit
         try {
-            connection.transaction(block)
+            connection.transaction(begin, block)
         } finally {
             free.update { Free(connection, it) }
         }
@@ -70,8 +78,8 @@ class Database private constructor(private val connections: List<Connection>) {
 
 /** One SQLite connection, for one caller at a time. */
 class Connection private constructor(private val connection: SQLiteConnection) {
-    fun <T> transaction(block: Queries.() -> T): T {
-        execute("BEGIN")
+    fun <T> transaction(begin: String, block: Queries.() -> T): T {
+        execute(begin)
         val result = try {
             Queries(this).block()
         } catch (e: Throwable) {

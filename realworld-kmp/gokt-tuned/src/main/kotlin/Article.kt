@@ -102,7 +102,7 @@ fun handlePostArticles(db: Database): (ResponseWriter, Request) -> Unit = { w, r
         val userId = r.userId ?: apiError(401, "unauthorized")
         val fields = request.article!!
 
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.write(r.context()) { queries ->
             val article = queries.createArticle(generateSlug(fields.title), fields.title, fields.description, fields.body, userId)
             for (tagName in fields.tagList) {
                 val tag = queries.getOrCreateTag(tagName)
@@ -124,7 +124,7 @@ fun handleGetArticlesSlug(db: Database): (ResponseWriter, Request) -> Unit = { w
     guarded(w) {
         val slug = r.pathValue("slug")
         val userId = r.userId
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.read(r.context()) { queries ->
             val article = queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             val tags = queries.getArticleTagsByArticleId(article.id)
             val favoritesCount = queries.getFavoritesCount(article.id)
@@ -151,7 +151,7 @@ fun handlePutArticlesSlug(db: Database): (ResponseWriter, Request) -> Unit = { w
         val userId = r.userId ?: apiError(401, "unauthorized")
         val fields = request.article ?: ArticlePutRequest()
 
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.write(r.context()) { queries ->
             val existing = queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             if (existing.authorId != userId) apiError(403, "not authorized to update this article")
 
@@ -174,7 +174,7 @@ fun handleDeleteArticlesSlug(db: Database): (ResponseWriter, Request) -> Unit = 
     guarded(w) {
         val slug = r.pathValue("slug")
         val userId = r.userId ?: apiError(401, "unauthorized")
-        db.transaction(r.context()) { queries ->
+        db.write(r.context()) { queries ->
             val article = queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             if (article.authorId != userId) apiError(403, "not authorized to delete this article")
             queries.deleteArticle(article.id)
@@ -223,7 +223,7 @@ fun handleGetArticles(db: Database): (ResponseWriter, Request) -> Unit = { w, r 
         val favorited = r.query("favorited") ?: ""
         val userId = r.userId
 
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.read(r.context()) { queries ->
             // sqlc cannot generate a dynamic WHERE: with a filter the query is built at run time
             val (articles, total) =
                 if (tag.isNotEmpty() || author.isNotEmpty() || favorited.isNotEmpty()) queries.listArticlesWithFilters(tag, author, favorited, limit, offset)
@@ -238,7 +238,7 @@ fun handleGetArticlesFeed(db: Database): (ResponseWriter, Request) -> Unit = { w
     guarded(w) {
         val userId = r.userId ?: apiError(401, "unauthorized")
         val (limit, offset) = r.page()
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.read(r.context()) { queries ->
             val articles = queries.listArticlesFeed(userId, limit, offset)
             val total = queries.countArticlesFeed(userId)
             // every author of the feed is followed
@@ -254,7 +254,7 @@ private fun handleFavorite(db: Database, favorite: Boolean): (ResponseWriter, Re
     guarded(w) {
         val slug = r.pathValue("slug")
         val userId = r.userId ?: apiError(401, "unauthorized")
-        val response = db.transaction(r.context()) { queries ->
+        val response = db.write(r.context()) { queries ->
             val article = queries.getArticleBySlug(slug) ?: apiError(404, "article not found")
             if (favorite) queries.createFavorite(userId, article.id) else queries.deleteFavorite(userId, article.id)
             val tags = queries.getArticleTagsByArticleId(article.id)

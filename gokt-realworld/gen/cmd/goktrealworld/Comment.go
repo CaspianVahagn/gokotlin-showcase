@@ -131,7 +131,7 @@ func commentRow_payload(c *sqlite.CommentRow, following bool) *CommentPayload {
 
 //line ../../../src/main/kotlin/Comment.kt:35:1
 func HandlePostArticlesSlugComments(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Comment.kt:53:2
+//line ../../../src/main/kotlin/Comment.kt:52:2
 	return func(w http.ResponseWriter, r *http.Request) {
 //line ../../../src/main/kotlin/Comment.kt:36:5
 		Guarded(w, func() {
@@ -151,189 +151,149 @@ func HandlePostArticlesSlugComments(db *sql.DB) func(http.ResponseWriter, *http.
 //line ../../../src/main/kotlin/Comment.kt:40:9
 			userId := *_t1
 			slug := r.PathValue("slug")
-//line ../../../src/main/kotlin/Comment.kt:43:27
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Comment.kt:43:27
-			var _t2 *CommentResponseBody
-//line ../../../src/main/kotlin/Comment.kt:43:27
-			func() {
-//line ../../../src/main/kotlin/Comment.kt:43:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
+//line ../../../src/main/kotlin/Comment.kt:43:9
+			response := sqlite.DB_write(db, r.Context(), func(queries *sqlite.Queries) *CommentResponseBody {
 				article := queries.GetArticleBySlug(slug)
-//line ../../../src/main/kotlin/Comment.kt:45:27
+//line ../../../src/main/kotlin/Comment.kt:44:27
 				if article == nil {
-//line ../../../src/main/kotlin/Comment.kt:45:61
+//line ../../../src/main/kotlin/Comment.kt:44:61
 					ApiError(404, "article not found")
 				}
-//line ../../../src/main/kotlin/Comment.kt:46:13
+//line ../../../src/main/kotlin/Comment.kt:45:13
 				comment := queries.CreateComment(rt.NotNilPtr(request.Comment).Body, article.Id, userId)
 				withAuthor := queries.GetCommentWithAuthor(comment.Id)
 				following := userId != withAuthor.AuthorId && queries.IsFollowing(userId, withAuthor.AuthorId)
-//line ../../../src/main/kotlin/Comment.kt:43:27
-				result := NewCommentResponseBody(commentRow_payload(withAuthor, following))
-//line ../../../src/main/kotlin/Comment.kt:43:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Comment.kt:43:27
-				_t2 = result
-//line ../../../src/main/kotlin/Comment.kt:43:27
-			}()
-//line ../../../src/main/kotlin/Comment.kt:43:9
-			response := _t2
-//line ../../../src/main/kotlin/Comment.kt:51:9
+				return NewCommentResponseBody(commentRow_payload(withAuthor, following))
+			})
 			EncodeResponse(201, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Comment.kt:55:1
+//line ../../../src/main/kotlin/Comment.kt:54:1
 func HandleGetArticlesSlugComments(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Comment.kt:74:2
+//line ../../../src/main/kotlin/Comment.kt:72:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Comment.kt:56:5
+//line ../../../src/main/kotlin/Comment.kt:55:5
 		Guarded(w, func() {
 			slug := r.PathValue("slug")
 			userId := Request_getUserId(r)
-			tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Comment.kt:59:27
-			var _t1 *CommentsResponseBody
-//line ../../../src/main/kotlin/Comment.kt:59:27
-			func() {
-//line ../../../src/main/kotlin/Comment.kt:59:27
-				defer tx.Rollback()
-				queries := sqlite.NewQueries(tx, r.Context())
-				_t2 := queries.GetArticleBySlug(slug)
-//line ../../../src/main/kotlin/Comment.kt:61:13
-				if _t2 == nil {
-//line ../../../src/main/kotlin/Comment.kt:61:47
+			response := sqlite.DB_read(db, r.Context(), func(queries *sqlite.Queries) *CommentsResponseBody {
+				_t1 := queries.GetArticleBySlug(slug)
+//line ../../../src/main/kotlin/Comment.kt:59:13
+				if _t1 == nil {
+//line ../../../src/main/kotlin/Comment.kt:59:47
 					ApiError(404, "article not found")
 				}
-//line ../../../src/main/kotlin/Comment.kt:62:13
+//line ../../../src/main/kotlin/Comment.kt:60:13
 				comments := queries.GetCommentsByArticleSlug(slug)
 				// one query for the whole page instead of one per author
-//line ../../../src/main/kotlin/Comment.kt:65:13
+//line ../../../src/main/kotlin/Comment.kt:63:13
 				followed := map[int64]struct{}{}
 				if userId != nil && len(comments) > 0 {
 					result := make([]int64, 0, len(comments))
-//line ../../../src/main/kotlin/Comment.kt:67:42
+//line ../../../src/main/kotlin/Comment.kt:65:42
 					for _, it := range comments {
-//line ../../../src/main/kotlin/Comment.kt:67:62
+//line ../../../src/main/kotlin/Comment.kt:65:62
 						it_1 := it.AuthorId
-//line ../../../src/main/kotlin/Comment.kt:67:62
+//line ../../../src/main/kotlin/Comment.kt:65:62
 						if !rt.EqVal(userId, it_1) {
-//line ../../../src/main/kotlin/Comment.kt:67:62
+//line ../../../src/main/kotlin/Comment.kt:65:62
 							result = append(result, it_1)
 						}
 					}
-//line ../../../src/main/kotlin/Comment.kt:67:86
+//line ../../../src/main/kotlin/Comment.kt:65:86
 					seen := map[int64]struct{}{}
-//line ../../../src/main/kotlin/Comment.kt:67:86
+//line ../../../src/main/kotlin/Comment.kt:65:86
 					authorIds := []int64{}
-//line ../../../src/main/kotlin/Comment.kt:67:86
+//line ../../../src/main/kotlin/Comment.kt:65:86
 					for _, element := range result {
-//line ../../../src/main/kotlin/Comment.kt:67:86
+//line ../../../src/main/kotlin/Comment.kt:65:86
 						if _, ok := seen[element]; !ok {
-//line ../../../src/main/kotlin/Comment.kt:67:86
+//line ../../../src/main/kotlin/Comment.kt:65:86
 							seen[element] = struct{}{}
-//line ../../../src/main/kotlin/Comment.kt:67:86
+//line ../../../src/main/kotlin/Comment.kt:65:86
 							authorIds = append(authorIds, element)
 						}
 					}
-//line ../../../src/main/kotlin/Comment.kt:68:21
+//line ../../../src/main/kotlin/Comment.kt:66:21
 					if len(authorIds) > 0 {
-//line ../../../src/main/kotlin/Comment.kt:68:54
+//line ../../../src/main/kotlin/Comment.kt:66:54
 						for _, x := range queries.GetFollowingByIds(*userId, authorIds) {
-//line ../../../src/main/kotlin/Comment.kt:68:54
+//line ../../../src/main/kotlin/Comment.kt:66:54
 							followed[x] = struct{}{}
 						}
 					}
 				}
-//line ../../../src/main/kotlin/Comment.kt:70:43
-				result_3 := make([]*CommentPayload, 0, len(comments))
-//line ../../../src/main/kotlin/Comment.kt:70:43
+//line ../../../src/main/kotlin/Comment.kt:68:43
+				result_2 := make([]*CommentPayload, 0, len(comments))
+//line ../../../src/main/kotlin/Comment.kt:68:43
 				for _, it := range comments {
-//line ../../../src/main/kotlin/Comment.kt:70:43
-					result_3 = append(result_3, commentRow_payload(it, rt.HasKey(followed, it.AuthorId)))
+//line ../../../src/main/kotlin/Comment.kt:68:43
+					result_2 = append(result_2, commentRow_payload(it, rt.HasKey(followed, it.AuthorId)))
 				}
-//line ../../../src/main/kotlin/Comment.kt:59:27
-				result_1 := NewCommentsResponseBody(result_3)
-//line ../../../src/main/kotlin/Comment.kt:59:27
-				rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Comment.kt:59:27
-				_t1 = result_1
-//line ../../../src/main/kotlin/Comment.kt:59:27
-			}()
-//line ../../../src/main/kotlin/Comment.kt:59:9
-			response := _t1
-//line ../../../src/main/kotlin/Comment.kt:72:9
+//line ../../../src/main/kotlin/Comment.kt:68:87
+				return NewCommentsResponseBody(result_2)
+			})
 			EncodeResponse(200, response, w)
 		})
 	}
 }
 
-//line ../../../src/main/kotlin/Comment.kt:76:1
+//line ../../../src/main/kotlin/Comment.kt:74:1
 func HandleDeleteArticlesSlugCommentsID(db *sql.DB) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Comment.kt:92:2
+//line ../../../src/main/kotlin/Comment.kt:89:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Comment.kt:77:5
+//line ../../../src/main/kotlin/Comment.kt:75:5
 		Guarded(w, func() {
 			slug := r.PathValue("slug")
 			_t1 := ParseInt64(r.PathValue("id"))
-//line ../../../src/main/kotlin/Comment.kt:79:25
+//line ../../../src/main/kotlin/Comment.kt:77:25
 			if _t1 == nil {
-//line ../../../src/main/kotlin/Comment.kt:79:58
+//line ../../../src/main/kotlin/Comment.kt:77:58
 				ApiError(400, "invalid comment ID")
 			}
-//line ../../../src/main/kotlin/Comment.kt:79:9
+//line ../../../src/main/kotlin/Comment.kt:77:9
 			commentId := *_t1
 			_t2 := Request_getUserId(r)
-//line ../../../src/main/kotlin/Comment.kt:80:22
+//line ../../../src/main/kotlin/Comment.kt:78:22
 			if _t2 == nil {
-//line ../../../src/main/kotlin/Comment.kt:80:34
+//line ../../../src/main/kotlin/Comment.kt:78:34
 				ApiError(401, "unauthorized")
 			}
-//line ../../../src/main/kotlin/Comment.kt:80:9
+//line ../../../src/main/kotlin/Comment.kt:78:9
 			userId := *_t2
-			{
-//line ../../../src/main/kotlin/Comment.kt:81:12
-				tx := rt.Must(db.BeginTx(r.Context(), nil))
-//line ../../../src/main/kotlin/Comment.kt:81:12
-				func() {
-//line ../../../src/main/kotlin/Comment.kt:81:12
-					defer tx.Rollback()
-					queries := sqlite.NewQueries(tx, r.Context())
-					article := queries.GetArticleBySlug(slug)
-//line ../../../src/main/kotlin/Comment.kt:83:27
-					if article == nil {
-//line ../../../src/main/kotlin/Comment.kt:83:61
-						ApiError(404, "article not found")
-					}
-//line ../../../src/main/kotlin/Comment.kt:84:13
-					comment := queries.GetCommentById(commentId)
-//line ../../../src/main/kotlin/Comment.kt:84:27
-					if comment == nil {
-//line ../../../src/main/kotlin/Comment.kt:84:64
-						ApiError(404, "comment not found")
-					}
-					// a comment of another article is not found: the id alone must not reach it
-//line ../../../src/main/kotlin/Comment.kt:86:17
-					if comment.ArticleId != article.Id {
-//line ../../../src/main/kotlin/Comment.kt:86:50
-						ApiError(404, "comment not found")
-					}
-//line ../../../src/main/kotlin/Comment.kt:87:17
-					if comment.AuthorId != userId {
-//line ../../../src/main/kotlin/Comment.kt:87:45
-						ApiError(403, "not authorized to delete this comment")
-					}
-//line ../../../src/main/kotlin/Comment.kt:88:21
-					queries.DeleteComment(commentId)
-//line ../../../src/main/kotlin/Comment.kt:81:12
-					rt.Check(tx.Commit())
-//line ../../../src/main/kotlin/Comment.kt:81:12
-				}()
-			}
-//line ../../../src/main/kotlin/Comment.kt:90:11
+			sqlite.DB_write[struct{}](db, r.Context(), func(queries *sqlite.Queries) struct{} {
+				article := queries.GetArticleBySlug(slug)
+//line ../../../src/main/kotlin/Comment.kt:80:27
+				if article == nil {
+//line ../../../src/main/kotlin/Comment.kt:80:61
+					ApiError(404, "article not found")
+				}
+//line ../../../src/main/kotlin/Comment.kt:81:13
+				comment := queries.GetCommentById(commentId)
+//line ../../../src/main/kotlin/Comment.kt:81:27
+				if comment == nil {
+//line ../../../src/main/kotlin/Comment.kt:81:64
+					ApiError(404, "comment not found")
+				}
+				// a comment of another article is not found: the id alone must not reach it
+//line ../../../src/main/kotlin/Comment.kt:83:17
+				if comment.ArticleId != article.Id {
+//line ../../../src/main/kotlin/Comment.kt:83:50
+					ApiError(404, "comment not found")
+				}
+//line ../../../src/main/kotlin/Comment.kt:84:17
+				if comment.AuthorId != userId {
+//line ../../../src/main/kotlin/Comment.kt:84:45
+					ApiError(403, "not authorized to delete this comment")
+				}
+//line ../../../src/main/kotlin/Comment.kt:85:21
+				queries.DeleteComment(commentId)
+//line ../../../src/main/kotlin/Comment.kt:79:31
+				return struct{}{}
+			})
+//line ../../../src/main/kotlin/Comment.kt:87:11
 			w.WriteHeader(204)
 		})
 	}

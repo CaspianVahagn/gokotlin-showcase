@@ -55,7 +55,7 @@ fun Route.userRoutes(db: Database, jwtSecret: String) {
                 "email is required" to login.email.isEmpty(),
                 "password is required" to login.password.isEmpty(),
             )
-            val user = db.transaction { getUserByEmail(login.email) }
+            val user = db.readTransaction { getUserByEmail(login.email) }
             // plain text comparison, as upstream
             if (user == null || user.password != login.password) apiError(401, "invalid credentials")
             call.respond(response(user))
@@ -65,7 +65,7 @@ fun Route.userRoutes(db: Database, jwtSecret: String) {
         route("/user") {
             get {
                 val userId = call.userId
-                val user = db.transaction { getUserById(userId) } ?: apiError(401, "user not found")
+                val user = db.readTransaction { getUserById(userId) } ?: apiError(401, "user not found")
                 call.respond(response(user))
             }
             put {
