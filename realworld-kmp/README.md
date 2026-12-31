@@ -10,7 +10,9 @@ One code base gives three programs with the same flags and output. All three pas
 | `realworld-jvm` with `realworld.jar` | jar with all dependencies and its start script, needs Java 25 |
 | `realworld-graal` | the same jar compiled by GraalVM `native-image`; needs glibc 2.34 or newer |
 
-[report.md](report.md) compares the code, the libraries and the work per target with gokt-realworld.
+[report.md](report.md) compares speed, memory, builds, code and libraries of all of them with gokt-realworld, verdict first.
+
+[gokt-tuned](gokt-tuned/) is gokt-realworld tuned for this comparison: the same answers, but another way to use the database connection and fewer garbage collections.
 
 There is also a version on a Ktor server, as an example of the usual way to write this in Kotlin: routing, `ContentNegotiation` with kotlinx.serialization, `StatusPages`, `Authentication` and `CORS`, on Netty for the jar (`realworld-jvm-ktor` with `realworld-ktor.jar`) and on CIO for Kotlin/Native (`realworld-native-ktor-v3`). `-Pserver=ktor` builds it: it takes `src/ktor*` in place of `Main.kt` and uses the database, data classes, JWT check, flags and log of the other programs. It gives the same answers to ordinary requests, but its JSON has no newline at the end and it does not copy how Go answers odd input, so it does not pass the acceptance test. Build it with `scripts/build-bench.sh ktor`, test it with `scripts/test.sh ktor`.
 
@@ -34,12 +36,13 @@ build/dist/realworld-native -port 8080    # flags as gokt-realworld: -port, -jwt
 
 ## Measurements
 
-Start and load (Linux only, less than an hour, on a machine that does nothing else):
+Start and load (Linux only, about 100 minutes for all programs, on a machine that does nothing else):
 
 ```bash
 scripts/build.sh all
-scripts/build-bench.sh          # programs for x86-64-v3, gokt-realworld with SQLite in C, the original Go program, and bench/
+scripts/build-bench.sh          # programs for x86-64-v3, gokt-tuned, the Ktor version, SQLite in C, the original Go program, and bench/
 scripts/bench-all.sh <directory>
+ONLY='^gokt' scripts/bench-all.sh <directory>    # only the programs whose names match, and the original
 ```
 
 The first step of `bench-all.sh` checks that all programs give the same answers to the measured requests. `<directory>/tables.md` has the tables for the [report](report.md#measurements), `results.jsonl` every run. `build/dist/bench` can also measure one scenario; `bench/main.go` describes it.
@@ -66,6 +69,7 @@ docker rmi gradle:9.5.0-jdk25-noble ghcr.io/graalvm/native-image-community:25.0.
 | `.../http` | HTTP/1.1 server on the sockets of ktor-network, routing |
 | `.../json`, `.../golang` | JSON input with the rules and messages of Go, flags, log lines |
 | `src/jvmMain`, `src/linuxX64Main` | program name, signals, output, memory statistics |
+| `gokt-tuned/` | the tuned gokt service, a gokt project of its own |
 | `src/jvmMain/resources/META-INF/native-image` | options and reachability metadata for GraalVM |
 | `src/ktor`, `src/ktorJvm`, `src/ktorNative`, `src/ktorTest` | the Ktor version, its two engines and its tests |
 

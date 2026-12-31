@@ -1,11 +1,97 @@
 # The same service with gokt and with Kotlin Multiplatform
 
-[gokt-realworld](../gokt-realworld/) is Kotlin that gokt turns into Go source code. This directory holds the same service as an ordinary Kotlin Multiplatform project, built three ways: with Kotlin/Native, as a jar, and as a GraalVM native image of that jar. This report compares code, libraries and effort. Speed, sizes and build times are in [Measurements](#measurements).
+[gokt-realworld](../gokt-realworld/) is Kotlin that gokt turns into Go source code. This directory holds the same service as an ordinary Kotlin Multiplatform project, built with Kotlin/Native, as a jar and as a GraalVM native image, and also as a version on a Ktor server. This report compares speed, memory, builds, code and libraries.
 
-Two things to know before reading the comparison:
+## In short
 
-- **The HTTP server is written by hand.** The Kotlin project does not use the server engine of Ktor, only its sockets. The reason is the acceptance test, see [HTTP](#http). A usual Kotlin service would use Ktor or a similar framework, have fewer lines than this one and answer malformed requests in its own way.
-- **The acceptance test favours gokt.** Its answers were recorded from a Go program, and gokt-realworld uses the same Go libraries as that program. What it gets for free there (Go's texts for JSON and flag errors, the layout of Go's log lines, `net/http`'s reaction to broken requests) had to be written again here. More than half of the lines of this project stand in for Go's standard library in this way. They say nothing about Kotlin Multiplatform as such.
+**No program wins everywhere. For this service gokt is the best choice if low memory, a quick start and short builds count, and the jar if the highest throughput on a database counts.**
+
+- **Speed with a database:** the jar is the fastest with eight connections, at 1.4 to 3.9 times the requests of the port. With one connection the Kotlin programs are ahead of the port too, by a factor of 2.2 to 3.0 for the jar.
+- **Tuning closes much of that gap.** Three small changes to how the gokt service uses its database make it 1.9 to 2.9 times as fast with one connection and 1.2 to 1.8 times with eight. It then keeps up with the jar on a login with eight connections, and stays far behind on the list of articles. The Kotlin programs did not get such a round.
+- **Speed without a database:** gokt is the fastest, 1.3 to 1.8 times the jar and 4.6 to 5.7 times Kotlin/Native.
+- **The translation costs little.** The port is as fast as the Go program that it was ported from, within 6 % on every request with a database.
+- **Memory under load:** gokt 21 to 27 MB, tuned 35 to 42, GraalVM 32 to 95, Kotlin/Native 95 to 138 and with Ktor up to 349, both jars about 400 to 470 (means, eight threads).
+- **Builds after a change:** the jar 4.0 s, gokt 5.6 s, GraalVM 40 s, Kotlin/Native 50 s.
+
+### Which one to take
+
+| If this matters most | Take | Why |
+|---|---|---|
+| highest throughput with a database | the jar | with eight connections 1.4 to 3.9 times the port and 1.0 to 3.3 times gokt tuned |
+| throughput without a database | gokt | 1.3 to 1.8 times the jar, 1.8 to 2.7 times GraalVM, 4.6 to 5.7 times Kotlin/Native (eight threads) |
+| memory | gokt | about 25 MB under load, 37 tuned; the next one, GraalVM, needs 32 to 95 |
+| start | gokt or GraalVM | 7 and 9 ms; Kotlin/Native 13, the jar 289, with Ktor 778 |
+| smallest file | Kotlin/Native | 7.3 MB; gokt 18.2, or 11.9 without symbols |
+| short builds after a change | the jar or gokt | 4.0 and 5.6 s; the other two 40 s and more |
+| the least code to write in ordinary Kotlin | the jar with Ktor | 571 lines instead of about 1,545, see [the version with Ktor](#the-version-with-ktor) |
+
+### Strengths at a glance
+
+```mermaid
+---
+config:
+  radar:
+    width: 560
+    height: 560
+    marginLeft: 150
+    marginRight: 260
+    marginTop: 80
+    axisLabelFactor: 1.08
+    curveTension: 0
+  themeVariables:
+    cScale0: "#D55E00"
+    cScale1: "#E6A700"
+    cScale2: "#7B3FA0"
+    cScale3: "#0072B2"
+    cScale4: "#009E73"
+    radar:
+      curveOpacity: 0.06
+      curveStrokeWidth: 3
+---
+radar-beta
+    title Strengths (100 = best of the seven programs)
+    axis db8["Database, 8 connections"]
+    axis db1["Database, 1 connection"]
+    axis write["Writing"]
+    axis nodb["No database"]
+    axis cpu["Little CPU time"]
+    axis mem["Little memory"]
+    axis start["Quick start"]
+    axis build["Quick build"]
+    axis size["Small program"]
+    curve gokt["gokt"]{44, 32, 24, 100, 56, 100, 100, 71, 40}
+    curve gokttuned["gokt tuned"]{62, 76, 50, 100, 69, 67, 100, 71, 40}
+    curve native["Kotlin/Native"]{40, 81, 59, 20, 51, 19, 50, 8, 100}
+    curve jvm["jar"]{100, 83, 59, 69, 99, 5, 2, 100, 14}
+    curve graal["GraalVM"]{73, 64, 52, 47, 72, 36, 72, 10, 26}
+    max 100
+    min 0
+    ticks 5
+    graticule polygon
+```
+
+The best of the seven programs gets 100 points in each discipline, the others their share of it: 50 points mean half the throughput, or twice the time, memory or size. Several requests are combined with the geometric mean. All speeds are with eight threads. The two Ktor programs are only in the table, to keep the picture readable.
+
+| Points | gokt | gokt tuned | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM | Measured as |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Database, 8 connections | 44 | 62 | 40 | 34 | **100** | 86 | 73 | requests per second, file, 8 connections: articles, article, login |
+| Database, 1 connection | 32 | 76 | 81 | 71 | 83 | **100** | 64 | the same with 1 connection |
+| Writing | 24 | 50 | 59 | **100** | 59 | 77 | 52 | requests per second: write, in memory |
+| No database | **100** | **100** | 20 | 15 | 69 | 60 | 47 | requests per second: refused, invalid, health |
+| Little CPU time | 56 | 69 | 51 | 37 | 99 | **100** | 72 | CPU time per request with a database, 8 connections |
+| Little memory | **100** | 67 | 19 | 7 | 5 | 6 | 36 | mean memory with a database, 8 connections |
+| Quick start | **100** | **100** | 50 | 40 | 2 | 1 | 72 | time until the first answer |
+| Quick build | 71 | 71 | 8 |  | **100** |  | 10 | build after a change, daemon warm |
+| Small program | 40 | 40 | **100** | 75 | 14 |  | 26 | what is needed to run it; the jar with its runtime |
+
+The area of a shape is no overall score. It depends on the order of the axes, and how much a discipline counts depends on the service. An empty cell was not measured. Start, build, size and the requests without a database are those of the port for gokt tuned as well: the tuning touches neither.
+
+### How far this carries
+
+- One small service on one machine, with two to eight runs of 5 s per value. Differences below about 10 % say nothing. Factors of two and more, memory and build times are solid for this service.
+- **Only gokt got a tuning round.** The port is the fair comparison for "written once, not optimised". gokt tuned shows what the platform can give, and nobody has looked for the same in the Kotlin programs. Two of its three changes only take away what the Kotlin programs never had: work for cancelling a query, and a very small heap.
+- **The HTTP server of the three Kotlin programs is written by hand** and used nowhere else, see [HTTP](#http). The two Ktor programs show the usual way.
+- **The acceptance test favours gokt.** Its answers were recorded from a Go program, and gokt-realworld uses the same Go libraries as that program. More than half of the lines of the Kotlin project stand in for Go's standard library. They say nothing about Kotlin Multiplatform as such.
 
 ## Approach
 
@@ -131,7 +217,86 @@ Go has a goroutine per connection and blocking calls. Here it is a coroutine per
 
 Both throw an `ApiException` and turn it into a response in one place, `guarded`. In Go that throw is a panic, and an exception must not leave a function that Go calls. Here an exception may cross every layer, and the only rule is to let `CancellationException` pass.
 
+## The version with Ktor
+
+The usual way to write this service in Kotlin: `src/ktor`, with routing, `ContentNegotiation` with kotlinx.serialization, `StatusPages`, `Authentication` and `CORS`. It uses the database code, data classes, token check, flags and log of the other programs. The jar runs on Netty with its defaults, the Kotlin/Native program on CIO.
+
+| | hand-written server | Ktor |
+|---|---:|---:|
+| lines for HTTP, JSON input, routes, handlers and `main` | about 1,545 | 571 |
+| jar, MB | 7.9 | 26.3 |
+| Kotlin/Native program for x86-64-v3, MB | 7.3 | 9.7 |
+| stop after SIGTERM, jar, ms | 11 | 1,027 |
+
+- About 7 MB of the jar are the HTTP/3 library that comes with Netty. The second for stopping is Netty's quiet period, a default.
+- **It answers ordinary requests in the same way**, which the script checks before it measures. It does not copy how Go answers odd input, so it is not a drop-in replacement. Byte for byte it passes none of the 27 acceptance cases, mostly because it sends the CORS header only to requests with an `Origin`. Without such formalities 13 pass, and one more has the documented difference. The other 13 are odd input: the texts of a 400, the status of an empty body or an unknown content type, redirects to a clean path, and the debug pages, which it does not have.
+- **Speed of the jar:** 0.8 to 0.9 times the hand-written server with eight connections. With one connection it is faster on the list and the login, and slower on one article. Why was not examined.
+- **Speed on Kotlin/Native:** 0.8 to 0.9 times the hand-written server with eight connections, with more than twice the memory.
+
+## The tuned version of gokt
+
+[gokt-tuned](gokt-tuned/) is gokt-realworld with the same handlers, SQL and answers, and the same acceptance result. Three things differ, and none of them is a change to gokt itself:
+
+| Step | What | Why |
+|---|---|---|
+| 1 | `BEGIN` and `COMMIT` are sent as statements on a connection of its own, with a context that is never cancelled | for a transaction of `database/sql`, Go starts a goroutine for the transaction and one for each result, and `modernc.org/sqlite` one for each statement, only to notice when the client leaves |
+| 2 | one goroutine per connection runs all transactions; the requests queue for it | otherwise the connection goes from one waiting request to the next, and each time Go wakes a goroutine, often on another thread |
+| 3 | `GOGC=400` instead of 100 | the live heap is a few megabytes, so Go collects it all the time under load, and with several threads that holds up the one that has the connection |
+
+What it costs: about 12 MB more memory, 26 more lines, and a transaction that has begun is finished even if its client has left, as in the Kotlin programs. `REALWORLD_QUEUE=off` leaves out step 2 and `GOGC=100` step 3, which is how the steps were measured.
+
+Requests per second, eight threads, each step with the ones before it:
+
+| | gokt | step 1 | step 2 | gokt tuned | gokt, SQLite in C | tuned, SQLite in C | original |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| articles, in memory | 1,153 | 1,236 | 1,391 | 2,215 | 1,272 | 3,127 | 1,222 |
+| articles, file, 1 connection | 1,288 | 1,346 | 1,548 | 2,509 | 1,222 | 3,131 |  |
+| articles, file, 8 connections | 5,066 | 4,768 | 5,205 | 5,914 | 7,380 | 14,822 |  |
+| article, in memory | 3,782 | 3,848 | 6,036 | 8,863 | 4,161 | 11,578 | 3,678 |
+| article, file, 1 connection | 3,634 | 3,723 | 5,703 | 8,308 | 3,974 | 11,422 |  |
+| article, file, 8 connections | 17,316 | 14,126 | 29,552 | 31,099 | 29,472 | 38,442 |  |
+| login, in memory | 7,530 | 7,650 | 25,943 | 30,591 | 7,935 | 43,488 | 7,575 |
+| login, file, 1 connection | 7,033 | 7,341 | 17,131 | 20,488 | 7,440 | 34,709 |  |
+| login, file, 8 connections | 37,761 | 52,885 | 47,148 | 50,125 | 51,827 | 62,422 |  |
+| write, in memory | 1,420 | 1,947 | 2,338 | 3,022 | 2,392 | 6,229 | 1,410 |
+
+```mermaid
+---
+config:
+  xyChart:
+    width: 900
+    height: 440
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#A9CDEE, #2F6DB0"
+---
+xychart-beta
+    title "One article"
+    x-axis ["gokt", "step 1", "step 2", "gokt tuned", "gokt, C", "tuned, C"]
+    y-axis "requests per second" 0 --> 40000
+    bar [17316, 14126, 29552, 31099, 29472, 38442]
+    bar [3634, 3723, 5703, 8308, 3974, 11422]
+```
+
+The light bar is the throughput with eight connections, the dark bar in front of it the one with a single connection. "C" means SQLite in C.
+
+| Gain over the step before | articles, 1 | article, 1 | login, 1 | articles, 8 | article, 8 | login, 8 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1: no goroutines for cancelling | +5 % | +2 % | +4 % | -6 % | -18 % | +40 % |
+| 2: one goroutine per connection | +15 % | +53 % | +133 % | +9 % | +109 % | -11 % |
+| 3: `GOGC=400` | +62 % | +46 % | +20 % | +14 % | +5 % | +6 % |
+| **all three** | +95 % | +129 % | +191 % | +17 % | +80 % | +33 % |
+| SQLite in C on top | +25 % | +37 % | +69 % | +151 % | +24 % | +25 % |
+
+- **With one connection, the queue and the garbage collector are what counts.** The goroutines for cancelling cost only 2 to 5 % there.
+- **With eight connections the steps depend on each other.** Without goroutines for cancelling, a login gains 40 % and one article loses 18 %, which the queue more than makes up for. The sum counts here, not the single step.
+- **The list of articles gains only 17 % with eight connections.** Only 3.5 of the eight threads are busy. The likely reason is the translated SQLite, whose connections share one page cache behind one lock: with SQLite in C, which has a cache per connection, the list gains another 151 %.
+- **With SQLite in C, gokt tuned reaches the jar:** 1.0 to 1.9 times its throughput with one connection, 0.8 to 1.2 times with eight, and 1.7 times when writing, with a twelfth of the memory. The price is a C compiler for the build and a program that depends on the C library. This variant exists only for the measurement; its database error messages are worded differently, so it passes 22 of the 27 acceptance cases.
+- **On one core the tuning brings only 5 to 10 %.** `GOGC=400` makes no difference there beyond 2 %. So what the port loses is not the work itself, but what happens between several threads while one of them has the connection.
+
 ## Lines of code
+
+This is the comparison with the hand-written server; for Ktor see [above](#the-version-with-ktor).
 
 Without blank lines and comments, counted by `scripts/loc.sh`. Tests, the schema and the OpenAPI file are left out.
 
@@ -174,7 +339,7 @@ gokt-realworld also has 2,286 lines of generated Go in `gen/`. The unit tests he
 
 | Module | Version | Licence | Why |
 |---|---|---|---|
-| github.com/CaspianVahagn/gokotlin/rt | v0.22.3-alpha | Apache-2.0 | runtime support of gokt |
+| github.com/CaspianVahagn/gokotlin/rt | v0.22.4-alpha | Apache-2.0 | runtime support of gokt |
 | github.com/golang-jwt/jwt/v5 | v5.3.1 | MIT | tokens |
 | modernc.org/sqlite | v1.40.1 | BSD-3-Clause | SQLite without cgo |
 
@@ -240,13 +405,14 @@ HTTP/1.1 server, routing, URL and query parsing, clean paths, JSON input with po
 | Program | Result |
 |---|---|
 | gokt-realworld | 26/27 passed, 1 documented difference |
+| gokt-tuned | 26/27 passed, 1 documented difference |
 | `realworld-native` | 26/27 passed, 1 documented difference |
 | `realworld-jvm` | 26/27 passed, 1 documented difference |
 | `realworld-graal` | 26/27 passed, 1 documented difference |
 
-The transcripts that the test keeps (`OUT=<dir>`) were compared as well: all 27 are byte for byte the same for the four programs. The test masks times, latencies, ports and the like before it writes them.
+The transcripts that the test keeps (`OUT=<dir>`) were compared as well: all 27 are byte for byte the same for gokt-realworld and the three Kotlin programs. The test masks times, latencies, ports and the like before it writes them.
 
-The documented difference is `hostile/wrong-type-of-the-user`, the same as in gokt-realworld: for `{"user": 5}` the message names a Go type, an anonymous struct in the original. This project gives its classes the type names of gokt-realworld on purpose, and the transcript of this case is the same for all four programs. It does not count as an independent result.
+The documented difference is `hostile/wrong-type-of-the-user`, the same as in gokt-realworld: for `{"user": 5}` the message names a Go type, an anonymous struct in the original. This project gives its classes the type names of gokt-realworld on purpose, and the transcript of this case is the same for all four. It does not count as an independent result.
 
 The cases do not cover everything. A script also sent random connections with broken JSON, paths, headers, chunks and tokens to both sides and compared the answers with those of gokt-realworld: about 14,000 to the jar, 1,500 to the native program and 800 to the native image. It found several differences, which were fixed. These are known and remain:
 
@@ -256,23 +422,19 @@ The cases do not cover everything. A script also sent random connections with br
 
 ## Measurements
 
-**In short** (the reasons are in the [verdict](#verdict)):
-
-- **Speed under full load:** with a database, the jar and Kotlin/Native lead level with one connection, and the jar alone with eight. Without a database, gokt is the fastest of the four.
-- **gokt and the original Go program are equally fast**, within 7 % on every request with a database.
-- **One shared connection is the weak spot of the Go programs.** With one connection gokt reaches a third to a half of the throughput of the jar and Kotlin/Native. With eight it is ahead of Kotlin/Native, except for the list of articles, where it has half.
-- **Memory:** gokt needs 18 to 27 MB in every test, GraalVM up to 104, Kotlin/Native up to 184, the jar up to 508.
-- **Builds:** after a change gokt needs 5.6 s, the jar 4.0 s, GraalVM 40 s and Kotlin/Native 50 s.
-
 ### What was measured
 
-Taken in the night of 30 December 2026, in 50 minutes, on an AMD Ryzen 7 3700X (8 cores, 16 threads, 32 GB) with a desktop but no other work, Linux 7.3, with gokt 0.22.3-alpha, Go 1.27.2, Kotlin 2.5.0, Temurin 25.0.5 and GraalVM Community 25.0.2, by `scripts/bench-all.sh`. 16 clients without a pause run on four cores of their own. Every run is a new process with a warm-up (3 s, the jar 14 s) and 5 s of measurement, two runs per program in turns. The tables show medians, and the lowest and highest run where that helps.
+Start and load were taken on 31 December 2026, in three series of 94, 49 and 11 minutes, on an AMD Ryzen 7 3700X (8 cores, 16 threads, 32 GB) with a desktop but no other work, Linux 7.3, with gokt 0.22.4-alpha, Go 1.27.2, Kotlin 2.5.0, Ktor 3.6.3, Temurin 25.0.5 and GraalVM Community 25.0.2, by `scripts/bench-all.sh`. 16 clients without a pause run on four cores of their own. Every run is a new process with a warm-up (3 s, the jars 14 s) and 5 s of measurement. The tables show medians.
+
+The first series had all programs but the steps of gokt tuned. The second had gokt, the steps, Ktor on Kotlin/Native and the original. The programs that ran in both differ by 1 % in the median, and their runs are combined. The third repeated the values of the second that varied by more than 15 %. No request failed.
 
 | Column | Program |
 |---|---|
-| gokt | gokt-realworld |
-| gokt-cgo | the same program with SQLite in C through cgo, `github.com/mattn/go-sqlite3` instead of `modernc.org/sqlite`; only for this measurement |
-| native, jvm, graal | the three programs of this project |
+| gokt | gokt-realworld, the port |
+| gokt tuned | [gokt-tuned](#the-tuned-version-of-gokt); step 1 and step 2 are the same program without the later changes |
+| gokt, SQLite in C; tuned, SQLite in C | the same two with SQLite in C through cgo, `github.com/mattn/go-sqlite3` instead of `modernc.org/sqlite`; only for this measurement |
+| Kotlin/Native, jar, GraalVM | the three programs of this project |
+| Kotlin/Native, Ktor; jar, Ktor | the [version with Ktor](#the-version-with-ktor), on CIO and on Netty |
 | original | the Go program that gokt-realworld is a port of, only with the database in memory |
 
 | Request | What it does |
@@ -293,7 +455,7 @@ All programs give the same answers to these requests, apart from tokens, times a
 - **SQLite settings.** With `REALWORLD_CONNECTIONS=N`, N connections to a database file on a tmpfs: WAL, `foreign_keys=ON`, `synchronous=NORMAL`, `busy_timeout=5000`, `cache_size=-2000`, `mmap_size=0`, set on every connection. A free connection is reused in the same order, the one used last first. Without the variable there is one connection to a database in memory, the default of all programs.
 - **Processor.** Go is compiled with `GOAMD64=v3`, Kotlin/Native with `x86-64-v3` as target CPU, and `native-image` compiles for x86-64-v3 by default. The JVM compiles for the machine that it runs on.
 
-| SQLite | gokt, original | gokt-cgo | native, jvm, graal |
+| SQLite | gokt, gokt tuned, original | with SQLite in C | all Kotlin programs |
 |---|---|---|---|
 | comes from | `modernc.org/sqlite` 1.40.1 | `mattn/go-sqlite3` 1.14.32 | `androidx.sqlite:sqlite-bundled` 2.7.1 |
 | version | 3.50.4 | 3.50.4 | 3.50.1 |
@@ -304,18 +466,19 @@ All programs give the same answers to these requests, apart from tokens, times a
 | shared cache, progress callback | compiled in | left out | left out |
 | `secure_delete` | off | on | on |
 
-The options of gokt-cgo are set to those of androidx; the defaults of `go-sqlite3` differ. go-sqlite3 has no release with SQLite 3.50.1; 3.50.4 is the version of the translated library, so gokt and gokt-cgo have the same SQLite source and differ in its compilation, the options in the table and the driver.
+The options of the gokt programs with SQLite in C are set to those of androidx; the defaults of `go-sqlite3` differ. go-sqlite3 has no release with SQLite 3.50.1; 3.50.4 is the version of the translated library, so both have the same SQLite source and differ in its compilation, the options in the table and the driver.
 
 ### What could not be made the same
 
-- **The HTTP server.** gokt-realworld and the original use Go's `net/http`. This project has a few hundred lines written for this comparison, which do less, and are not representative of Ktor. The requests without a database show the difference of everything but SQLite; they do not separate the server from JSON, tokens and the log line.
-- **The way an error is answered.** refused and invalid throw an exception in gokt-realworld (a Go panic) and in this project; the original returns.
+- **The HTTP server.** gokt-realworld and the original use Go's `net/http`. Three of the Kotlin programs have a few hundred lines written for this comparison, which do less; the other two have Ktor. The requests without a database show the difference of everything but SQLite; they do not separate the server from JSON, tokens and the log line.
+- **The way an error is answered.** refused and invalid throw an exception in gokt-realworld (a Go panic) and in the Kotlin programs; the original returns.
 - **SQLite in the Kotlin programs** is a finished library for the first x86-64 level, also in the program that is otherwise compiled for v3.
-- **The page cache of the translated SQLite** is compiled with `ENABLE_MEMORY_MANAGEMENT`, so its connections share one cache and one lock. This concerns gokt with eight connections, and not gokt-cgo.
+- **The page cache of the translated SQLite** is compiled with `ENABLE_MEMORY_MANAGEMENT`, so its connections share one cache and one lock. This concerns gokt with eight connections, and not the programs with SQLite in C.
 - **Times.** The Go drivers turn a time column into a `time.Time` and the handlers format it; this project reads the text and rewrites it.
-- **A client that goes away** cancels its query in the Go programs. To make that possible, `modernc.org/sqlite` starts a goroutine for every statement and go-sqlite3 one for every row, so part of the difference between gokt and gokt-cgo comes from the drivers and not from SQLite. This project does not cancel queries.
+- **A client that goes away** cancels its query in the Go programs. To make that possible, `modernc.org/sqlite` starts a goroutine for every statement and go-sqlite3 one for every row, so part of the difference between the two comes from the drivers and not from SQLite. gokt tuned and the Kotlin programs do not cancel queries.
 - **Writing with several connections** was not measured. SQLite has one writer at a time, whatever the number of connections.
 - GraalVM Community has no profile-guided optimisation. Oracle GraalVM would give another result.
+- **Garbage collection.** Go starts collecting at a heap of 4 MB, the JVM may take a quarter of the 32 GB. All programs but gokt tuned have the defaults of their platform.
 
 ### Size
 
@@ -331,198 +494,220 @@ The 51 MB are the jar and a runtime made with `jlink` from the four modules that
 
 ### Start
 
-| | gokt | gokt-cgo | native | jvm | graal | original |
-|---|---:|---:|---:|---:|---:|---:|
-| until the first answer, ms | 7.9 | 6.4 | 13.6 | 283.7 | 9.3 | 6.7 |
-| CPU time, ms | 0 | 0 | 10 | 580 | 0 | 0 |
-| memory, MB | 14 | 15 | 28 | 101 | 25 | 14 |
-| stop after SIGTERM, ms | 2 | 2 | 105 | 10 | 3 | 2 |
+| | gokt | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM | original |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| until the first answer, ms | 6.6 | 13.2 | 16.4 | 289.4 | 778.3 | 9.2 | 6.7 |
+| CPU time, ms | 0 | 10 | 10 | 610 | 1,930 | 0 | 0 |
+| memory, MB | 14 | 28 | 35 | 102 | 156 | 26 | 14 |
+| stop after SIGTERM, ms | 2 | 104 | 107 | 11 | 1,027 | 3 | 1 |
 
 ```mermaid
 ---
 config:
+  xyChart:
+    width: 900
+    height: 440
   themeVariables:
     xyChart:
       plotColorPalette: "#2F6DB0"
 ---
 xychart-beta
     title "Start until the first answer"
-    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM", "original"]
-    y-axis "ms" 0 --> 300
-    bar [7.9, 6.4, 13.6, 283.7, 9.3, 6.7]
+    x-axis ["gokt", "Native", "Native, Ktor", "jar", "jar, Ktor", "GraalVM", "original"]
+    y-axis "ms" 0 --> 800
+    bar [6.6, 13.2, 16.4, 289.4, 778.3, 9.2, 6.7]
 ```
 
 ### Reading with one and with eight connections
 
 Eight threads for the server. Requests per second:
 
-| | gokt | gokt-cgo | native | jvm | graal | original |
-|---|---:|---:|---:|---:|---:|---:|
-| articles, in memory | 1,128 | 1,215 | 2,974 | 2,861 | 2,249 | 1,219 |
-| articles, file, 1 connection | 1,279 | 1,211 | 2,965 | 2,816 | 2,214 | |
-| articles, file, 8 connections | 4,610 | 7,278 | 9,138 | 20,025 | 15,129 | |
-| article, in memory | 3,755 | 4,175 | 12,135 | 11,665 | 9,047 | 3,654 |
-| article, file, 1 connection | 3,622 | 3,970 | 11,382 | 11,066 | 8,730 | |
-| article, file, 8 connections | 17,260 | 29,211 | 15,574 | 37,910 | 27,350 | |
-| login, in memory | 7,504 | 8,003 | 16,803 | 19,724 | 13,987 | 7,448 |
-| login, file, 1 connection | 6,964 | 7,427 | 16,271 | 17,968 | 13,245 | |
-| login, file, 8 connections | 38,793 | 51,606 | 17,582 | 53,712 | 36,888 | |
+| | gokt | gokt tuned | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| articles, in memory | 1,153 | 2,215 | 2,956 | 4,453 | 2,886 | 3,769 | 2,271 |
+| articles, file, 1 connection | 1,288 | 2,509 | 2,888 | 3,024 | 2,771 | 3,668 | 2,224 |
+| articles, file, 8 connections | 5,066 | 5,914 | 8,892 | 7,372 | 19,631 | 17,811 | 14,954 |
+| article, in memory | 3,782 | 8,863 | 12,079 | 9,851 | 11,511 | 9,058 | 9,130 |
+| article, file, 1 connection | 3,634 | 8,308 | 11,050 | 9,679 | 11,014 | 8,634 | 8,714 |
+| article, file, 8 connections | 17,316 | 31,099 | 15,511 | 12,906 | 37,209 | 30,125 | 27,254 |
+| login, in memory | 7,530 | 30,591 | 16,294 | 11,830 | 19,467 | 33,779 | 14,038 |
+| login, file, 1 connection | 7,033 | 20,488 | 16,119 | 11,703 | 17,932 | 30,767 | 12,982 |
+| login, file, 8 connections | 37,761 | 50,125 | 17,306 | 15,011 | 51,701 | 44,558 | 36,098 |
 
 The database in a file: the light bar is the throughput with eight connections, the dark bar in front of it the one with a single connection.
 
 ```mermaid
 ---
 config:
+  xyChart:
+    width: 900
+    height: 440
   themeVariables:
     xyChart:
       plotColorPalette: "#A9CDEE, #2F6DB0"
 ---
 xychart-beta
     title "One article"
-    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM"]
+    x-axis ["gokt", "gokt tuned", "Native", "Native, Ktor", "jar", "jar, Ktor", "GraalVM"]
     y-axis "requests per second" 0 --> 40000
-    bar [17260, 29211, 15574, 37910, 27350]
-    bar [3622, 3970, 11382, 11066, 8730]
+    bar [17316, 31099, 15511, 12906, 37209, 30125, 27254]
+    bar [3634, 8308, 11050, 9679, 11014, 8634, 8714]
 ```
 
 ```mermaid
 ---
 config:
+  xyChart:
+    width: 900
+    height: 440
   themeVariables:
     xyChart:
       plotColorPalette: "#A9CDEE, #2F6DB0"
 ---
 xychart-beta
     title "List of 20 articles"
-    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM"]
+    x-axis ["gokt", "gokt tuned", "Native", "Native, Ktor", "jar", "jar, Ktor", "GraalVM"]
     y-axis "requests per second" 0 --> 22000
-    bar [4610, 7278, 9138, 20025, 15129]
-    bar [1279, 1211, 2965, 2816, 2214]
+    bar [5066, 5914, 8892, 7372, 19631, 17811, 14954]
+    bar [1288, 2509, 2888, 3024, 2771, 3668, 2224]
 ```
 
 ```mermaid
 ---
 config:
+  xyChart:
+    width: 900
+    height: 440
   themeVariables:
     xyChart:
       plotColorPalette: "#A9CDEE, #2F6DB0"
 ---
 xychart-beta
     title "Login"
-    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM"]
+    x-axis ["gokt", "gokt tuned", "Native", "Native, Ktor", "jar", "jar, Ktor", "GraalVM"]
     y-axis "requests per second" 0 --> 60000
-    bar [38793, 51606, 17582, 53712, 36888]
-    bar [6964, 7427, 16271, 17968, 13245]
+    bar [37761, 50125, 17306, 15011, 51701, 44558, 36098]
+    bar [7033, 20488, 16119, 11703, 17932, 30767, 12982]
 ```
 
 Latency (median / 99th percentile), CPU time per request with the number of cores in use, and memory (mean / highest), all with the database in a file:
 
-| | gokt | gokt-cgo | native | jvm | graal |
-|---|---:|---:|---:|---:|---:|
-| articles, 1 connection: ms | 9.0 / 53.5 | 9.3 / 55.7 | 5.2 / 7.2 | 5.8 / 5.9 | 7.3 / 9.0 |
-| articles, 1 connection: CPU µs (cores) | 1,058 (1.4) | 1,248 (1.5) | 882 (2.6) | 599 (1.7) | 762 (1.7) |
-| articles, 1 connection: MB | 22 / 22 | 24 / 24 | 94 / 109 | 444 / 444 | 54 / 74 |
-| article, 1 connection: ms | 3.1 / 19.2 | 2.9 / 17.7 | 1.2 / 2.8 | 1.4 / 1.7 | 1.7 / 3.1 |
-| article, 1 connection: CPU µs (cores) | 401 (1.4) | 408 (1.6) | 321 (3.6) | 259 (2.9) | 340 (3.0) |
-| article, 1 connection: MB | 23 / 24 | 23 / 24 | 122 / 140 | 464 / 464 | 33 / 74 |
-| login, 1 connection: ms | 1.7 / 9.6 | 1.6 / 8.9 | 0.7 / 2.6 | 0.9 / 1.1 | 1.1 / 2.0 |
-| login, 1 connection: CPU µs (cores) | 222 (1.6) | 230 (1.7) | 253 (4.1) | 175 (3.1) | 198 (2.6) |
-| login, 1 connection: MB | 23 / 23 | 23 / 24 | 116 / 133 | 462 / 462 | 31 / 74 |
-| articles, 8 connections: ms | 3.1 / 8.8 | 2.1 / 4.6 | 1.4 / 5.5 | 0.7 / 1.8 | 0.9 / 3.0 |
-| articles, 8 connections: CPU µs (cores) | 789 (3.6) | 837 (6.1) | 568 (5.2) | 331 (6.6) | 430 (6.5) |
-| articles, 8 connections: MB | 24 / 26 | 24 / 26 | 135 / 142 | 465 / 465 | 57 / 77 |
-| article, 8 connections: ms | 0.9 / 2.2 | 0.5 / 1.5 | 0.7 / 3.1 | 0.4 / 1.0 | 0.5 / 2.5 |
-| article, 8 connections: CPU µs (cores) | 287 (5.0) | 232 (6.8) | 298 (4.6) | 165 (6.3) | 225 (6.2) |
-| article, 8 connections: MB | 23 / 24 | 24 / 26 | 139 / 144 | 465 / 465 | 79 / 104 |
-| login, 8 connections: ms | 0.3 / 1.1 | 0.3 / 1.0 | 0.6 / 2.9 | 0.3 / 0.7 | 0.4 / 1.6 |
-| login, 8 connections: CPU µs (cores) | 141 (5.5) | 126 (6.5) | 251 (4.4) | 106 (5.7) | 157 (5.8) |
-| login, 8 connections: MB | 23 / 24 | 24 / 24 | 121 / 135 | 471 / 471 | 55 / 86 |
+| | gokt | gokt tuned | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| articles, 1 connection: ms | 8.9 / 53.0 | 5.4 / 11.4 | 5.3 / 7.9 | 5.2 / 9.9 | 5.8 / 6.6 | 4.3 / 5.1 | 7.3 / 9.0 |
+| articles, 1 connection: CPU µs (cores) | 1,052 (1.4) | 611 (1.5) | 902 (2.6) | 1,042 (3.1) | 613 (1.7) | 421 (1.5) | 775 (1.7) |
+| articles, 1 connection: MB | 22 / 25 | 36 / 38 | 95 / 116 | 180 / 256 | 449 / 450 | 427 / 432 | 56 / 75 |
+| article, 1 connection: ms | 3.2 / 19.0 | 1.7 / 3.6 | 1.3 / 3.2 | 1.5 / 5.4 | 1.4 / 1.8 | 1.9 / 2.3 | 1.7 / 3.1 |
+| article, 1 connection: CPU µs (cores) | 404 (1.5) | 232 (1.9) | 326 (3.6) | 509 (4.9) | 266 (2.9) | 257 (2.2) | 329 (2.9) |
+| article, 1 connection: MB | 22 / 23 | 35 / 35 | 127 / 146 | 211 / 253 | 452 / 456 | 408 / 409 | 34 / 75 |
+| login, 1 connection: ms | 1.7 / 9.4 | 0.8 / 1.3 | 0.7 / 2.7 | 1.2 / 5.6 | 0.9 / 1.2 | 0.5 / 1.0 | 1.2 / 2.2 |
+| login, 1 connection: CPU µs (cores) | 222 (1.6) | 145 (3.0) | 255 (4.1) | 461 (5.4) | 177 (3.2) | 116 (3.6) | 210 (2.7) |
+| login, 1 connection: MB | 25 / 25 | 35 / 36 | 113 / 130 | 340 / 445 | 452 / 453 | 418 / 421 | 32 / 75 |
+| articles, 8 connections: ms | 2.9 / 7.8 | 2.5 / 5.2 | 1.4 / 5.5 | 1.5 / 9.9 | 0.7 / 2.0 | 0.9 / 2.0 | 0.9 / 3.1 |
+| articles, 8 connections: CPU µs (cores) | 796 (4.0) | 592 (3.5) | 574 (5.1) | 699 (5.2) | 330 (6.5) | 293 (5.2) | 429 (6.4) |
+| articles, 8 connections: MB | 24 / 26 | 37 / 40 | 138 / 150 | 349 / 471 | 468 / 471 | 407 / 418 | 59 / 85 |
+| article, 8 connections: ms | 0.8 / 2.2 | 0.5 / 1.2 | 0.7 / 3.1 | 1.1 / 7.1 | 0.4 / 1.1 | 0.5 / 1.1 | 0.5 / 2.6 |
+| article, 8 connections: CPU µs (cores) | 285 (4.9) | 233 (7.3) | 298 (4.6) | 430 (5.5) | 166 (6.2) | 169 (5.1) | 224 (6.1) |
+| article, 8 connections: MB | 25 / 26 | 36 / 39 | 135 / 150 | 328 / 366 | 463 / 465 | 414 / 419 | 95 / 135 |
+| login, 8 connections: ms | 0.4 / 1.1 | 0.3 / 1.3 | 0.6 / 3.0 | 0.9 / 7.1 | 0.3 / 0.8 | 0.3 / 0.8 | 0.4 / 1.6 |
+| login, 8 connections: CPU µs (cores) | 140 (5.3) | 121 (6.1) | 253 (4.4) | 358 (5.4) | 106 (5.5) | 114 (5.1) | 158 (5.7) |
+| login, 8 connections: MB | 25 / 26 | 37 / 39 | 120 / 135 | 343 / 394 | 460 / 461 | 411 / 411 | 57 / 85 |
 
-- **With one connection, the Kotlin programs answer 1.7 to 3.1 times as many requests as gokt.** gokt keeps only 1.4 to 1.6 of its eight threads busy. The original Go program is as slow, and gokt answers *more* requests on one thread than on eight (articles in memory: 2,138 against 1,128). So the time is lost in handing the one connection from one waiting request to the next, which Go does by waking a goroutine on another thread. It is not the generated code.
-- **With eight connections gokt is 3.6 to 5.6 times faster than with one**, the jar 3.0 to 7.1 times. Kotlin/Native gains much less, except for the list of articles.
-- **SQLite in C** gives gokt another 33 to 69 % with eight connections, and 5 % less to 10 % more with one. The table "What is the same for all" names what else differs between the two (page cache, driver).
+- **With one connection the port is slowest**, and so is the original Go program. It keeps only 1.4 to 1.6 of its eight threads busy, and it answers *more* requests on one thread than on eight. Most of the loss comes from handing the connection from thread to thread and from frequent garbage collection, as the [steps of the tuning](#the-tuned-version-of-gokt) show. It is not the generated code.
+- **The slowest requests improve most.** With one connection the 99th percentile of the port is 9 to 53 ms, of gokt tuned 1 to 11.
+- **With eight connections the port is 3.9 to 5.4 times faster than with one.** For a service with SQLite, several connections for reading are the first thing to do, before any tuning.
+- **Ktor on Kotlin/Native has two speeds for the list.** With one connection its eight runs are spread between 2,286 and 4,550 requests per second, and in memory between 2,591 and 4,784, most of them near one of the two ends. The median is no reliable value there.
 
 ### Writing
 
 New articles, in memory, one connection, eight threads:
 
-| | gokt | gokt-cgo | native | jvm | graal | original |
-|---|---:|---:|---:|---:|---:|---:|
-| requests per second | 1,410 | 2,354 | 3,594 | 3,647 | 3,141 | 1,406 |
-| latency p50 / p99, ms | 8.0 / 49.6 | 4.9 / 29.5 | 4.3 / 6.4 | 4.5 / 4.7 | 5.1 / 7.5 | 8.0 / 50.3 |
-| CPU µs per request (cores) | 932 (1.3) | 674 (1.6) | 733 (2.6) | 544 (2.0) | 683 (2.1) | 948 (1.3) |
-| memory mean / highest, MB | 25 / 27 | 26 / 28 | 110 / 123 | 465 / 467 | 58 / 76 | 26 / 28 |
+| | gokt | gokt tuned | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| requests per second | 1,420 | 3,022 | 3,550 | 6,004 | 3,572 | 4,620 | 3,113 |
+| latency p50 / p99, ms | 8.1 / 47.8 | 5.0 / 9.9 | 4.4 / 6.8 | 2.5 / 6.5 | 4.6 / 5.0 | 3.5 / 4.2 | 5.1 / 7.5 |
+| CPU µs per request (cores) | 922 (1.3) | 483 (1.5) | 739 (2.6) | 602 (3.6) | 573 (2.0) | 397 (1.8) | 691 (2.1) |
+| memory mean / highest, MB | 27 / 30 | 42 / 46 | 113 / 132 | 204 / 219 | 465 / 470 | 438 / 468 | 58 / 77 |
 
-SQLite matters most here: with SQLite in C the same program writes 67 % more. gokt and the original are equal.
+SQLite matters most here: with SQLite in C the port writes 68 % more, and gokt tuned twice as much, 6,229 per second.
 
 ### Without the database
 
-| Requests per second | gokt | gokt-cgo | native | jvm | graal | original |
-|---|---:|---:|---:|---:|---:|---:|
-| refused, 8 threads | 80,652 | 80,686 | 17,880 | 64,745 | 43,769 | 101,597 |
-| invalid, 8 threads | 77,986 | 78,154 | 15,933 | 61,117 | 40,487 | 91,338 |
-| health, 8 threads | 139,169 | 139,342 | 24,645 | 81,058 | 51,903 | 137,784 |
-| refused, 1 thread | 22,692 | 22,235 | 6,015 | 18,633 | 10,553 | 29,440 |
-| invalid, 1 thread | 22,238 | 21,726 | 5,759 | 17,505 | 9,385 | 26,490 |
-| health, 1 thread | 43,482 | 43,448 | 9,078 | 24,955 | 15,549 | 42,505 |
+gokt tuned is left out, because it differs only with a database.
+
+| Requests per second | gokt | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM | original |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| refused, 8 threads | 79,823 | 17,514 | 14,979 | 63,019 | 54,412 | 43,234 | 99,726 |
+| invalid, 8 threads | 77,870 | 15,516 | 10,726 | 58,868 | 43,540 | 39,400 | 89,515 |
+| health, 8 threads | 137,615 | 24,174 | 18,596 | 77,086 | 78,347 | 50,961 | 135,098 |
+| refused, 1 thread | 22,201 | 5,744 | 4,334 | 17,902 | 22,724 | 10,085 | 28,894 |
+| invalid, 1 thread | 21,656 | 5,450 | 2,828 | 17,339 | 16,296 | 9,319 | 25,867 |
+| health, 1 thread | 42,902 | 8,582 | 5,707 | 23,806 | 38,650 | 14,525 | 41,754 |
 
 ```mermaid
 ---
 config:
+  xyChart:
+    width: 900
+    height: 440
   themeVariables:
     xyChart:
       plotColorPalette: "#2F6DB0"
 ---
 xychart-beta
     title "Refused token, no database, 8 threads"
-    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM", "original"]
+    x-axis ["gokt", "Native", "Native, Ktor", "jar", "jar, Ktor", "GraalVM", "original"]
     y-axis "requests per second" 0 --> 110000
-    bar [80652, 80686, 17880, 64745, 43769, 101597]
+    bar [79823, 17514, 14979, 63019, 54412, 43234, 99726]
 ```
 
 CPU time per request in microseconds, with the cores in use:
 
-| | gokt | gokt-cgo | native | jvm | graal | original |
-|---|---:|---:|---:|---:|---:|---:|
-| refused, 8 threads | 76 (6.1) | 76 (6.1) | 251 (4.5) | 81 (5.2) | 126 (5.5) | 58 (5.9) |
-| invalid, 8 threads | 78 (6.1) | 78 (6.1) | 263 (4.2) | 88 (5.3) | 139 (5.6) | 66 (6.0) |
-| health, 8 threads | 38 (5.3) | 38 (5.3) | 168 (4.2) | 59 (4.8) | 96 (5.0) | 39 (5.3) |
-| refused, 1 thread | 38 (0.9) | 39 (0.9) | 158 (0.9) | 47 (0.9) | 88 (0.9) | 29 (0.8) |
-| invalid, 1 thread | 39 (0.9) | 40 (0.9) | 166 (1.0) | 50 (0.9) | 100 (0.9) | 32 (0.9) |
-| health, 1 thread | 18 (0.8) | 18 (0.8) | 103 (0.9) | 34 (0.8) | 57 (0.9) | 18 (0.8) |
+| | gokt | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM | original |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| refused, 8 threads | 75 (6.0) | 252 (4.4) | 358 (5.3) | 79 (5.0) | 90 (4.9) | 124 (5.3) | 59 (5.8) |
+| invalid, 8 threads | 77 (6.0) | 266 (4.1) | 518 (5.5) | 87 (5.1) | 115 (5.0) | 140 (5.5) | 66 (5.9) |
+| health, 8 threads | 38 (5.2) | 171 (4.1) | 269 (5.0) | 59 (4.6) | 60 (4.7) | 96 (4.9) | 39 (5.2) |
+| refused, 1 thread | 39 (0.9) | 166 (1.0) | 222 (1.0) | 49 (0.9) | 39 (0.9) | 92 (0.9) | 29 (0.8) |
+| invalid, 1 thread | 40 (0.9) | 175 (0.9) | 342 (1.0) | 51 (0.9) | 56 (0.9) | 100 (0.9) | 33 (0.8) |
+| health, 1 thread | 18 (0.8) | 109 (0.9) | 167 (0.9) | 35 (0.8) | 21 (0.8) | 61 (0.9) | 19 (0.8) |
 
-- gokt is ahead of all three Kotlin programs, by 22 to 74 % over the jar and with 3.8 to 5.7 times the throughput of Kotlin/Native. The servers differ (`net/http` against code written for this comparison), so this is no statement about the compilers alone.
-- `health` is as fast as in the original. `refused` and `invalid` reach 77 to 85 % of the original, which answers them without an exception; in gokt they are a Go panic that is caught.
+- gokt is ahead of all Kotlin programs. The servers differ, so this is no statement about the compilers alone.
+- `health` is as fast as in the original. `refused` and `invalid` reach 80 to 87 % of the original, which answers them without an exception; in gokt they are a Go panic that is caught.
 
 ### The same on one core
 
-| Requests per second | gokt | gokt-cgo | native | jvm | graal | original |
-|---|---:|---:|---:|---:|---:|---:|
-| articles, in memory | 2,138 | 2,360 | 2,327 | 5,160 | 3,475 | 2,218 |
-| articles, file, 1 connection | 2,361 | 2,344 | 2,319 | 5,070 | 3,388 | |
-| articles, file, 8 connections | 2,366 | 2,343 | 2,698 | 5,008 | 3,404 | |
-| article, in memory | 6,339 | 7,313 | 4,027 | 9,960 | 6,602 | 6,338 |
-| article, file, 1 connection | 6,067 | 7,009 | 4,000 | 9,553 | 5,824 | |
-| article, file, 8 connections | 6,078 | 6,884 | 4,960 | 9,641 | 6,372 | |
-| login, in memory | 12,234 | 12,881 | 5,834 | 15,413 | 8,699 | 12,552 |
-| login, file, 1 connection | 11,359 | 12,204 | 5,503 | 14,990 | 9,190 | |
-| login, file, 8 connections | 11,558 | 12,211 | 6,126 | 14,782 | 9,263 | |
+Requests per second:
+
+| | gokt | gokt tuned | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| articles, in memory | 2,130 | 2,240 | 2,241 | 1,836 | 4,892 | 4,645 | 3,349 |
+| articles, file, 1 connection | 2,345 | 2,470 | 2,202 | 1,807 | 4,888 | 4,552 | 3,286 |
+| articles, file, 8 connections | 2,351 | 2,468 | 2,533 | 2,131 | 4,794 | 4,538 | 3,274 |
+| article, in memory | 6,259 | 6,999 | 3,973 | 2,800 | 9,577 | 8,888 | 5,831 |
+| article, file, 1 connection | 6,041 | 6,668 | 3,768 | 2,764 | 9,023 | 8,533 | 5,816 |
+| article, file, 8 connections | 6,078 | 6,662 | 4,688 | 3,502 | 9,227 | 8,795 | 6,064 |
+| login, in memory | 11,985 | 12,813 | 5,459 | 3,784 | 15,106 | 17,609 | 9,189 |
+| login, file, 1 connection | 11,332 | 12,129 | 5,407 | 3,565 | 14,234 | 16,108 | 8,720 |
+| login, file, 8 connections | 11,316 | 12,112 | 5,642 | 4,165 | 14,617 | 16,328 | 8,904 |
+
+The jars lead here. The port is ahead of both Kotlin/Native programs on one article and the login, and about level with them on the list.
 
 ### CPU and memory at 500 requests per second
 
 One article, in memory, eight threads. All programs keep up:
 
-| | gokt | gokt-cgo | native | jvm | graal | original |
-|---|---:|---:|---:|---:|---:|---:|
-| latency p50 / p99, ms | 0.4 / 0.5 | 0.4 / 0.5 | 0.4 / 0.5 | 0.3 / 0.4 | 0.4 / 0.5 | 0.4 / 0.5 |
-| CPU µs per request (cores) | 468 (0.2) | 450 (0.2) | 388 (0.2) | 434 (0.2) | 446 (0.2) | 450 (0.2) |
-| memory mean / highest, MB | 22 / 23 | 21 / 23 | 41 / 49 | 356 / 358 | 73 / 73 | 21 / 21 |
+| | gokt | gokt tuned | Kotlin/Native | Kotlin/Native, Ktor | jar | jar, Ktor | GraalVM |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| latency p50 / p99, ms | 0.4 / 0.6 | 0.4 / 0.5 | 0.4 / 0.7 | 0.5 / 0.8 | 0.3 / 0.6 | 0.4 / 0.8 | 0.4 / 0.6 |
+| CPU µs per request (cores) | 466 (0.2) | 392 (0.2) | 408 (0.2) | 578 (0.3) | 490 (0.2) | 412 (0.2) | 464 (0.2) |
+| memory mean / highest, MB | 22 / 22 | 32 / 33 | 35 / 47 | 52 / 66 | 363 / 380 | 239 / 243 | 74 / 74 |
 
 At an everyday load nobody notices a difference in speed. What remains is memory.
 
 ### Builds
 
-Each in a new container with 8 threads and 8 GB, downloads present, no network, three runs. "Cold" starts from the sources only: nothing built, no daemon, an empty Go build cache. "Change" is another text in one handler. gokt means `gokt build` and `go build`. The time of GraalVM includes the jar that it starts from.
+Taken on 30 December 2026 with gokt 0.22.3-alpha; the Ktor programs were not measured. Each in a new container with 8 threads and 8 GB, downloads present, no network, three runs. "Cold" starts from the sources only: nothing built, no daemon, an empty Go build cache. "Change" is another text in one handler. gokt means `gokt build` and `go build`. The time of GraalVM includes the jar that it starts from.
 
 | | gokt | Kotlin/Native | jar | GraalVM |
 |---|---:|---:|---:|---:|
@@ -561,105 +746,31 @@ Mean resident memory while the programs answer one article per request, eight th
 ```mermaid
 ---
 config:
+  xyChart:
+    width: 900
+    height: 440
   themeVariables:
     xyChart:
       plotColorPalette: "#2F6DB0"
 ---
 xychart-beta
     title "Memory under load"
-    x-axis ["gokt", "gokt, SQLite in C", "Kotlin/Native", "jar", "GraalVM"]
+    x-axis ["gokt", "gokt tuned", "Native", "Native, Ktor", "jar", "jar, Ktor", "GraalVM"]
     y-axis "MB" 0 --> 500
-    bar [23, 24, 139, 465, 79]
+    bar [25, 36, 135, 328, 463, 414, 95]
 ```
+
+- Resident memory is not the whole story for a container limit, but it is the same measure for all. The jars take what the machine offers: their heap may grow to a quarter of the 32 GB.
+- Ktor on Kotlin/Native needs the most when it has only one core, up to 935 MB.
 
 ### What to keep in mind
 
-- One application on one machine. The clients ran on the same machine as the server, on cores of their own. They never used more than 4.9 of their 8 threads.
-- Kotlin/Native serves at most 960 connections of clients at a time; the load used 16.
-- Resident memory is not the whole story for a container limit, but it is the same measure for all. The jar takes what the machine offers: its heap may grow to a quarter of the 32 GB.
+- The clients ran on the same machine as the server, on cores of their own. They never used more than 4.9 of their 8 threads.
+- Kotlin/Native with the hand-written server serves at most 960 connections of clients at a time; the load used 16.
 
-### Verdict
+### What this says about each platform
 
-**No program wins everywhere. For this service gokt is the best of the four if low memory and a quick start count and builds should stay short, and the jar is the best if the highest throughput on a database counts.**
-
-### Strengths at a glance
-
-```mermaid
----
-config:
-  radar:
-    width: 560
-    height: 560
-    marginLeft: 150
-    marginRight: 260
-    marginTop: 80
-    axisLabelFactor: 1.08
-    curveTension: 0
-  themeVariables:
-    cScale0: "#D55E00"
-    cScale1: "#7B3FA0"
-    cScale2: "#0072B2"
-    cScale3: "#009E73"
-    radar:
-      curveOpacity: 0.08
-      curveStrokeWidth: 3
----
-radar-beta
-    title Strengths of the four programs (100 = best of the four)
-    axis db8["Database, 8 connections"]
-    axis db1["Database, 1 connection"]
-    axis nodb["No database"]
-    axis cpu["Little CPU time"]
-    axis mem["Little memory"]
-    axis start["Quick start"]
-    axis build["Quick build"]
-    axis size["Small program"]
-    curve gokt["gokt"]{42, 39, 100, 57, 100, 100, 71, 40}
-    curve native["Kotlin/Native"]{39, 99, 20, 51, 18, 58, 8, 100}
-    curve jvm["jar"]{100, 100, 72, 100, 5, 3, 100, 14}
-    curve graal["GraalVM"]{72, 77, 47, 73, 37, 85, 10, 26}
-    max 100
-    min 0
-    ticks 5
-    graticule polygon
-```
-
-The best of the four gets 100 points in each discipline, the others their share of it: 50 points mean half the throughput, or twice the time, memory or size. Several requests are combined with the geometric mean. All speeds are with eight threads.
-
-| Points | gokt | Kotlin/Native | jar | GraalVM | Measured as |
-|---|---:|---:|---:|---:|---|
-| Database, 8 connections | 42 | 39 | **100** | 72 | requests per second, file, 8 connections: articles, article, login |
-| Database, 1 connection | 39 | 99 | **100** | 77 | the same with 1 connection |
-| No database | **100** | 20 | 72 | 47 | requests per second: refused, invalid, health |
-| Little CPU time | 57 | 51 | **100** | 73 | CPU time per request with a database, 8 connections |
-| Little memory | **100** | 18 | 5 | 37 | mean memory with a database, 8 connections |
-| Quick start | **100** | 58 | 3 | 85 | time until the first answer |
-| Quick build | 71 | 8 | **100** | 10 | build after a change, daemon warm |
-| Small program | 40 | **100** | 14 | 26 | what is needed to run it; the jar with its runtime |
-
-The area of a shape is no overall score. It depends on the order of the axes, and how much a discipline counts depends on the service. The variant of gokt with SQLite in C is left out; with eight connections it reaches 65 points with a database instead of 42.
-
-### Which one to take
-
-| If this matters most | Take | Why |
-|---|---|---|
-| highest throughput with a database | the jar | 1.4 to 4.3 times gokt with eight connections, 2.2 to 3.1 times with one, where Kotlin/Native is level with it |
-| throughput without a database | gokt | 1.3 to 1.7 times the jar, 1.8 to 2.7 times GraalVM, 4.5 to 5.7 times Kotlin/Native (eight threads) |
-| memory | gokt | 18 to 25 MB on average under load; GraalVM 31 to 79, Kotlin/Native 94 to 177, the jar 247 to 508 |
-| start | gokt or GraalVM | 8 and 9 ms; Kotlin/Native 14, the jar 284 |
-| smallest file | Kotlin/Native | 7.3 MB; gokt 18.2, or 11.9 without symbols |
-| short builds after a change | the jar or gokt | 4.0 and 5.6 s; the other two 40 s and more |
-
-**What this says about gokt**
-
-- **The translation costs little.** Against the Go program that it is a port of, gokt-realworld is between 7 % slower and 3 % faster on every request with a database. Only answers that are an exception in Kotlin and a plain `return` in Go cost more, 15 to 23 % of the throughput.
-- **Its limits here are those of Go's libraries**: one connection shared by many goroutines, and SQLite translated from C. A gokt service with SQLite should open several connections for reading. That alone is worth a factor of 3.6 to 5.6, more than any other choice in this report.
-- **SQLite in C is worth a look if the database is the bottleneck**: 33 to 69 % more with eight connections, 67 % more when writing. The price is a C compiler for the build and a program that depends on the C library.
-
-**What this says about the others**
-
-- **The jar** has the best compiler for long-running code, and it shows in the CPU time: with a database it needs the least per request at full load. It pays with memory and start-up time.
-- **GraalVM** is the middle: it starts like gokt, reaches 69 to 76 % of the jar with eight connections and needs a sixth to a ninth of its memory. Every change costs almost a complete build.
-- **Kotlin/Native** does well with one connection and stays behind with several. On requests without a database it is the slowest by far. Part of that is the server of this comparison and `select()` on its sockets, so it should not be read as a judgement on Kotlin/Native in general.
-
-**How far this carries:** one small service, one machine, two runs of 5 s per value, an HTTP server on the Kotlin side that nobody uses elsewhere, and three builds of SQLite. Differences below about 10 % say nothing. The factors of two and more, the memory and the build times are solid for this service.
+- **gokt:** its limits here are those of Go's libraries, one connection shared by many goroutines and SQLite translated from C, and of Go's default for the garbage collector. All three can be changed in the program.
+- **The jar** has the best compiler for long-running code, and it shows in the CPU time: with a database both jars need the least per request at full load. They pay with memory and start-up time.
+- **GraalVM** is the middle: it starts almost like gokt, reaches 70 to 76 % of the jar with eight connections and needs a fifth to an eighth of its memory. Every change costs almost a complete build.
+- **Kotlin/Native** does well with one connection and stays behind with several. On requests without a database it is the slowest by far, with the hand-written server and with Ktor.
