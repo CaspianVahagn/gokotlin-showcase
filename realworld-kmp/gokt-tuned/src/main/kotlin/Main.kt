@@ -24,6 +24,7 @@ import go.os.signal.notifyContext
 import go.os.stderr
 import go.os.stdout
 import go.runtime.debug.readBuildInfo
+import go.runtime.debug.setGCPercent
 import go.syscall.SIGINT
 import go.syscall.SIGTERM
 import go.time.Time
@@ -76,6 +77,9 @@ fun run(parent: Context, w: Writer, args: List<String>, version: String) {
     setDefault(jsonLogger(w))
     val log = go.log.slog.default()
 
+    // The live heap is a few megabytes, so Go would collect it all the time under load. This costs about 15 MB. GOGC in the environment wins.
+    if (getenv("GOGC").isEmpty()) setGCPercent(400)
+
     val db = open("sqlite", if (dbPath.isNotEmpty()) dbPath else ":memory:")
     try {
         // one connection: SQLite locks, and an in-memory database lives in a single connection
@@ -88,7 +92,7 @@ fun run(parent: Context, w: Writer, args: List<String>, version: String) {
         }
         db.exec(ddl)
 
-        // REALWORLD_QUEUE=off, for measurements: only the statements without cancellation
+        // REALWORLD_QUEUE=off, for measurements: without the queue
         val workers = if (getenv("REALWORLD_QUEUE") == "off") 0 else connections.toIntOrNull() ?: 1
         val database = Database(db, workers)
 

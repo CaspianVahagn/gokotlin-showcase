@@ -1,13 +1,14 @@
 # gokt-tuned
 
-[gokt-realworld](../../gokt-realworld/) tuned for the measurements of this comparison. gokt-realworld stays the faithful port of the Go original; this copy changes how the requests use the database, and nothing else. It gives the same answers and passes the same acceptance test, 26 of 27 cases and one documented difference.
+[gokt-realworld](../../gokt-realworld/) tuned for the measurements of this comparison. gokt-realworld stays the faithful port of the Go original; this copy changes how the requests use the database and how often Go collects garbage, and nothing else. It gives the same answers and passes the same acceptance test, 26 of 27 cases and one documented difference.
 
 | Change | Why |
 |---|---|
-| Statements run without the cancellation of the request | `modernc.org/sqlite` starts a goroutine for every statement that can be cancelled. When a client leaves, its running statement is finished; the transaction is still rolled back |
+| `BEGIN` and `COMMIT` as statements, on a connection of their own, with a context that is never cancelled | With `database/sql`'s `Tx`, Go starts a goroutine for every transaction and every result, and `modernc.org/sqlite` one for every statement, so that they can be cancelled. The Kotlin Multiplatform programs do not cancel either: a transaction that has begun is finished when its client leaves |
 | One goroutine per connection runs all transactions | With one connection, `database/sql` hands it from one waiting request to the next and wakes a goroutine each time. Here the requests queue for the goroutine that has the connection |
+| `GOGC` is 400 instead of 100 | The live heap is a few megabytes, so Go collects it all the time under load. This costs about 15 MB |
 
-Both are in `src/main/kotlin/sqlite/Database.kt`. SQL, settings, JSON, tokens and log are the same, and every statement is still prepared anew, as in the other programs. `REALWORLD_QUEUE=off` in the environment leaves out the second change, to measure them one by one.
+The first two are in `src/main/kotlin/sqlite/Database.kt`, the third is in `Main.kt`. SQL, settings, JSON, tokens and log are the same, and every statement is still prepared anew, as in the other programs. To measure the changes one by one, `REALWORLD_QUEUE=off` leaves out the second and `GOGC=100` the third.
 
 ```bash
 gokt build && go build -o build/gokt-tuned ./gen/cmd/goktrealworldtuned

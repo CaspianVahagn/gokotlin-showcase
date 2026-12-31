@@ -31,41 +31,41 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-//line ../../../src/main/kotlin/Main.kt:45:1
+//line ../../../src/main/kotlin/Main.kt:46:1
 func main() {
-//line ../../../src/main/kotlin/Main.kt:45:1
+//line ../../../src/main/kotlin/Main.kt:46:1
 	defer rt.Uncaught()
 	defer func() {
-//line ../../../src/main/kotlin/Main.kt:46:5
+//line ../../../src/main/kotlin/Main.kt:47:5
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/Main.kt:46:5
+//line ../../../src/main/kotlin/Main.kt:47:5
 			switch e := rt.ToThrowable(_t1).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/Main.kt:49:17
+//line ../../../src/main/kotlin/Main.kt:50:17
 				_t2 := os.Stderr
-//line ../../../src/main/kotlin/Main.kt:49:9
+//line ../../../src/main/kotlin/Main.kt:50:9
 				rt.Must(fmt.Fprintf(_t2, "%s\n", rt.AnyOrNil(e.Message())))
 				os.Exit(1)
 			default:
-//line ../../../src/main/kotlin/Main.kt:46:5
+//line ../../../src/main/kotlin/Main.kt:47:5
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/Main.kt:46:5
+//line ../../../src/main/kotlin/Main.kt:47:5
 	}()
 	Run(context.Background(), os.Stdout, os.Args, Version)
 }
 
-//line ../../../src/main/kotlin/Main.kt:53:1
+//line ../../../src/main/kotlin/Main.kt:54:1
 
 // Set at build time: `go build -ldflags "-X main.Version=v1.0.0"`. Optional; see [handleGetHealth].
 var Version = ""
 
 //go:embed schema.sql
-//line ../../../src/main/kotlin/Main.kt:58:1
+//line ../../../src/main/kotlin/Main.kt:59:1
 var Ddl string
 
-//line ../../../src/main/kotlin/Main.kt:61:1
+//line ../../../src/main/kotlin/Main.kt:62:1
 
 // Initiates and starts the HTTP server and blocks until an OS signal cancels the context. Flags: `-port` (default 8080),
 // `-jwt-secret`, `-db` (a database file; empty is in memory).
@@ -79,47 +79,52 @@ func Run(parent context.Context, w io.Writer, args []string, version string) {
 	fs.StringVar(&jwtSecret, "jwt-secret", "default-secret", "JWT signing secret")
 	fs.StringVar(&dbPath, "db", "", "database connection string (empty for in-memory)")
 	var start int
-//line ../../../src/main/kotlin/Main.kt:73:19
+//line ../../../src/main/kotlin/Main.kt:74:19
 	if 1 < len(args) {
-//line ../../../src/main/kotlin/Main.kt:73:19
+//line ../../../src/main/kotlin/Main.kt:74:19
 		start = 1
 	} else {
-//line ../../../src/main/kotlin/Main.kt:73:19
+//line ../../../src/main/kotlin/Main.kt:74:19
 		start = len(args)
 	}
-//line ../../../src/main/kotlin/Main.kt:73:19
+//line ../../../src/main/kotlin/Main.kt:74:19
 	result := make([]string, 0, len(args)-start)
-//line ../../../src/main/kotlin/Main.kt:73:19
+//line ../../../src/main/kotlin/Main.kt:74:19
 	_t1 := len(args)
-//line ../../../src/main/kotlin/Main.kt:73:19
+//line ../../../src/main/kotlin/Main.kt:74:19
 	for i := start; i < _t1; i++ {
-//line ../../../src/main/kotlin/Main.kt:73:19
+//line ../../../src/main/kotlin/Main.kt:74:19
 		result = append(result, args[i])
 	}
-//line ../../../src/main/kotlin/Main.kt:73:8
+//line ../../../src/main/kotlin/Main.kt:74:8
 	rt.Check(fs.Parse(result))
-//line ../../../src/main/kotlin/Main.kt:75:5
+//line ../../../src/main/kotlin/Main.kt:76:5
 	ctx, cancel := signal.NotifyContext(parent, syscall.SIGINT, syscall.SIGTERM)
 	opts := &slog.HandlerOptions{}
-//line ../../../src/main/kotlin/Main.kt:76:5
+//line ../../../src/main/kotlin/Main.kt:77:5
 	slog.SetDefault(slog.New(slog.NewJSONHandler(w, opts)))
 	log := slog.Default()
-//line ../../../src/main/kotlin/Main.kt:79:29
+	// The live heap is a few megabytes, so Go would collect it all the time under load. This costs about 15 MB. GOGC in the environment wins.
+//line ../../../src/main/kotlin/Main.kt:81:9
+	if len(os.Getenv("GOGC")) == 0 {
+//line ../../../src/main/kotlin/Main.kt:81:35
+		debug.SetGCPercent(400)
+	}
 	var _t2 string
-//line ../../../src/main/kotlin/Main.kt:79:33
+//line ../../../src/main/kotlin/Main.kt:83:33
 	if len(dbPath) != 0 {
-//line ../../../src/main/kotlin/Main.kt:79:54
+//line ../../../src/main/kotlin/Main.kt:83:54
 		_t2 = dbPath
 	} else {
-//line ../../../src/main/kotlin/Main.kt:79:66
+//line ../../../src/main/kotlin/Main.kt:83:66
 		_t2 = ":memory:"
 	}
-//line ../../../src/main/kotlin/Main.kt:79:5
+//line ../../../src/main/kotlin/Main.kt:83:5
 	db := rt.NonNil(rt.Must(sql.Open("sqlite", _t2)), "sql.Open")
 	defer func() {
-//line ../../../src/main/kotlin/Main.kt:124:12
+//line ../../../src/main/kotlin/Main.kt:128:12
 		rt.Check(db.Close())
-//line ../../../src/main/kotlin/Main.kt:80:5
+//line ../../../src/main/kotlin/Main.kt:84:5
 	}()
 	// one connection: SQLite locks, and an in-memory database lives in a single connection
 	connections := os.Getenv("REALWORLD_CONNECTIONS")
@@ -130,125 +135,125 @@ func Run(parent context.Context, w io.Writer, args []string, version string) {
 		openConnections(db, connections)
 	}
 	rt.Must(db.Exec(Ddl))
-	// REALWORLD_QUEUE=off, for measurements: only the statements without cancellation
-//line ../../../src/main/kotlin/Main.kt:92:9
+	// REALWORLD_QUEUE=off, for measurements: without the queue
+//line ../../../src/main/kotlin/Main.kt:96:9
 	var workers int
-//line ../../../src/main/kotlin/Main.kt:92:27
+//line ../../../src/main/kotlin/Main.kt:96:27
 	if os.Getenv("REALWORLD_QUEUE") == "off" {
-//line ../../../src/main/kotlin/Main.kt:92:63
+//line ../../../src/main/kotlin/Main.kt:96:63
 		workers = 0
 	} else {
-//line ../../../src/main/kotlin/Main.kt:92:70
+//line ../../../src/main/kotlin/Main.kt:96:70
 		_t3 := strutil.AtoiOrNil(connections)
-//line ../../../src/main/kotlin/Main.kt:92:70
+//line ../../../src/main/kotlin/Main.kt:96:70
 		if _t3 == nil {
-//line ../../../src/main/kotlin/Main.kt:92:99
+//line ../../../src/main/kotlin/Main.kt:96:99
 			workers = 1
 		} else {
-//line ../../../src/main/kotlin/Main.kt:92:70
+//line ../../../src/main/kotlin/Main.kt:96:70
 			workers = *_t3
 		}
 	}
-//line ../../../src/main/kotlin/Main.kt:93:9
+//line ../../../src/main/kotlin/Main.kt:97:9
 	database := sqlite.NewDatabase(db, workers)
-//line ../../../src/main/kotlin/Main.kt:95:9
+//line ../../../src/main/kotlin/Main.kt:99:9
 	server := &http.Server{}
 	server.Addr = ":" + strconv.FormatUint(uint64(port), 10)
 	server.Handler = Route(log, version, database, jwtSecret)
 	server.ReadHeaderTimeout = time.Second * 10
-//line ../../../src/main/kotlin/Main.kt:100:9
+//line ../../../src/main/kotlin/Main.kt:104:9
 	errChan := make(chan rt.GoError, 1)
 	go func() {
 		log.InfoContext(ctx, "server started", slog.Int64("port", int64(port)), slog.String("version", version))
-//line ../../../src/main/kotlin/Main.kt:104:24
+//line ../../../src/main/kotlin/Main.kt:108:24
 		if err := server.ListenAndServe(); err != nil {
-//line ../../../src/main/kotlin/Main.kt:104:24
+//line ../../../src/main/kotlin/Main.kt:108:24
 			e := rt.Catch[rt.GoError](err)
-//line ../../../src/main/kotlin/Main.kt:106:21
+//line ../../../src/main/kotlin/Main.kt:110:21
 			if !errors.Is(rt.ErrorOf(e), http.ErrServerClosed) {
-//line ../../../src/main/kotlin/Main.kt:106:56
+//line ../../../src/main/kotlin/Main.kt:110:56
 				errChan <- e
 			}
 		}
-//line ../../../src/main/kotlin/Main.kt:101:12
+//line ../../../src/main/kotlin/Main.kt:105:12
 	}()
-//line ../../../src/main/kotlin/Main.kt:110:9
+//line ../../../src/main/kotlin/Main.kt:114:9
 	select {
 	case e := <-errChan:
-//line ../../../src/main/kotlin/Main.kt:111:39
+//line ../../../src/main/kotlin/Main.kt:115:39
 		panic(e)
 	case <-ctx.Done():
 		log.InfoContext(ctx, "shutting down server")
 		_t1 := context.Background()
-//line ../../../src/main/kotlin/Main.kt:114:17
+//line ../../../src/main/kotlin/Main.kt:118:17
 		shutdownCtx, shutdownCancel := context.WithTimeout(_t1, time.Second*10)
 		func() {
-//line ../../../src/main/kotlin/Main.kt:115:17
+//line ../../../src/main/kotlin/Main.kt:119:17
 			defer func() {
-//line ../../../src/main/kotlin/Main.kt:118:21
+//line ../../../src/main/kotlin/Main.kt:122:21
 				shutdownCancel()
-//line ../../../src/main/kotlin/Main.kt:115:17
+//line ../../../src/main/kotlin/Main.kt:119:17
 			}()
 			rt.Check(server.Shutdown(shutdownCtx))
-//line ../../../src/main/kotlin/Main.kt:115:17
+//line ../../../src/main/kotlin/Main.kt:119:17
 		}()
-//line ../../../src/main/kotlin/Main.kt:120:17
+//line ../../../src/main/kotlin/Main.kt:124:17
 		cancel()
 	}
 }
 
-//line ../../../src/main/kotlin/Main.kt:129:1
+//line ../../../src/main/kotlin/Main.kt:133:1
 
 // `REALWORLD_CONNECTIONS=N`, for measurements: N connections to a database file in WAL mode, all with the same settings, so that several
 // requests can read at once. The pool keeps all of them open. realworld-kmp does the same.
 func openConnections(db *sql.DB, value string) {
 	_t1 := strutil.AtoiOrNil(value)
-//line ../../../src/main/kotlin/Main.kt:133:34
+//line ../../../src/main/kotlin/Main.kt:137:34
 	var _t2 *int
-//line ../../../src/main/kotlin/Main.kt:133:34
+//line ../../../src/main/kotlin/Main.kt:137:34
 	if _t1 != nil {
-//line ../../../src/main/kotlin/Main.kt:133:34
+//line ../../../src/main/kotlin/Main.kt:137:34
 		_t3 := *_t1
-//line ../../../src/main/kotlin/Main.kt:133:34
+//line ../../../src/main/kotlin/Main.kt:137:34
 		if _t3 > 0 {
-//line ../../../src/main/kotlin/Main.kt:133:34
+//line ../../../src/main/kotlin/Main.kt:137:34
 			_t2 = rt.Ptr(_t3)
 		} else {
-//line ../../../src/main/kotlin/Main.kt:133:34
+//line ../../../src/main/kotlin/Main.kt:137:34
 			_t2 = nil
 		}
 	}
-//line ../../../src/main/kotlin/Main.kt:133:13
+//line ../../../src/main/kotlin/Main.kt:137:13
 	if _t2 == nil {
-//line ../../../src/main/kotlin/Main.kt:133:55
+//line ../../../src/main/kotlin/Main.kt:137:55
 		panic(rt.NewIllegalArgumentException(rt.Ptr("REALWORLD_CONNECTIONS is not a number of connections: "+value), nil))
 	}
-//line ../../../src/main/kotlin/Main.kt:133:5
+//line ../../../src/main/kotlin/Main.kt:137:5
 	n := *_t2
 	db.SetMaxOpenConns(n)
 	db.SetMaxIdleConns(n)
 	ctx := context.Background()
 	rt.CheckCapacity(n)
-//line ../../../src/main/kotlin/Main.kt:137:23
+//line ../../../src/main/kotlin/Main.kt:141:23
 	connections := make([]*sql.Conn, 0, n)
-//line ../../../src/main/kotlin/Main.kt:137:23
+//line ../../../src/main/kotlin/Main.kt:141:23
 	for it := 0; it < n; it++ {
-//line ../../../src/main/kotlin/Main.kt:137:23
+//line ../../../src/main/kotlin/Main.kt:141:23
 		connections = append(connections, rt.NonNil(rt.Must(db.Conn(ctx)), "sql.DB.Conn"))
 	}
-//line ../../../src/main/kotlin/Main.kt:138:5
+//line ../../../src/main/kotlin/Main.kt:142:5
 	journal := ""
 	if len(connections) == 0 {
-//line ../../../src/main/kotlin/Main.kt:139:17
+//line ../../../src/main/kotlin/Main.kt:143:17
 		panic(rt.NewNoSuchElementException(rt.Ptr("List is empty."), nil))
 	}
-//line ../../../src/main/kotlin/Main.kt:139:73
+//line ../../../src/main/kotlin/Main.kt:143:73
 	rt.Check(connections[0].QueryRowContext(ctx, "PRAGMA journal_mode=WAL").Scan(&journal))
 	if n > 1 && journal != "wal" {
-//line ../../../src/main/kotlin/Main.kt:140:36
+//line ../../../src/main/kotlin/Main.kt:144:36
 		panic(rt.NewIllegalArgumentException(rt.Ptr("REALWORLD_CONNECTIONS="+strconv.Itoa(n)+" needs a database file"), nil))
 	}
-//line ../../../src/main/kotlin/Main.kt:141:5
+//line ../../../src/main/kotlin/Main.kt:145:5
 	for _, connection := range connections {
 		for _, setting := range []string{"foreign_keys=ON", "synchronous=NORMAL", "busy_timeout=5000", "cache_size=-2000", "mmap_size=0"} {
 			rt.Must(connection.ExecContext(ctx, "PRAGMA "+setting))
@@ -257,7 +262,7 @@ func openConnections(db *sql.DB, value string) {
 	}
 }
 
-//line ../../../src/main/kotlin/Main.kt:148:1
+//line ../../../src/main/kotlin/Main.kt:152:1
 
 // All routes behind the middleware (`recovery` outermost, then `accesslog`, then `cors`). The single source of truth for the routes.
 func Route(log *slog.Logger, version string, db *sqlite.Database, jwtSecret string) http.Handler {
@@ -265,7 +270,7 @@ func Route(log *slog.Logger, version string, db *sqlite.Database, jwtSecret stri
 	mux.HandleFunc("GET /health", HandleGetHealth(version))
 	mux.HandleFunc("GET /openapi.yaml", HandleGetOpenAPI(version))
 	mux.Handle("/debug/", HandleGetDebug())
-//line ../../../src/main/kotlin/Main.kt:156:9
+//line ../../../src/main/kotlin/Main.kt:160:9
 	mux.HandleFunc("POST /api/users", HandlePostUsers(db, jwtSecret))
 	mux.HandleFunc("POST /api/users/login", HandlePostUsersLogin(db, jwtSecret))
 	mux.HandleFunc("GET /api/user", Authenticate(HandleGetUser(db, jwtSecret), jwtSecret))
@@ -285,7 +290,7 @@ func Route(log *slog.Logger, version string, db *sqlite.Database, jwtSecret stri
 	mux.HandleFunc("DELETE /api/articles/{slug}/comments/{id}", Authenticate(HandleDeleteArticlesSlugCommentsID(db), jwtSecret))
 	mux.HandleFunc("POST /api/articles/{slug}/favorite", Authenticate(HandlePostArticlesSlugFavorite(db), jwtSecret))
 	mux.HandleFunc("DELETE /api/articles/{slug}/favorite", Authenticate(HandleDeleteArticlesSlugFavorite(db), jwtSecret))
-//line ../../../src/main/kotlin/Main.kt:176:5
+//line ../../../src/main/kotlin/Main.kt:180:5
 	return Recovery(Accesslog(Cors(mux), log), log)
 }
 
@@ -297,13 +302,13 @@ type HealthResponse struct {
 	DirtyBuild     bool       `json:"DirtyBuild"`
 }
 
-//line ../../../src/main/kotlin/Main.kt:180:21
+//line ../../../src/main/kotlin/Main.kt:184:21
 func NewHealthResponse(version string, uptime string, lastCommitHash string, lastCommitTime *time.Time, dirtyBuild bool) *HealthResponse {
-//line ../../../src/main/kotlin/Main.kt:180:21
+//line ../../../src/main/kotlin/Main.kt:184:21
 	return &HealthResponse{Version: version, Uptime: uptime, LastCommitHash: lastCommitHash, LastCommitTime: lastCommitTime, DirtyBuild: dirtyBuild}
 }
 
-//line ../../../src/main/kotlin/Main.kt:189:1
+//line ../../../src/main/kotlin/Main.kt:193:1
 
 // Responds with the health of the service: version (set with `-ldflags "-X main.Version=..."`), uptime, and the VCS revision, time and
 // modified flag that the Go toolchain records in the binary.
@@ -313,90 +318,90 @@ func HandleGetHealth(version string) func(http.ResponseWriter, *http.Request) {
 	dirty := false
 	buildInfo, _ := debug.ReadBuildInfo()
 	for _, _t1 := range rt.NotNilPtr(buildInfo).Settings {
-//line ../../../src/main/kotlin/Main.kt:197:10
+//line ../../../src/main/kotlin/Main.kt:201:10
 		kv := &_t1
 		if len(kv.Value) == 0 {
-//line ../../../src/main/kotlin/Main.kt:198:33
+//line ../../../src/main/kotlin/Main.kt:202:33
 			continue
 		}
-//line ../../../src/main/kotlin/Main.kt:199:9
+//line ../../../src/main/kotlin/Main.kt:203:9
 		switch kv.Key {
 		case "vcs.revision":
-//line ../../../src/main/kotlin/Main.kt:200:31
+//line ../../../src/main/kotlin/Main.kt:204:31
 			revision = kv.Value
 		case "vcs.time":
-//line ../../../src/main/kotlin/Main.kt:201:89
+//line ../../../src/main/kotlin/Main.kt:205:89
 			_t2 := rt.ResultOfPtr(time.Parse("2006-01-02T15:04:05Z07:00", kv.Value))
-//line ../../../src/main/kotlin/Main.kt:201:89
+//line ../../../src/main/kotlin/Main.kt:205:89
 			_t3 := &time.Time{}
-//line ../../../src/main/kotlin/Main.kt:201:89
+//line ../../../src/main/kotlin/Main.kt:205:89
 			if _t2.IsFailure() {
-//line ../../../src/main/kotlin/Main.kt:201:89
+//line ../../../src/main/kotlin/Main.kt:205:89
 				revisionTime = _t3
 			} else {
-//line ../../../src/main/kotlin/Main.kt:201:89
+//line ../../../src/main/kotlin/Main.kt:205:89
 				revisionTime = _t2.Value()
 			}
 		case "vcs.modified":
-//line ../../../src/main/kotlin/Main.kt:202:31
+//line ../../../src/main/kotlin/Main.kt:206:31
 			dirty = kv.Value == "true"
 		}
 	}
 	up := time.Now()
 	return func(w http.ResponseWriter, _ *http.Request) {
 		_t4 := NewHealthResponse(version, time.Since(up).String(), revision, revisionTime, dirty)
-//line ../../../src/main/kotlin/Main.kt:207:11
+//line ../../../src/main/kotlin/Main.kt:211:11
 		w.Header().Set("Content-Type", "application/json")
-//line ../../../src/main/kotlin/Main.kt:207:11
+//line ../../../src/main/kotlin/Main.kt:211:11
 		w.WriteHeader(200)
-//line ../../../src/main/kotlin/Main.kt:207:11
+//line ../../../src/main/kotlin/Main.kt:211:11
 		rt.Check(json.NewEncoder(w).Encode(_t4))
 	}
 }
 
-//line ../../../src/main/kotlin/Main.kt:210:1
+//line ../../../src/main/kotlin/Main.kt:214:1
 
 // pprof and expvar, the same routes as the init functions of `net/http/pprof` and `expvar` register.
 func HandleGetDebug() http.Handler {
-//line ../../../src/main/kotlin/Main.kt:212:33
+//line ../../../src/main/kotlin/Main.kt:216:33
 	mux := http.NewServeMux()
 	mux.HandleFunc("/debug/pprof/", func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:213:49
+//line ../../../src/main/kotlin/Main.kt:217:49
 		pprof.Index(w, r)
 	})
-//line ../../../src/main/kotlin/Main.kt:214:5
+//line ../../../src/main/kotlin/Main.kt:218:5
 	mux.HandleFunc("/debug/pprof/cmdline", func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:214:56
+//line ../../../src/main/kotlin/Main.kt:218:56
 		pprof.Cmdline(w, r)
 	})
-//line ../../../src/main/kotlin/Main.kt:215:5
+//line ../../../src/main/kotlin/Main.kt:219:5
 	mux.HandleFunc("/debug/pprof/profile", func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:215:56
+//line ../../../src/main/kotlin/Main.kt:219:56
 		pprof.Profile(w, r)
 	})
-//line ../../../src/main/kotlin/Main.kt:216:5
+//line ../../../src/main/kotlin/Main.kt:220:5
 	mux.HandleFunc("/debug/pprof/symbol", func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:216:55
+//line ../../../src/main/kotlin/Main.kt:220:55
 		pprof.Symbol(w, r)
 	})
-//line ../../../src/main/kotlin/Main.kt:217:5
+//line ../../../src/main/kotlin/Main.kt:221:5
 	mux.HandleFunc("/debug/pprof/trace", func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:217:54
+//line ../../../src/main/kotlin/Main.kt:221:54
 		pprof.Trace(w, r)
 	})
-//line ../../../src/main/kotlin/Main.kt:218:5
+//line ../../../src/main/kotlin/Main.kt:222:5
 	mux.Handle("/debug/vars", expvar.Handler())
 	return mux
 }
 
 //go:embed openapi.yaml
-//line ../../../src/main/kotlin/Main.kt:222:1
+//line ../../../src/main/kotlin/Main.kt:226:1
 var _embed_OpenAPI []byte
 
-//line ../../../src/main/kotlin/Main.kt:222:1
+//line ../../../src/main/kotlin/Main.kt:226:1
 var OpenAPI = rt.Int8s(_embed_OpenAPI)
 
-//line ../../../src/main/kotlin/Main.kt:223:1
+//line ../../../src/main/kotlin/Main.kt:227:1
 
 // Serves the embedded OpenAPI file; its `${{ VERSION }}` placeholder is replaced by the version.
 func HandleGetOpenAPI(version string) func(http.ResponseWriter, *http.Request) {
@@ -408,7 +413,7 @@ func HandleGetOpenAPI(version string) func(http.ResponseWriter, *http.Request) {
 	}
 }
 
-//line ../../../src/main/kotlin/Main.kt:233:1
+//line ../../../src/main/kotlin/Main.kt:237:1
 
 // Wraps a [ResponseWriter] and records the status and the number of bytes written.
 type ResponseRecorder struct {
@@ -417,50 +422,50 @@ type ResponseRecorder struct {
 	NumBytes int
 }
 
-//line ../../../src/main/kotlin/Main.kt:235:32
+//line ../../../src/main/kotlin/Main.kt:239:32
 func NewResponseRecorder(inner http.ResponseWriter) *ResponseRecorder {
-//line ../../../src/main/kotlin/Main.kt:235:32
+//line ../../../src/main/kotlin/Main.kt:239:32
 	return &ResponseRecorder{inner: inner}
 }
 
-//line ../../../src/main/kotlin/Main.kt:239:14
+//line ../../../src/main/kotlin/Main.kt:243:14
 func (r *ResponseRecorder) Header() http.Header {
-//line ../../../src/main/kotlin/Main.kt:239:51
+//line ../../../src/main/kotlin/Main.kt:243:51
 	return r.inner.Header()
 }
 
-//line ../../../src/main/kotlin/Main.kt:241:14
+//line ../../../src/main/kotlin/Main.kt:245:14
 func (r *ResponseRecorder) Write_(p []int8) int {
 	r.NumBytes += len(p)
 	return rt.Must(r.inner.Write(rt.Bytes(p)))
 }
 
-//line ../../../src/main/kotlin/Main.kt:246:14
+//line ../../../src/main/kotlin/Main.kt:250:14
 func (r *ResponseRecorder) WriteHeader(statusCode int) {
 	r.Status = statusCode
 	r.inner.WriteHeader(statusCode)
 }
 
-//line ../../../src/main/kotlin/Main.kt:241:14
+//line ../../../src/main/kotlin/Main.kt:245:14
 func (r *ResponseRecorder) Write(p []byte) (_r1 int, err error) {
-//line ../../../src/main/kotlin/Main.kt:241:14
+//line ../../../src/main/kotlin/Main.kt:245:14
 	defer rt.CatchGo(&err)
-//line ../../../src/main/kotlin/Main.kt:241:14
+//line ../../../src/main/kotlin/Main.kt:245:14
 	return r.Write_(rt.Int8s(p)), nil
 }
 
-//line ../../../src/main/kotlin/Main.kt:235:1
+//line ../../../src/main/kotlin/Main.kt:239:1
 var _ http.ResponseWriter = (*ResponseRecorder)(nil)
 
-//line ../../../src/main/kotlin/Main.kt:251:1
+//line ../../../src/main/kotlin/Main.kt:255:1
 
 // Logs every request: latency, method, path, query, ip, response status and bytes sent.
 func Accesslog(handler http.Handler, log *slog.Logger) http.Handler {
-//line ../../../src/main/kotlin/Main.kt:253:65
+//line ../../../src/main/kotlin/Main.kt:257:65
 	next_1 := handler
-//line ../../../src/main/kotlin/Main.kt:265:2
+//line ../../../src/main/kotlin/Main.kt:269:2
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:253:65
+//line ../../../src/main/kotlin/Main.kt:257:65
 		{
 			start := time.Now()
 			wr := NewResponseRecorder(w)
@@ -470,97 +475,97 @@ func Accesslog(handler http.Handler, log *slog.Logger) http.Handler {
 	})
 }
 
-//line ../../../src/main/kotlin/Main.kt:266:1
+//line ../../../src/main/kotlin/Main.kt:270:1
 
 // Recovers from a panic in a handler, logs it and answers 500 unless the response has started. Must be the outermost middleware.
 func Recovery(handler http.Handler, log *slog.Logger) http.Handler {
-//line ../../../src/main/kotlin/Main.kt:268:64
+//line ../../../src/main/kotlin/Main.kt:272:64
 	next_1 := handler
-//line ../../../src/main/kotlin/Main.kt:284:2
+//line ../../../src/main/kotlin/Main.kt:288:2
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:268:64
+//line ../../../src/main/kotlin/Main.kt:272:64
 		for {
 			wr := NewResponseRecorder(w)
 			var _t1 bool
-//line ../../../src/main/kotlin/Main.kt:270:5
+//line ../../../src/main/kotlin/Main.kt:274:5
 			func() {
-//line ../../../src/main/kotlin/Main.kt:270:5
+//line ../../../src/main/kotlin/Main.kt:274:5
 				defer func() {
-//line ../../../src/main/kotlin/Main.kt:270:5
+//line ../../../src/main/kotlin/Main.kt:274:5
 					if _t2 := recover(); _t2 != nil {
-//line ../../../src/main/kotlin/Main.kt:270:5
+//line ../../../src/main/kotlin/Main.kt:274:5
 						switch e := rt.ToThrowable(_t2).(type) {
 						case rt.Throwable:
 							// http.ErrAbortHandler is how a handler stops a response on purpose: no log, no 500
-//line ../../../src/main/kotlin/Main.kt:274:13
+//line ../../../src/main/kotlin/Main.kt:278:13
 							if _t3, _t4 := e.(rt.GoError); _t4 {
-//line ../../../src/main/kotlin/Main.kt:274:29
+//line ../../../src/main/kotlin/Main.kt:278:29
 								if errors.Is(rt.ErrorOf(_t3), http.ErrAbortHandler) {
-//line ../../../src/main/kotlin/Main.kt:274:55
+//line ../../../src/main/kotlin/Main.kt:278:55
 									_t1 = true
-//line ../../../src/main/kotlin/Main.kt:274:55
+//line ../../../src/main/kotlin/Main.kt:278:55
 									return
 								}
 							}
-//line ../../../src/main/kotlin/Main.kt:275:28
+//line ../../../src/main/kotlin/Main.kt:279:28
 							_t5 := r.Context()
 							_t6 := e.Message()
-//line ../../../src/main/kotlin/Main.kt:276:27
+//line ../../../src/main/kotlin/Main.kt:280:27
 							var _t7 string
-//line ../../../src/main/kotlin/Main.kt:276:27
+//line ../../../src/main/kotlin/Main.kt:280:27
 							if _t6 == nil {
-//line ../../../src/main/kotlin/Main.kt:276:40
+//line ../../../src/main/kotlin/Main.kt:280:40
 								_t7 = ""
 							} else {
-//line ../../../src/main/kotlin/Main.kt:276:27
+//line ../../../src/main/kotlin/Main.kt:280:27
 								_t7 = *_t6
 							}
-//line ../../../src/main/kotlin/Main.kt:275:13
+//line ../../../src/main/kotlin/Main.kt:279:13
 							log.ErrorContext(_t5, "panic!", slog.String("error", _t7), slog.String("stack", rt.StackTraceToString(e)), slog.String("method", r.Method), slog.String("path", rt.NonNil(r.URL, "http.Request.URL").Path), slog.String("query", rt.NonNil(r.URL, "http.Request.URL").RawQuery), slog.String("ip", r.RemoteAddr))
-//line ../../../src/main/kotlin/Main.kt:282:13
+//line ../../../src/main/kotlin/Main.kt:286:13
 							if wr.Status == 0 {
-//line ../../../src/main/kotlin/Main.kt:282:38
+//line ../../../src/main/kotlin/Main.kt:286:38
 								_t8 := e.Message()
-//line ../../../src/main/kotlin/Main.kt:282:38
+//line ../../../src/main/kotlin/Main.kt:286:38
 								var _t9 string
-//line ../../../src/main/kotlin/Main.kt:282:38
+//line ../../../src/main/kotlin/Main.kt:286:38
 								if _t8 == nil {
-//line ../../../src/main/kotlin/Main.kt:282:51
+//line ../../../src/main/kotlin/Main.kt:286:51
 									_t9 = ""
 								} else {
-//line ../../../src/main/kotlin/Main.kt:282:38
+//line ../../../src/main/kotlin/Main.kt:286:38
 									_t9 = *_t8
 								}
-//line ../../../src/main/kotlin/Main.kt:282:29
+//line ../../../src/main/kotlin/Main.kt:286:29
 								http.Error(w, _t9, 500)
 							}
 						}
 					}
-//line ../../../src/main/kotlin/Main.kt:270:5
+//line ../../../src/main/kotlin/Main.kt:274:5
 				}()
 				next_1.ServeHTTP(wr, r)
-//line ../../../src/main/kotlin/Main.kt:270:5
+//line ../../../src/main/kotlin/Main.kt:274:5
 			}()
-//line ../../../src/main/kotlin/Main.kt:274:55
+//line ../../../src/main/kotlin/Main.kt:278:55
 			if _t1 {
-//line ../../../src/main/kotlin/Main.kt:274:55
+//line ../../../src/main/kotlin/Main.kt:278:55
 				break
 			}
-//line ../../../src/main/kotlin/Main.kt:268:64
+//line ../../../src/main/kotlin/Main.kt:272:64
 			break
 		}
 	})
 }
 
-//line ../../../src/main/kotlin/Main.kt:285:1
+//line ../../../src/main/kotlin/Main.kt:289:1
 
 // Allows every origin, as the RealWorld frontends need; answers a preflight `OPTIONS` request with 200.
 func Cors(handler http.Handler) http.Handler {
-//line ../../../src/main/kotlin/Main.kt:287:47
+//line ../../../src/main/kotlin/Main.kt:291:47
 	next_1 := handler
-//line ../../../src/main/kotlin/Main.kt:294:2
+//line ../../../src/main/kotlin/Main.kt:298:2
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:288:16
+//line ../../../src/main/kotlin/Main.kt:292:16
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		if r.Method == "OPTIONS" {
 			w.WriteHeader(200)
@@ -570,67 +575,67 @@ func Cors(handler http.Handler) http.Handler {
 	})
 }
 
-//line ../../../src/main/kotlin/Main.kt:296:15
+//line ../../../src/main/kotlin/Main.kt:300:15
 const tokenPrefix = "Token "
 
-//line ../../../src/main/kotlin/Main.kt:297:1
+//line ../../../src/main/kotlin/Main.kt:301:1
 
 // The user id of an `Authorization: Token <jwt>` header; an [ApiException] 401 says what is wrong with it.
 func requireUser(r *http.Request, jwtSecret string) int64 {
 	header := r.Header.Get("Authorization")
 	if len(header) == 0 {
-//line ../../../src/main/kotlin/Main.kt:301:27
+//line ../../../src/main/kotlin/Main.kt:305:27
 		ApiError(401, "missing authorization header")
 	}
-//line ../../../src/main/kotlin/Main.kt:302:9
+//line ../../../src/main/kotlin/Main.kt:306:9
 	if !strings.HasPrefix(header, tokenPrefix) {
-//line ../../../src/main/kotlin/Main.kt:302:43
+//line ../../../src/main/kotlin/Main.kt:306:43
 		ApiError(401, "invalid authorization header format")
 	}
-//line ../../../src/main/kotlin/Main.kt:303:12
+//line ../../../src/main/kotlin/Main.kt:307:12
 	defer func() {
-//line ../../../src/main/kotlin/Main.kt:303:12
+//line ../../../src/main/kotlin/Main.kt:307:12
 		if _t1 := recover(); _t1 != nil {
-//line ../../../src/main/kotlin/Main.kt:303:12
+//line ../../../src/main/kotlin/Main.kt:307:12
 			switch rt.ToThrowable(_t1).(type) {
 			case rt.Exception:
-//line ../../../src/main/kotlin/Main.kt:306:9
+//line ../../../src/main/kotlin/Main.kt:310:9
 				ApiError(401, "invalid or expired token")
 			default:
-//line ../../../src/main/kotlin/Main.kt:303:12
+//line ../../../src/main/kotlin/Main.kt:307:12
 				panic(_t1)
 			}
 		}
-//line ../../../src/main/kotlin/Main.kt:303:12
+//line ../../../src/main/kotlin/Main.kt:307:12
 	}()
 	text := header
-//line ../../../src/main/kotlin/Main.kt:304:27
+//line ../../../src/main/kotlin/Main.kt:308:27
 	var _t2 string
-//line ../../../src/main/kotlin/Main.kt:304:27
+//line ../../../src/main/kotlin/Main.kt:308:27
 	if strings.HasPrefix(text, tokenPrefix) {
-//line ../../../src/main/kotlin/Main.kt:304:27
+//line ../../../src/main/kotlin/Main.kt:308:27
 		_t2 = text[len(tokenPrefix):]
 	} else {
-//line ../../../src/main/kotlin/Main.kt:304:27
+//line ../../../src/main/kotlin/Main.kt:308:27
 		_t2 = text
 	}
-//line ../../../src/main/kotlin/Main.kt:304:66
+//line ../../../src/main/kotlin/Main.kt:308:66
 	return auth.ParseToken(_t2, jwtSecret).UserId
 }
 
-//line ../../../src/main/kotlin/Main.kt:310:9
+//line ../../../src/main/kotlin/Main.kt:314:9
 func request_withUser(r *http.Request, userId int64) *http.Request {
-//line ../../../src/main/kotlin/Main.kt:310:109
+//line ../../../src/main/kotlin/Main.kt:314:109
 	return rt.NotNilPtr(r.WithContext(context.WithValue(r.Context(), UserIDKey, userId)))
 }
 
-//line ../../../src/main/kotlin/Main.kt:311:1
+//line ../../../src/main/kotlin/Main.kt:315:1
 
 // Validates the JWT and puts the user id in the request context; 401 when the token is missing or invalid.
 func Authenticate(next func(http.ResponseWriter, *http.Request), jwtSecret string) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:318:2
+//line ../../../src/main/kotlin/Main.kt:322:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:314:5
+//line ../../../src/main/kotlin/Main.kt:318:5
 		Guarded(w, func() {
 			userId := requireUser(r, jwtSecret)
 			next(w, request_withUser(r, userId))
@@ -638,48 +643,48 @@ func Authenticate(next func(http.ResponseWriter, *http.Request), jwtSecret strin
 	}
 }
 
-//line ../../../src/main/kotlin/Main.kt:319:1
+//line ../../../src/main/kotlin/Main.kt:323:1
 
 // Like [authenticate], but a missing or invalid token continues as an anonymous request.
 func AuthenticateOptional(next func(http.ResponseWriter, *http.Request), jwtSecret string) func(http.ResponseWriter, *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:328:2
+//line ../../../src/main/kotlin/Main.kt:332:2
 	return func(w http.ResponseWriter, r *http.Request) {
-//line ../../../src/main/kotlin/Main.kt:322:18
+//line ../../../src/main/kotlin/Main.kt:326:18
 		var _t1 *int64
-//line ../../../src/main/kotlin/Main.kt:322:18
+//line ../../../src/main/kotlin/Main.kt:326:18
 		func() {
-//line ../../../src/main/kotlin/Main.kt:322:18
+//line ../../../src/main/kotlin/Main.kt:326:18
 			defer func() {
-//line ../../../src/main/kotlin/Main.kt:322:18
+//line ../../../src/main/kotlin/Main.kt:326:18
 				if _t2 := recover(); _t2 != nil {
-//line ../../../src/main/kotlin/Main.kt:322:18
+//line ../../../src/main/kotlin/Main.kt:326:18
 					switch rt.ToThrowable(_t2).(type) {
 					case *ApiException:
-//line ../../../src/main/kotlin/Main.kt:325:9
+//line ../../../src/main/kotlin/Main.kt:329:9
 						_t1 = nil
 					default:
-//line ../../../src/main/kotlin/Main.kt:322:18
+//line ../../../src/main/kotlin/Main.kt:326:18
 						panic(_t2)
 					}
 				}
-//line ../../../src/main/kotlin/Main.kt:322:18
+//line ../../../src/main/kotlin/Main.kt:326:18
 			}()
 			_t1 = rt.Ptr(requireUser(r, jwtSecret))
-//line ../../../src/main/kotlin/Main.kt:322:18
+//line ../../../src/main/kotlin/Main.kt:326:18
 		}()
-//line ../../../src/main/kotlin/Main.kt:322:5
+//line ../../../src/main/kotlin/Main.kt:326:5
 		userId := _t1
-//line ../../../src/main/kotlin/Main.kt:327:13
+//line ../../../src/main/kotlin/Main.kt:331:13
 		var _t3 *http.Request
-//line ../../../src/main/kotlin/Main.kt:327:17
+//line ../../../src/main/kotlin/Main.kt:331:17
 		if userId == nil {
-//line ../../../src/main/kotlin/Main.kt:327:33
+//line ../../../src/main/kotlin/Main.kt:331:33
 			_t3 = r
 		} else {
-//line ../../../src/main/kotlin/Main.kt:327:42
+//line ../../../src/main/kotlin/Main.kt:331:42
 			_t3 = request_withUser(r, *userId)
 		}
-//line ../../../src/main/kotlin/Main.kt:327:5
+//line ../../../src/main/kotlin/Main.kt:331:5
 		next(w, _t3)
 	}
 }

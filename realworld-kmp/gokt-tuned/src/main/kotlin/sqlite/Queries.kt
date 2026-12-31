@@ -1,8 +1,8 @@
 package sqlite
 
 import go.context.Context
+import go.database.sql.Conn
 import go.database.sql.Rows
-import go.database.sql.Tx
 import go.time.Time
 import gokotlin.sql.queryAll
 import gokotlin.sql.queryFirst
@@ -172,24 +172,24 @@ fun Rows.long(): Long {
     return v
 }
 
-/** `sqlite.New(tx)`: every query of `query.sql` as a method, running with the request's context (a client that goes away cancels its query). A lookup that finds no row is null; an `INSERT` / `UPDATE ... RETURNING` that returns none throws the `GoError` of `sql.ErrNoRows`. */
-class Queries(private val tx: Tx, private val ctx: Context) {
+/** Every query of `query.sql` as a method, on the connection [conn], whose transaction [Database] has begun. A lookup that finds no row is null; an `INSERT` / `UPDATE ... RETURNING` that returns none throws the `GoError` of `sql.ErrNoRows`. */
+class Queries(private val conn: Conn, private val ctx: Context) {
     fun createUser(username: String, email: String, password: String): User =
-        tx.queryFirst(ctx, "INSERT INTO users (username, email, password, bio, image) VALUES (?, ?, ?, ?, ?) RETURNING $USER_COLUMNS",
+        conn.queryFirst(ctx, "INSERT INTO users (username, email, password, bio, image) VALUES (?, ?, ?, ?, ?) RETURNING $USER_COLUMNS",
             username, email, password, null, null) { user() }
 
     fun getUserByEmail(email: String): User? =
-        tx.queryFirstOrNull(ctx, "SELECT $USER_COLUMNS FROM users WHERE email = ?", email) { user() }
+        conn.queryFirstOrNull(ctx, "SELECT $USER_COLUMNS FROM users WHERE email = ?", email) { user() }
 
     fun getUserById(id: Long): User? =
-        tx.queryFirstOrNull(ctx, "SELECT $USER_COLUMNS FROM users WHERE id = ?", id) { user() }
+        conn.queryFirstOrNull(ctx, "SELECT $USER_COLUMNS FROM users WHERE id = ?", id) { user() }
 
     fun getUserByUsername(username: String): User? =
-        tx.queryFirstOrNull(ctx, "SELECT $USER_COLUMNS FROM users WHERE username = ?", username) { user() }
+        conn.queryFirstOrNull(ctx, "SELECT $USER_COLUMNS FROM users WHERE username = ?", username) { user() }
 
     /** A null argument keeps the column (`COALESCE(?, column)`). */
     fun updateUser(id: Long, email: String?, username: String?, password: String?, bio: String?, image: String?): User =
-        tx.queryFirst(ctx, """UPDATE users SET
+        conn.queryFirst(ctx, """UPDATE users SET
             email = COALESCE(?, email),
             username = COALESCE(?, username),
             password = COALESCE(?, password),
@@ -198,35 +198,35 @@ class Queries(private val tx: Tx, private val ctx: Context) {
             WHERE id = ? RETURNING $USER_COLUMNS""", email, username, password, bio, image, id) { user() }
 
     fun createFollow(followerId: Long, followedId: Long) {
-        tx.execContext(ctx, "INSERT INTO follows (follower_id, followed_id) VALUES (?, ?) ON CONFLICT (follower_id, followed_id) DO NOTHING", followerId, followedId)
+        conn.execContext(ctx, "INSERT INTO follows (follower_id, followed_id) VALUES (?, ?) ON CONFLICT (follower_id, followed_id) DO NOTHING", followerId, followedId)
     }
 
     fun deleteFollow(followerId: Long, followedId: Long) {
-        tx.execContext(ctx, "DELETE FROM follows WHERE follower_id = ? AND followed_id = ?", followerId, followedId)
+        conn.execContext(ctx, "DELETE FROM follows WHERE follower_id = ? AND followed_id = ?", followerId, followedId)
     }
 
     fun isFollowing(followerId: Long, followedId: Long): Boolean =
-        tx.queryValue<Long>(ctx, "SELECT EXISTS(SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?)", followerId, followedId) > 0
+        conn.queryValue<Long>(ctx, "SELECT EXISTS(SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?)", followerId, followedId) > 0
 
     fun getFollowingByIds(followerId: Long, followedIds: List<Long>): List<Long> {
         val args = listOf<Any?>(followerId) + followedIds
-        return tx.queryAll(ctx, "SELECT followed_id FROM follows WHERE follower_id = ? AND followed_id IN (${placeholders(followedIds.size)})", *args.toTypedArray()) { long() }
+        return conn.queryAll(ctx, "SELECT followed_id FROM follows WHERE follower_id = ? AND followed_id IN (${placeholders(followedIds.size)})", *args.toTypedArray()) { long() }
     }
 
     fun getAllTags(): List<String> =
-        tx.queryAll(ctx, "SELECT name FROM tags ORDER BY name") {
+        conn.queryAll(ctx, "SELECT name FROM tags ORDER BY name") {
             var name = ""
             scan(ptr(name))
             name
         }
 
     fun createArticle(slug: String, title: String, description: String, body: String, authorId: Long): Article =
-        tx.queryFirst(ctx, "INSERT INTO articles (slug, title, description, body, author_id) VALUES (?, ?, ?, ?, ?) RETURNING $ARTICLE_COLUMNS",
+        conn.queryFirst(ctx, "INSERT INTO articles (slug, title, description, body, author_id) VALUES (?, ?, ?, ?, ?) RETURNING $ARTICLE_COLUMNS",
             slug, title, description, body, authorId) { article() }
 
     /** `DO UPDATE SET name=name` makes `RETURNING` work for the insert and the conflict case. */
     fun getOrCreateTag(name: String): Tag =
-        tx.queryFirst(ctx, "INSERT INTO tags (name) VALUES (?) ON CONFLICT(name) DO UPDATE SET name=name RETURNING id, name", name) {
+        conn.queryFirst(ctx, "INSERT INTO tags (name) VALUES (?) ON CONFLICT(name) DO UPDATE SET name=name RETURNING id, name", name) {
             var id = 0L
             var tagName = ""
             scan(ptr(id), ptr(tagName))
@@ -234,16 +234,16 @@ class Queries(private val tx: Tx, private val ctx: Context) {
         }
 
     fun associateArticleTag(articleId: Long, tagId: Long) {
-        tx.execContext(ctx, "INSERT INTO article_tags (article_id, tag_id) VALUES (?, ?)", articleId, tagId)
+        conn.execContext(ctx, "INSERT INTO article_tags (article_id, tag_id) VALUES (?, ?)", articleId, tagId)
     }
 
     fun getArticleBySlug(slug: String): ArticleRow? =
-        tx.queryFirstOrNull(ctx, """SELECT a.id, a.slug, a.title, a.description, a.body, a.author_id, a.created_at, a.updated_at,
+        conn.queryFirstOrNull(ctx, """SELECT a.id, a.slug, a.title, a.description, a.body, a.author_id, a.created_at, a.updated_at,
             u.username, u.bio, u.image
             FROM articles a JOIN users u ON a.author_id = u.id WHERE a.slug = ?""", slug) { articleRow() }
 
     fun getArticleTagsByArticleId(articleId: Long): List<String> =
-        tx.queryAll(ctx, """SELECT t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id
+        conn.queryAll(ctx, """SELECT t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id
             WHERE at.article_id = ? ORDER BY t.name""", articleId) {
             var name = ""
             scan(ptr(name))
@@ -251,7 +251,7 @@ class Queries(private val tx: Tx, private val ctx: Context) {
         }
 
     fun getArticleTagsByArticleIds(articleIds: List<Long>): List<ArticleTag> =
-        tx.queryAll(ctx, """SELECT at.article_id, t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id
+        conn.queryAll(ctx, """SELECT at.article_id, t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id
             WHERE at.article_id IN (${placeholders(articleIds.size)}) ORDER BY at.article_id, t.name""", *articleIds.toTypedArray()) {
             var articleId = 0L
             var name = ""
@@ -260,22 +260,22 @@ class Queries(private val tx: Tx, private val ctx: Context) {
         }
 
     fun getFavoritesCount(articleId: Long): Long =
-        tx.queryValue<Long>(ctx, "SELECT COUNT(*) FROM favorites WHERE article_id = ?", articleId)
+        conn.queryValue<Long>(ctx, "SELECT COUNT(*) FROM favorites WHERE article_id = ?", articleId)
 
     fun isFavorited(userId: Long, articleId: Long): Boolean =
-        tx.queryValue<Long>(ctx, "SELECT EXISTS(SELECT 1 FROM favorites WHERE user_id = ? AND article_id = ?)", userId, articleId) > 0
+        conn.queryValue<Long>(ctx, "SELECT EXISTS(SELECT 1 FROM favorites WHERE user_id = ? AND article_id = ?)", userId, articleId) > 0
 
     fun createFavorite(userId: Long, articleId: Long) {
-        tx.execContext(ctx, "INSERT INTO favorites (user_id, article_id) VALUES (?, ?) ON CONFLICT (user_id, article_id) DO NOTHING", userId, articleId)
+        conn.execContext(ctx, "INSERT INTO favorites (user_id, article_id) VALUES (?, ?) ON CONFLICT (user_id, article_id) DO NOTHING", userId, articleId)
     }
 
     fun deleteFavorite(userId: Long, articleId: Long) {
-        tx.execContext(ctx, "DELETE FROM favorites WHERE user_id = ? AND article_id = ?", userId, articleId)
+        conn.execContext(ctx, "DELETE FROM favorites WHERE user_id = ? AND article_id = ?", userId, articleId)
     }
 
     /** A null argument keeps the column. */
     fun updateArticle(id: Long, slug: String?, title: String?, description: String?, body: String?): Article =
-        tx.queryFirst(ctx, """UPDATE articles SET
+        conn.queryFirst(ctx, """UPDATE articles SET
             slug = COALESCE(?, slug),
             title = COALESCE(?, title),
             description = COALESCE(?, description),
@@ -283,37 +283,37 @@ class Queries(private val tx: Tx, private val ctx: Context) {
             WHERE id = ? RETURNING $ARTICLE_COLUMNS""", slug, title, description, body, id) { article() }
 
     fun deleteArticle(id: Long) {
-        tx.execContext(ctx, "DELETE FROM articles WHERE id = ?", id)
+        conn.execContext(ctx, "DELETE FROM articles WHERE id = ?", id)
     }
 
     fun createComment(body: String, articleId: Long, authorId: Long): Comment =
-        tx.queryFirst(ctx, "INSERT INTO comments (body, article_id, author_id) VALUES (?, ?, ?) RETURNING id, body, article_id, author_id, created_at, updated_at",
+        conn.queryFirst(ctx, "INSERT INTO comments (body, article_id, author_id) VALUES (?, ?, ?) RETURNING id, body, article_id, author_id, created_at, updated_at",
             body, articleId, authorId) { comment() }
 
     fun getCommentWithAuthor(id: Long): CommentRow =
-        tx.queryFirst(ctx, """SELECT c.id, c.body, c.created_at, c.updated_at, c.author_id, u.username, u.bio, u.image
+        conn.queryFirst(ctx, """SELECT c.id, c.body, c.created_at, c.updated_at, c.author_id, u.username, u.bio, u.image
             FROM comments c JOIN users u ON c.author_id = u.id WHERE c.id = ?""", id) { commentRow() }
 
     fun getCommentsByArticleSlug(slug: String): List<CommentRow> =
-        tx.queryAll(ctx, """SELECT c.id, c.body, c.created_at, c.updated_at, c.author_id, u.username, u.bio, u.image
+        conn.queryAll(ctx, """SELECT c.id, c.body, c.created_at, c.updated_at, c.author_id, u.username, u.bio, u.image
             FROM comments c JOIN articles a ON c.article_id = a.id JOIN users u ON c.author_id = u.id
             WHERE a.slug = ? ORDER BY c.created_at DESC""", slug) { commentRow() }
 
     fun getCommentById(id: Long): Comment? =
-        tx.queryFirstOrNull(ctx, "SELECT id, body, article_id, author_id, created_at, updated_at FROM comments WHERE id = ?", id) { comment() }
+        conn.queryFirstOrNull(ctx, "SELECT id, body, article_id, author_id, created_at, updated_at FROM comments WHERE id = ?", id) { comment() }
 
     fun deleteComment(id: Long) {
-        tx.execContext(ctx, "DELETE FROM comments WHERE id = ?", id)
+        conn.execContext(ctx, "DELETE FROM comments WHERE id = ?", id)
     }
 
     fun listArticles(limit: Long, offset: Long): List<ArticleRow> =
-        tx.queryAll(ctx, """SELECT $LIST_COLUMNS FROM articles a JOIN users u ON a.author_id = u.id
+        conn.queryAll(ctx, """SELECT $LIST_COLUMNS FROM articles a JOIN users u ON a.author_id = u.id
             ORDER BY a.created_at DESC LIMIT ? OFFSET ?""", limit, offset) { listRow() }
 
-    fun countArticles(): Long = tx.queryValue<Long>(ctx, "SELECT COUNT(*) FROM articles")
+    fun countArticles(): Long = conn.queryValue<Long>(ctx, "SELECT COUNT(*) FROM articles")
 
     fun getFavoritesByArticleIds(articleIds: List<Long>): List<FavoriteCount> =
-        tx.queryAll(ctx, """SELECT article_id, COUNT(*) FROM favorites WHERE article_id IN (${placeholders(articleIds.size)})
+        conn.queryAll(ctx, """SELECT article_id, COUNT(*) FROM favorites WHERE article_id IN (${placeholders(articleIds.size)})
             GROUP BY article_id""", *articleIds.toTypedArray()) {
             var articleId = 0L
             var count = 0L
@@ -323,16 +323,16 @@ class Queries(private val tx: Tx, private val ctx: Context) {
 
     fun checkFavoritedByUser(userId: Long, articleIds: List<Long>): List<Long> {
         val args = listOf<Any?>(userId) + articleIds
-        return tx.queryAll(ctx, "SELECT article_id FROM favorites WHERE user_id = ? AND article_id IN (${placeholders(articleIds.size)})", *args.toTypedArray()) { long() }
+        return conn.queryAll(ctx, "SELECT article_id FROM favorites WHERE user_id = ? AND article_id IN (${placeholders(articleIds.size)})", *args.toTypedArray()) { long() }
     }
 
     fun listArticlesFeed(followerId: Long, limit: Long, offset: Long): List<ArticleRow> =
-        tx.queryAll(ctx, """SELECT $LIST_COLUMNS FROM articles a JOIN users u ON a.author_id = u.id
+        conn.queryAll(ctx, """SELECT $LIST_COLUMNS FROM articles a JOIN users u ON a.author_id = u.id
             WHERE a.author_id IN (SELECT followed_id FROM follows WHERE follower_id = ?)
             ORDER BY a.created_at DESC LIMIT ? OFFSET ?""", followerId, limit, offset) { listRow() }
 
     fun countArticlesFeed(followerId: Long): Long =
-        tx.queryValue<Long>(ctx, """SELECT COUNT(*) FROM articles a
+        conn.queryValue<Long>(ctx, """SELECT COUNT(*) FROM articles a
             WHERE a.author_id IN (SELECT followed_id FROM follows WHERE follower_id = ?)""", followerId)
 
     /** The filtered list of `GET /api/articles` (tag, author, favorited), a dynamic query that sqlc cannot generate: the articles and the total count. */
@@ -359,10 +359,10 @@ class Queries(private val tx: Tx, private val ctx: Context) {
             append(joins)
             if (where.isNotEmpty()) append(" WHERE ").append(where.joinToString(" AND "))
         }
-        val total = tx.queryValue<Long>(ctx, "SELECT COUNT(DISTINCT a.id)$from", *args.toTypedArray())
+        val total = conn.queryValue<Long>(ctx, "SELECT COUNT(DISTINCT a.id)$from", *args.toTypedArray())
         args.add(limit)
         args.add(offset)
-        val articles = tx.queryAll(ctx, "SELECT DISTINCT $LIST_COLUMNS$from ORDER BY a.created_at DESC LIMIT ? OFFSET ?", *args.toTypedArray()) { listRow() }
+        val articles = conn.queryAll(ctx, "SELECT DISTINCT $LIST_COLUMNS$from ORDER BY a.created_at DESC LIMIT ? OFFSET ?", *args.toTypedArray()) { listRow() }
         return Pair(articles, total)
     }
 }

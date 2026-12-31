@@ -5,7 +5,7 @@
 #     gokt-realworld-v3      gokt-realworld for x86-64-v3
 #     gokt-realworld-cgo     the same with SQLite in C (github.com/mattn/go-sqlite3) in place of SQLite translated to Go
 #     gokt-tuned-v3          gokt-tuned/, the service tuned for this comparison; gokt-tuned-cgo is the same with SQLite in C
-#     gokt-nocancel-v3       starts gokt-tuned-v3 with only the first of its two changes
+#     gokt-step1-v3, -step2-v3  start gokt-tuned-v3 with only the first and the first two of its three changes
 #     realworld-original-v3  the original Go program at the commit of the port
 #     realworld-native-v3    the Kotlin/Native program for x86-64-v3
 #     realworld-jvm-ktor, realworld-native-ktor-v3
@@ -47,8 +47,9 @@ build_tuned() {
         go build -o /work/build/dist/gokt-tuned-v3 ./gen/cmd/goktrealworldtuned'
     go_build 1 "$copy$CGO"'
         go build -o /work/build/dist/gokt-tuned-cgo ./gen/cmd/goktrealworldtuned'
-    printf '#!/bin/sh\nREALWORLD_QUEUE=off exec "$(dirname "$0")/gokt-tuned-v3" "$@"\n' > "$ROOT/build/dist/gokt-nocancel-v3"
-    chmod +x "$ROOT/build/dist/gokt-nocancel-v3"
+    printf '#!/bin/sh\nGOGC=100 REALWORLD_QUEUE=off exec "$(dirname "$0")/gokt-tuned-v3" "$@"\n' > "$ROOT/build/dist/gokt-step1-v3"
+    printf '#!/bin/sh\nGOGC=100 exec "$(dirname "$0")/gokt-tuned-v3" "$@"\n' > "$ROOT/build/dist/gokt-step2-v3"
+    chmod +x "$ROOT"/build/dist/gokt-step[12]-v3
 }
 
 build_original() { go_build 0 "git clone --quiet $ORIGINAL /tmp/original && cd /tmp/original && git checkout --quiet $ORIGINAL_COMMIT

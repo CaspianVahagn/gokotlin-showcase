@@ -5,11 +5,12 @@
 #   ROUNDS=2 WARM=3s WARM_JVM=14s DURATION=5s STARTS=11   runs per program, warm-up, measured time, start-ups per program
 #   SERVER=0-3,8-11 CORE=0 CLIENTS=4-7,12-15              threads of the server, the one core, threads of the clients
 #   DB_DIR=/dev/shm                                       where the database files are, best a tmpfs
+#   ONLY='^(gokt|jvm)$'                                    only the programs with these names
 #   LIMIT=110                                             minutes; no scenario starts later, and a note says what was left out
 # Each scenario runs all programs in turns, a new process every time.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-[ $# = 1 ] || { sed -n '2,10p' "$0"; exit 2; }
+[ $# = 1 ] || { sed -n '2,11p' "$0"; exit 2; }
 OUT=$(mkdir -p "$1" && cd "$1" && pwd)
 RESULTS=$OUT/results.jsonl
 ROUNDS=${ROUNDS:-2} WARM=${WARM:-3s} WARM_JVM=${WARM_JVM:-14s} DURATION=${DURATION:-5s} STARTS=${STARTS:-11}
@@ -17,8 +18,12 @@ SERVER=${SERVER:-0-3,8-11} CORE=${CORE:-0} CLIENTS=${CLIENTS:-4-7,12-15} DB_DIR=
 DIST=$ROOT/build/dist
 FIVE=(gokt="$DIST/gokt-realworld-v3" gokt-cgo="$DIST/gokt-realworld-cgo" native="$DIST/realworld-native-v3" jvm="$DIST/realworld-jvm" graal="$DIST/realworld-graal")
 KTOR=(native-ktor="$DIST/realworld-native-ktor-v3" jvm-ktor="$DIST/realworld-jvm-ktor")
-TUNED=(gokt-nocancel="$DIST/gokt-nocancel-v3" gokt-tuned="$DIST/gokt-tuned-v3" gokt-tuned-cgo="$DIST/gokt-tuned-cgo") # differ from gokt only with a database
+TUNED=(gokt-step1="$DIST/gokt-step1-v3" gokt-step2="$DIST/gokt-step2-v3" gokt-tuned="$DIST/gokt-tuned-v3" gokt-tuned-cgo="$DIST/gokt-tuned-cgo") # differ from gokt only with a database
 ORIGINAL=original="$DIST/realworld-original-v3" # knows nothing of REALWORLD_CONNECTIONS, so only with the database in memory
+if [ -n "${ONLY:-}" ]; then
+    only() { local p; for p in "$@"; do [[ ! ${p%%=*} =~ $ONLY ]] || printf '%s\n' "$p"; done; }
+    mapfile -t FIVE < <(only "${FIVE[@]}"); mapfile -t KTOR < <(only "${KTOR[@]}"); mapfile -t TUNED < <(only "${TUNED[@]}")
+fi
 ALL=("${FIVE[@]}" "${KTOR[@]}" "${TUNED[@]}")
 for p in "${ALL[@]}" "$ORIGINAL" "bench=$DIST/bench"; do [ -x "${p#*=}" ] || { echo "missing: ${p#*=}" >&2; exit 1; }; done
 [ ! -e "$RESULTS" ] || { echo "$RESULTS exists already" >&2; exit 1; }

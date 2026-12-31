@@ -264,78 +264,78 @@ func Rows_long(r *sql.Rows) int64 {
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:174:1
 
-// `sqlite.New(tx)`: every query of `query.sql` as a method, running with the request's context (a client that goes away cancels its query). A lookup that finds no row is null; an `INSERT` / `UPDATE ... RETURNING` that returns none throws the `GoError` of `sql.ErrNoRows`.
+// Every query of `query.sql` as a method, on the connection [conn], whose transaction [Database] has begun. A lookup that finds no row is null; an `INSERT` / `UPDATE ... RETURNING` that returns none throws the `GoError` of `sql.ErrNoRows`.
 type Queries struct {
-	tx  *sql.Tx
-	ctx context.Context
+	conn *sql.Conn
+	ctx  context.Context
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:176:14
-func NewQueries(tx *sql.Tx, ctx context.Context) *Queries {
+func NewQueries(conn *sql.Conn, ctx context.Context) *Queries {
 //line ../../src/main/kotlin/sqlite/Queries.kt:176:14
-	return &Queries{tx: tx, ctx: ctx}
+	return &Queries{conn: conn, ctx: ctx}
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:177:5
 func (q *Queries) CreateUser(username string, email string, password string) *User {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "INSERT INTO users (username, email, password, bio, image) VALUES (?, ?, ?, ?, ?) RETURNING "+userColumns, username, email, password, nil, nil)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:178:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "INSERT INTO users (username, email, password, bio, image) VALUES (?, ?, ?, ?, ?) RETURNING "+userColumns, username, email, password, nil, nil)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:178:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:178:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:178:14
 	if rows.Next() {
 		return Rows_user(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:178:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:178:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:178:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:178:14
 	panic(rt.NotNil(rt.WrapError(sql.ErrNoRows)))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:181:5
 func (q *Queries) GetUserByEmail(email string) *User {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT "+userColumns+" FROM users WHERE email = ?", email)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:182:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT "+userColumns+" FROM users WHERE email = ?", email)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:182:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:182:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:182:14
 	if rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:182:94
+//line ../../src/main/kotlin/sqlite/Queries.kt:182:96
 		return Rows_user(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:182:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:182:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:182:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:182:14
 	return nil
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:184:5
 func (q *Queries) GetUserById(id int64) *User {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT "+userColumns+" FROM users WHERE id = ?", id)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:185:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT "+userColumns+" FROM users WHERE id = ?", id)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:185:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:185:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:185:14
 	if rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:185:88
+//line ../../src/main/kotlin/sqlite/Queries.kt:185:90
 		return Rows_user(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:185:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:185:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:185:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:185:14
 	return nil
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:187:5
 func (q *Queries) GetUserByUsername(username string) *User {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT "+userColumns+" FROM users WHERE username = ?", username)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:188:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT "+userColumns+" FROM users WHERE username = ?", username)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:188:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:188:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:188:14
 	if rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:188:100
+//line ../../src/main/kotlin/sqlite/Queries.kt:188:102
 		return Rows_user(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:188:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:188:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:188:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:188:14
 	return nil
 }
 
@@ -343,42 +343,42 @@ func (q *Queries) GetUserByUsername(username string) *User {
 
 // A null argument keeps the column (`COALESCE(?, column)`).
 func (q *Queries) UpdateUser(id int64, email *string, username *string, password *string, bio *string, image *string) *User {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, `UPDATE users SET
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, `UPDATE users SET
             email = COALESCE(?, email),
             username = COALESCE(?, username),
             password = COALESCE(?, password),
             bio = COALESCE(?, bio),
             image = COALESCE(?, image)
-            WHERE id = ? RETURNING `+userColumns, rt.AnyOrNil(email), rt.AnyOrNil(username), rt.AnyOrNil(password), rt.AnyOrNil(bio), rt.AnyOrNil(image), id)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:192:12
+            WHERE id = ? RETURNING `+userColumns, rt.AnyOrNil(email), rt.AnyOrNil(username), rt.AnyOrNil(password), rt.AnyOrNil(bio), rt.AnyOrNil(image), id)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:192:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:192:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:192:14
 	if rows.Next() {
 //line ../../src/main/kotlin/sqlite/Queries.kt:198:99
 		return Rows_user(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:192:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:192:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:192:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:192:14
 	panic(rt.NotNil(rt.WrapError(sql.ErrNoRows)))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:200:5
 func (q *Queries) CreateFollow(followerId int64, followedId int64) {
-	rt.Must(q.tx.ExecContext(q.ctx, "INSERT INTO follows (follower_id, followed_id) VALUES (?, ?) ON CONFLICT (follower_id, followed_id) DO NOTHING", followerId, followedId))
+	rt.Must(q.conn.ExecContext(q.ctx, "INSERT INTO follows (follower_id, followed_id) VALUES (?, ?) ON CONFLICT (follower_id, followed_id) DO NOTHING", followerId, followedId))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:204:5
 func (q *Queries) DeleteFollow(followerId int64, followedId int64) {
-	rt.Must(q.tx.ExecContext(q.ctx, "DELETE FROM follows WHERE follower_id = ? AND followed_id = ?", followerId, followedId))
+	rt.Must(q.conn.ExecContext(q.ctx, "DELETE FROM follows WHERE follower_id = ? AND followed_id = ?", followerId, followedId))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:208:5
 func (q *Queries) IsFollowing(followerId int64, followedId int64) bool {
 	var v int64
-//line ../../src/main/kotlin/sqlite/Queries.kt:209:12
-	rt.Check(q.tx.QueryRowContext(q.ctx, "SELECT EXISTS(SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?)", followerId, followedId).Scan(&v))
-//line ../../src/main/kotlin/sqlite/Queries.kt:209:143
+//line ../../src/main/kotlin/sqlite/Queries.kt:209:14
+	rt.Check(q.conn.QueryRowContext(q.ctx, "SELECT EXISTS(SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?)", followerId, followedId).Scan(&v))
+//line ../../src/main/kotlin/sqlite/Queries.kt:209:145
 	return v > int64(0)
 }
 
@@ -397,57 +397,57 @@ func (q *Queries) GetFollowingByIds(followerId int64, followedIds []int64) []int
 //line ../../src/main/kotlin/sqlite/Queries.kt:212:20
 		args = append(args, x_1)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:213:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:213:21
 	_t2 := "SELECT followed_id FROM follows WHERE follower_id = ? AND followed_id IN (" + Placeholders(len(followedIds)) + ")"
-//line ../../src/main/kotlin/sqlite/Queries.kt:213:19
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, _t2, append([]any{}, args...)...)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:213:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:213:21
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, _t2, append([]any{}, args...)...)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:213:21
 	out := []int64{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:213:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:213:21
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:213:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:213:21
 	for rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:213:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:213:21
 		out = append(out, Rows_long(rows))
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:213:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:213:21
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:213:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:213:21
 	return out
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:216:5
 func (q *Queries) GetAllTags() []string {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT name FROM tags ORDER BY name")), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:217:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT name FROM tags ORDER BY name")), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:217:14
 	out := []string{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:217:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:217:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:217:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:217:14
 	for rows.Next() {
 		name := ""
 		rt.Check(rows.Scan(&name))
-//line ../../src/main/kotlin/sqlite/Queries.kt:217:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:217:14
 		out = append(out, name)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:217:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:217:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:217:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:217:14
 	return out
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:223:5
 func (q *Queries) CreateArticle(slug string, title string, description string, body string, authorId int64) *Article {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "INSERT INTO articles (slug, title, description, body, author_id) VALUES (?, ?, ?, ?, ?) RETURNING "+articleColumns, slug, title, description, body, authorId)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:224:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "INSERT INTO articles (slug, title, description, body, author_id) VALUES (?, ?, ?, ?, ?) RETURNING "+articleColumns, slug, title, description, body, authorId)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:224:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:224:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:224:14
 	if rows.Next() {
 		return Rows_article(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:224:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:224:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:224:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:224:14
 	panic(rt.NotNil(rt.WrapError(sql.ErrNoRows)))
 }
 
@@ -455,266 +455,266 @@ func (q *Queries) CreateArticle(slug string, title string, description string, b
 
 // `DO UPDATE SET name=name` makes `RETURNING` work for the insert and the conflict case.
 func (q *Queries) GetOrCreateTag(name string) *Tag {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "INSERT INTO tags (name) VALUES (?) ON CONFLICT(name) DO UPDATE SET name=name RETURNING id, name", name)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:229:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "INSERT INTO tags (name) VALUES (?) ON CONFLICT(name) DO UPDATE SET name=name RETURNING id, name", name)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:229:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:229:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:229:14
 	if rows.Next() {
 		var id int64 = 0
 		tagName := ""
 		rt.Check(rows.Scan(&id, &tagName))
 		return NewTag(id, tagName)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:229:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:229:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:229:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:229:14
 	panic(rt.NotNil(rt.WrapError(sql.ErrNoRows)))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:236:5
 func (q *Queries) AssociateArticleTag(articleId int64, tagId int64) {
-	rt.Must(q.tx.ExecContext(q.ctx, "INSERT INTO article_tags (article_id, tag_id) VALUES (?, ?)", articleId, tagId))
+	rt.Must(q.conn.ExecContext(q.ctx, "INSERT INTO article_tags (article_id, tag_id) VALUES (?, ?)", articleId, tagId))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:240:5
 func (q *Queries) GetArticleBySlug(slug string) *ArticleRow {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, `SELECT a.id, a.slug, a.title, a.description, a.body, a.author_id, a.created_at, a.updated_at,
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, `SELECT a.id, a.slug, a.title, a.description, a.body, a.author_id, a.created_at, a.updated_at,
             u.username, u.bio, u.image
-            FROM articles a JOIN users u ON a.author_id = u.id WHERE a.slug = ?`, slug)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:241:12
+            FROM articles a JOIN users u ON a.author_id = u.id WHERE a.slug = ?`, slug)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:241:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:241:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:241:14
 	if rows.Next() {
 //line ../../src/main/kotlin/sqlite/Queries.kt:243:93
 		return Rows_articleRow(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:241:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:241:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:241:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:241:14
 	return nil
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:245:5
 func (q *Queries) GetArticleTagsByArticleId(articleId int64) []string {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id\n            WHERE at.article_id = ? ORDER BY t.name", articleId)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:246:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id\n            WHERE at.article_id = ? ORDER BY t.name", articleId)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:246:14
 	out := []string{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:246:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:246:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:246:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:246:14
 	for rows.Next() {
 //line ../../src/main/kotlin/sqlite/Queries.kt:248:13
 		name := ""
 		rt.Check(rows.Scan(&name))
-//line ../../src/main/kotlin/sqlite/Queries.kt:246:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:246:14
 		out = append(out, name)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:246:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:246:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:246:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:246:14
 	return out
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:253:5
 func (q *Queries) GetArticleTagsByArticleIds(articleIds []int64) []*ArticleTag {
 	_t1 := "SELECT at.article_id, t.name FROM tags t JOIN article_tags at ON t.id = at.tag_id\n            WHERE at.article_id IN (" + Placeholders(len(articleIds)) + ") ORDER BY at.article_id, t.name"
-//line ../../src/main/kotlin/sqlite/Queries.kt:254:12
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, _t1, rt.WidenList[any](articleIds)...)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:254:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:254:14
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, _t1, rt.WidenList[any](articleIds)...)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:254:14
 	out := []*ArticleTag{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:254:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:254:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:254:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:254:14
 	for rows.Next() {
 //line ../../src/main/kotlin/sqlite/Queries.kt:256:13
 		var articleId int64 = 0
 		name := ""
 		rt.Check(rows.Scan(&articleId, &name))
-//line ../../src/main/kotlin/sqlite/Queries.kt:254:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:254:14
 		out = append(out, NewArticleTag(articleId, name))
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:254:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:254:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:254:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:254:14
 	return out
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:262:5
 func (q *Queries) GetFavoritesCount(articleId int64) int64 {
 	var v int64
-//line ../../src/main/kotlin/sqlite/Queries.kt:263:12
-	rt.Check(q.tx.QueryRowContext(q.ctx, "SELECT COUNT(*) FROM favorites WHERE article_id = ?", articleId).Scan(&v))
-//line ../../src/main/kotlin/sqlite/Queries.kt:263:99
+//line ../../src/main/kotlin/sqlite/Queries.kt:263:14
+	rt.Check(q.conn.QueryRowContext(q.ctx, "SELECT COUNT(*) FROM favorites WHERE article_id = ?", articleId).Scan(&v))
+//line ../../src/main/kotlin/sqlite/Queries.kt:263:101
 	return v
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:265:5
 func (q *Queries) IsFavorited(userId int64, articleId int64) bool {
 	var v int64
-//line ../../src/main/kotlin/sqlite/Queries.kt:266:12
-	rt.Check(q.tx.QueryRowContext(q.ctx, "SELECT EXISTS(SELECT 1 FROM favorites WHERE user_id = ? AND article_id = ?)", userId, articleId).Scan(&v))
-//line ../../src/main/kotlin/sqlite/Queries.kt:266:135
+//line ../../src/main/kotlin/sqlite/Queries.kt:266:14
+	rt.Check(q.conn.QueryRowContext(q.ctx, "SELECT EXISTS(SELECT 1 FROM favorites WHERE user_id = ? AND article_id = ?)", userId, articleId).Scan(&v))
+//line ../../src/main/kotlin/sqlite/Queries.kt:266:137
 	return v > int64(0)
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:268:5
 func (q *Queries) CreateFavorite(userId int64, articleId int64) {
-	rt.Must(q.tx.ExecContext(q.ctx, "INSERT INTO favorites (user_id, article_id) VALUES (?, ?) ON CONFLICT (user_id, article_id) DO NOTHING", userId, articleId))
+	rt.Must(q.conn.ExecContext(q.ctx, "INSERT INTO favorites (user_id, article_id) VALUES (?, ?) ON CONFLICT (user_id, article_id) DO NOTHING", userId, articleId))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:272:5
 func (q *Queries) DeleteFavorite(userId int64, articleId int64) {
-	rt.Must(q.tx.ExecContext(q.ctx, "DELETE FROM favorites WHERE user_id = ? AND article_id = ?", userId, articleId))
+	rt.Must(q.conn.ExecContext(q.ctx, "DELETE FROM favorites WHERE user_id = ? AND article_id = ?", userId, articleId))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:275:1
 
 // A null argument keeps the column.
 func (q *Queries) UpdateArticle(id int64, slug *string, title *string, description *string, body *string) *Article {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, `UPDATE articles SET
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, `UPDATE articles SET
             slug = COALESCE(?, slug),
             title = COALESCE(?, title),
             description = COALESCE(?, description),
             body = COALESCE(?, body)
-            WHERE id = ? RETURNING `+articleColumns, rt.AnyOrNil(slug), rt.AnyOrNil(title), rt.AnyOrNil(description), rt.AnyOrNil(body), id)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:278:12
+            WHERE id = ? RETURNING `+articleColumns, rt.AnyOrNil(slug), rt.AnyOrNil(title), rt.AnyOrNil(description), rt.AnyOrNil(body), id)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:278:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:278:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:278:14
 	if rows.Next() {
 //line ../../src/main/kotlin/sqlite/Queries.kt:283:95
 		return Rows_article(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:278:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:278:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:278:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:278:14
 	panic(rt.NotNil(rt.WrapError(sql.ErrNoRows)))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:285:5
 func (q *Queries) DeleteArticle(id int64) {
-	rt.Must(q.tx.ExecContext(q.ctx, "DELETE FROM articles WHERE id = ?", id))
+	rt.Must(q.conn.ExecContext(q.ctx, "DELETE FROM articles WHERE id = ?", id))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:289:5
 func (q *Queries) CreateComment(body string, articleId int64, authorId int64) *Comment {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "INSERT INTO comments (body, article_id, author_id) VALUES (?, ?, ?) RETURNING id, body, article_id, author_id, created_at, updated_at", body, articleId, authorId)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:290:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "INSERT INTO comments (body, article_id, author_id) VALUES (?, ?, ?) RETURNING id, body, article_id, author_id, created_at, updated_at", body, articleId, authorId)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:290:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:290:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:290:14
 	if rows.Next() {
 		return Rows_comment(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:290:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:290:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:290:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:290:14
 	panic(rt.NotNil(rt.WrapError(sql.ErrNoRows)))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:293:5
 func (q *Queries) GetCommentWithAuthor(id int64) *CommentRow {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT c.id, c.body, c.created_at, c.updated_at, c.author_id, u.username, u.bio, u.image\n            FROM comments c JOIN users u ON c.author_id = u.id WHERE c.id = ?", id)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:294:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT c.id, c.body, c.created_at, c.updated_at, c.author_id, u.username, u.bio, u.image\n            FROM comments c JOIN users u ON c.author_id = u.id WHERE c.id = ?", id)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:294:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:294:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:294:14
 	if rows.Next() {
 		return Rows_commentRow(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:294:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:294:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:294:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:294:14
 	panic(rt.NotNil(rt.WrapError(sql.ErrNoRows)))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:297:5
 func (q *Queries) GetCommentsByArticleSlug(slug string) []*CommentRow {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, `SELECT c.id, c.body, c.created_at, c.updated_at, c.author_id, u.username, u.bio, u.image
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, `SELECT c.id, c.body, c.created_at, c.updated_at, c.author_id, u.username, u.bio, u.image
             FROM comments c JOIN articles a ON c.article_id = a.id JOIN users u ON c.author_id = u.id
-            WHERE a.slug = ? ORDER BY c.created_at DESC`, slug)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:298:12
+            WHERE a.slug = ? ORDER BY c.created_at DESC`, slug)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:298:14
 	out := []*CommentRow{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:298:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:298:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:298:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:298:14
 	for rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:298:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:298:14
 		out = append(out, Rows_commentRow(rows))
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:298:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:298:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:298:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:298:14
 	return out
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:302:5
 func (q *Queries) GetCommentById(id int64) *Comment {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT id, body, article_id, author_id, created_at, updated_at FROM comments WHERE id = ?", id)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:303:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT id, body, article_id, author_id, created_at, updated_at FROM comments WHERE id = ?", id)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:303:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:303:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:303:14
 	if rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:303:133
+//line ../../src/main/kotlin/sqlite/Queries.kt:303:135
 		return Rows_comment(rows)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:303:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:303:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:303:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:303:14
 	return nil
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:305:5
 func (q *Queries) DeleteComment(id int64) {
-	rt.Must(q.tx.ExecContext(q.ctx, "DELETE FROM comments WHERE id = ?", id))
+	rt.Must(q.conn.ExecContext(q.ctx, "DELETE FROM comments WHERE id = ?", id))
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:309:5
 func (q *Queries) ListArticles(limit int64, offset int64) []*ArticleRow {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT "+listColumns+" FROM articles a JOIN users u ON a.author_id = u.id\n            ORDER BY a.created_at DESC LIMIT ? OFFSET ?", limit, offset)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:310:12
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT "+listColumns+" FROM articles a JOIN users u ON a.author_id = u.id\n            ORDER BY a.created_at DESC LIMIT ? OFFSET ?", limit, offset)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:310:14
 	out := []*ArticleRow{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:310:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:310:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:310:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:310:14
 	for rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:310:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:310:14
 		out = append(out, Rows_listRow(rows))
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:310:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:310:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:310:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:310:14
 	return out
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:313:5
 func (q *Queries) CountArticles() int64 {
-//line ../../src/main/kotlin/sqlite/Queries.kt:313:36
+//line ../../src/main/kotlin/sqlite/Queries.kt:313:38
 	var v int64
-//line ../../src/main/kotlin/sqlite/Queries.kt:313:36
-	rt.Check(q.tx.QueryRowContext(q.ctx, "SELECT COUNT(*) FROM articles").Scan(&v))
-//line ../../src/main/kotlin/sqlite/Queries.kt:313:90
+//line ../../src/main/kotlin/sqlite/Queries.kt:313:38
+	rt.Check(q.conn.QueryRowContext(q.ctx, "SELECT COUNT(*) FROM articles").Scan(&v))
+//line ../../src/main/kotlin/sqlite/Queries.kt:313:92
 	return v
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:315:5
 func (q *Queries) GetFavoritesByArticleIds(articleIds []int64) []*FavoriteCount {
 	_t1 := "SELECT article_id, COUNT(*) FROM favorites WHERE article_id IN (" + Placeholders(len(articleIds)) + ")\n            GROUP BY article_id"
-//line ../../src/main/kotlin/sqlite/Queries.kt:316:12
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, _t1, rt.WidenList[any](articleIds)...)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:316:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:316:14
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, _t1, rt.WidenList[any](articleIds)...)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:316:14
 	out := []*FavoriteCount{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:316:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:316:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:316:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:316:14
 	for rows.Next() {
 //line ../../src/main/kotlin/sqlite/Queries.kt:318:13
 		var articleId int64 = 0
 		var count int64 = 0
 		rt.Check(rows.Scan(&articleId, &count))
-//line ../../src/main/kotlin/sqlite/Queries.kt:316:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:316:14
 		out = append(out, NewFavoriteCount(articleId, count))
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:316:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:316:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:316:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:316:14
 	return out
 }
 
@@ -733,50 +733,50 @@ func (q *Queries) CheckFavoritedByUser(userId int64, articleIds []int64) []int64
 //line ../../src/main/kotlin/sqlite/Queries.kt:325:20
 		args = append(args, x_1)
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:326:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:326:21
 	_t2 := "SELECT article_id FROM favorites WHERE user_id = ? AND article_id IN (" + Placeholders(len(articleIds)) + ")"
-//line ../../src/main/kotlin/sqlite/Queries.kt:326:19
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, _t2, append([]any{}, args...)...)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:326:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:326:21
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, _t2, append([]any{}, args...)...)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:326:21
 	out := []int64{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:326:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:326:21
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:326:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:326:21
 	for rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:326:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:326:21
 		out = append(out, Rows_long(rows))
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:326:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:326:21
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:326:19
+//line ../../src/main/kotlin/sqlite/Queries.kt:326:21
 	return out
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:329:5
 func (q *Queries) ListArticlesFeed(followerId int64, limit int64, offset int64) []*ArticleRow {
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT "+listColumns+` FROM articles a JOIN users u ON a.author_id = u.id
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT "+listColumns+` FROM articles a JOIN users u ON a.author_id = u.id
             WHERE a.author_id IN (SELECT followed_id FROM follows WHERE follower_id = ?)
-            ORDER BY a.created_at DESC LIMIT ? OFFSET ?`, followerId, limit, offset)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:330:12
+            ORDER BY a.created_at DESC LIMIT ? OFFSET ?`, followerId, limit, offset)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:330:14
 	out := []*ArticleRow{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:330:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:330:14
 	defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:330:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:330:14
 	for rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:330:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:330:14
 		out = append(out, Rows_listRow(rows))
 	}
-//line ../../src/main/kotlin/sqlite/Queries.kt:330:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:330:14
 	rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:330:12
+//line ../../src/main/kotlin/sqlite/Queries.kt:330:14
 	return out
 }
 
 //line ../../src/main/kotlin/sqlite/Queries.kt:334:5
 func (q *Queries) CountArticlesFeed(followerId int64) int64 {
 	var v int64
-//line ../../src/main/kotlin/sqlite/Queries.kt:335:12
-	rt.Check(q.tx.QueryRowContext(q.ctx, "SELECT COUNT(*) FROM articles a\n            WHERE a.author_id IN (SELECT followed_id FROM follows WHERE follower_id = ?)", followerId).Scan(&v))
+//line ../../src/main/kotlin/sqlite/Queries.kt:335:14
+	rt.Check(q.conn.QueryRowContext(q.ctx, "SELECT COUNT(*) FROM articles a\n            WHERE a.author_id IN (SELECT followed_id FROM follows WHERE follower_id = ?)", followerId).Scan(&v))
 	return v
 }
 
@@ -812,33 +812,33 @@ func (q *Queries) ListArticlesWithFilters(tag string, author string, favorited s
 	}
 //line ../../src/main/kotlin/sqlite/Queries.kt:357:9
 	from := builder.String()
-//line ../../src/main/kotlin/sqlite/Queries.kt:362:24
+//line ../../src/main/kotlin/sqlite/Queries.kt:362:26
 	_t1 := append([]any{}, args...)
-//line ../../src/main/kotlin/sqlite/Queries.kt:362:24
+//line ../../src/main/kotlin/sqlite/Queries.kt:362:26
 	var total int64
-//line ../../src/main/kotlin/sqlite/Queries.kt:362:24
-	rt.Check(q.tx.QueryRowContext(q.ctx, "SELECT COUNT(DISTINCT a.id)"+from, _t1...).Scan(&total))
+//line ../../src/main/kotlin/sqlite/Queries.kt:362:26
+	rt.Check(q.conn.QueryRowContext(q.ctx, "SELECT COUNT(DISTINCT a.id)"+from, _t1...).Scan(&total))
 	args = append(args, limit)
 	args = append(args, offset)
-	rows := rt.NonNil(rt.Must(q.tx.QueryContext(q.ctx, "SELECT DISTINCT "+listColumns+from+" ORDER BY a.created_at DESC LIMIT ? OFFSET ?", append([]any{}, args...)...)), "sql.Tx.QueryContext")
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+	rows := rt.NonNil(rt.Must(q.conn.QueryContext(q.ctx, "SELECT DISTINCT "+listColumns+from+" ORDER BY a.created_at DESC LIMIT ? OFFSET ?", append([]any{}, args...)...)), "sql.Conn.QueryContext")
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 	out := []*ArticleRow{}
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 	var _t2 []*ArticleRow
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 	func() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 		defer rows.Close()
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 		for rows.Next() {
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 			out = append(out, Rows_listRow(rows))
 		}
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 		rt.Check(rows.Err())
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 		_t2 = out
-//line ../../src/main/kotlin/sqlite/Queries.kt:365:27
+//line ../../src/main/kotlin/sqlite/Queries.kt:365:29
 	}()
 //line ../../src/main/kotlin/sqlite/Queries.kt:365:9
 	articles := _t2

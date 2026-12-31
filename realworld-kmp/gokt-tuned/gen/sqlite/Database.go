@@ -16,99 +16,123 @@ import (
 // With one connection, database/sql hands the connection from one waiting request to the next, and each time Go has to wake a goroutine, often on
 // another thread. Here the requests hand over their work instead: the goroutine that has the connection goes on with the next transaction at once.
 //
-// With `workers = 0` a transaction runs on the goroutine of its request, as in gokt-realworld; the measurements use it to tell the two changes apart.
+// With `workers = 0` a transaction runs on the goroutine of its request; the measurements use it to tell the two changes apart.
 type Database struct {
 	db      *sql.DB
 	workers int
-	jobs    chan func()
+	jobs    chan func(*sql.Conn)
 }
 
 //line ../../src/main/kotlin/sqlite/Database.kt:17:15
 func NewDatabase(db *sql.DB, workers int) *Database {
 //line ../../src/main/kotlin/sqlite/Database.kt:17:15
 	d := &Database{db: db, workers: workers}
-	d.jobs = make(chan func())
+	d.jobs = make(chan func(*sql.Conn))
 //line ../../src/main/kotlin/sqlite/Database.kt:21:16
 	_t1 := d.workers
 //line ../../src/main/kotlin/sqlite/Database.kt:21:9
 	for it := 0; it < _t1; it++ {
-		go func() {
-//line ../../src/main/kotlin/sqlite/Database.kt:22:18
-			for job := range d.jobs {
-//line ../../src/main/kotlin/sqlite/Database.kt:22:36
-				job()
-			}
-//line ../../src/main/kotlin/sqlite/Database.kt:22:16
-		}()
+//line ../../src/main/kotlin/sqlite/Database.kt:21:9
+		{
+			conn := rt.NonNil(rt.Must(d.db.Conn(context.Background())), "sql.DB.Conn")
+			go func() {
+//line ../../src/main/kotlin/sqlite/Database.kt:23:18
+				for job := range d.jobs {
+//line ../../src/main/kotlin/sqlite/Database.kt:23:36
+					job(conn)
+				}
+//line ../../src/main/kotlin/sqlite/Database.kt:23:16
+			}()
+		}
 	}
 //line ../../src/main/kotlin/sqlite/Database.kt:17:15
 	return d
 }
 
-//line ../../src/main/kotlin/sqlite/Database.kt:25:1
+//line ../../src/main/kotlin/sqlite/Database.kt:26:1
 
 // Runs [block] in a transaction and returns its result, or throws what it throws. A request whose client leaves while it waits gives up its place.
 func Database_transaction[T any](d *Database, ctx context.Context, block func(*Queries) T) T {
 	if d.workers == 0 {
-//line ../../src/main/kotlin/sqlite/Database.kt:28:27
-		return database_execute(d, ctx, block)
-	}
-//line ../../src/main/kotlin/sqlite/Database.kt:29:9
-	done := make(chan *rt.Result[T], 1)
-	job := func() {
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
-		var _t1 *rt.Result[T]
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
+		conn := rt.NonNil(rt.Must(d.db.Conn(ctx)), "sql.DB.Conn")
+		var _t1 T
+//line ../../src/main/kotlin/sqlite/Database.kt:31:13
 		func() {
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
+//line ../../src/main/kotlin/sqlite/Database.kt:31:13
 			defer func() {
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
-				if _t2 := recover(); _t2 != nil {
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
-					switch e := rt.ToThrowable(_t2).(type) {
+//line ../../src/main/kotlin/sqlite/Database.kt:34:22
+				rt.Check(conn.Close())
+//line ../../src/main/kotlin/sqlite/Database.kt:31:13
+			}()
+			_t1 = database_execute(d, conn, block)
+//line ../../src/main/kotlin/sqlite/Database.kt:31:13
+		}()
+		return _t1
+	}
+//line ../../src/main/kotlin/sqlite/Database.kt:37:9
+	done := make(chan *rt.Result[T], 1)
+	job := func(conn *sql.Conn) {
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+		var _t2 *rt.Result[T]
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+		func() {
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+			defer func() {
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+				if _t3 := recover(); _t3 != nil {
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+					switch e := rt.ToThrowable(_t3).(type) {
 					case rt.Throwable:
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
-						_t1 = rt.ResultFailure[T](e)
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+						_t2 = rt.ResultFailure[T](e)
 					}
 				}
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
 			}()
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
-			_t1 = rt.ResultSuccess[T](database_execute(d, ctx, block))
-//line ../../src/main/kotlin/sqlite/Database.kt:30:31
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
+			_t2 = rt.ResultSuccess[T](database_execute(d, conn, block))
+//line ../../src/main/kotlin/sqlite/Database.kt:38:45
 		}()
-//line ../../src/main/kotlin/sqlite/Database.kt:30:26
-		done <- _t1
+//line ../../src/main/kotlin/sqlite/Database.kt:38:40
+		done <- _t2
 	}
-//line ../../src/main/kotlin/sqlite/Database.kt:31:9
+//line ../../src/main/kotlin/sqlite/Database.kt:39:9
 	select {
 	case d.jobs <- job:
 	case <-ctx.Done():
-//line ../../src/main/kotlin/sqlite/Database.kt:33:27
+//line ../../src/main/kotlin/sqlite/Database.kt:41:27
 		panic(rt.NotNil(rt.WrapError(ctx.Err())))
 	}
-	_t1 := <-done
-//line ../../src/main/kotlin/sqlite/Database.kt:35:31
-	if _t1.IsFailure() {
-//line ../../src/main/kotlin/sqlite/Database.kt:35:31
-		panic(_t1.Exception())
+	_t2 := <-done
+//line ../../src/main/kotlin/sqlite/Database.kt:43:31
+	if _t2.IsFailure() {
+//line ../../src/main/kotlin/sqlite/Database.kt:43:31
+		panic(_t2.Exception())
 	}
-//line ../../src/main/kotlin/sqlite/Database.kt:35:9
-	return _t1.Value()
+//line ../../src/main/kotlin/sqlite/Database.kt:43:9
+	return _t2.Value()
 }
 
-//line ../../src/main/kotlin/sqlite/Database.kt:39:1
+//line ../../src/main/kotlin/sqlite/Database.kt:47:1
 
-// The transaction has the context of the request, so it is rolled back when the client leaves. The statements have it without its cancellation:
-// modernc.org/sqlite starts a goroutine for every statement that can be cancelled. A running statement is finished, which takes well under a millisecond here.
-func database_execute[T any](d *Database, ctx context.Context, block func(*Queries) T) T {
-	tx := rt.Must(d.db.BeginTx(ctx, nil))
-//line ../../src/main/kotlin/sqlite/Database.kt:43:12
-	defer tx.Rollback()
-//line ../../src/main/kotlin/sqlite/Database.kt:43:12
-	result := block(NewQueries(tx, context.WithoutCancel(ctx)))
-//line ../../src/main/kotlin/sqlite/Database.kt:43:12
-	rt.Check(tx.Commit())
-//line ../../src/main/kotlin/sqlite/Database.kt:43:12
+// BEGIN and COMMIT as statements, and a context that is never cancelled. A `Tx` always has a context that can be cancelled: database/sql then starts a
+// goroutine for the transaction and one for every result, and modernc.org/sqlite one for every statement. So a transaction that has begun is
+// finished when its client leaves; that takes a few milliseconds at most here.
+func database_execute[T any](d *Database, conn *sql.Conn, block func(*Queries) T) T {
+	ctx := context.Background()
+	rt.Must(conn.ExecContext(ctx, "BEGIN"))
+	committed := false
+	defer func() {
+		// the error is dropped: SQLite may have rolled back itself
+//line ../../src/main/kotlin/sqlite/Database.kt:62:17
+		if !committed {
+//line ../../src/main/kotlin/sqlite/Database.kt:62:34
+			_, _ = conn.ExecContext(ctx, "ROLLBACK")
+		}
+//line ../../src/main/kotlin/sqlite/Database.kt:55:9
+	}()
+	result := block(NewQueries(conn, ctx))
+	rt.Must(conn.ExecContext(ctx, "COMMIT"))
+	committed = true
 	return result
 }
