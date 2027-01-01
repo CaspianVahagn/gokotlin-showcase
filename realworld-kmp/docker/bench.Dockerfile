@@ -5,7 +5,7 @@ RUN microdnf install -y git-core findutils && microdnf clean all
 COPY --from=gradle:9.5.0-jdk25-noble /opt/gradle /opt/gradle
 COPY --from=gradle:9.5.0-jdk25-noble /opt/java/openjdk /opt/java/openjdk
 COPY --from=golang:1.27.2-bookworm /usr/local/go /usr/local/go
-ARG GOKT=v0.22.3-alpha
+ARG GOKT=v0.22.5-alpha
 ENV GRAAL=/usr/lib64/graalvm/graalvm-community-java25 JAVA_HOME=/opt/java/openjdk HOME=/opt/home GOPATH=/opt/home/go \
     GRADLE_USER_HOME=/cache/gradle KONAN_DATA_DIR=/cache/konan GOFLAGS=-modcacherw CGO_ENABLED=0 GOTOOLCHAIN=local \
     PATH=/opt/java/openjdk/bin:/opt/gradle/bin:/usr/local/go/bin:/opt/home/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin

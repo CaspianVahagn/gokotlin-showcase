@@ -3,7 +3,7 @@ module example.com/eva-absolute-monitor
 go 1.27.0
 
 require (
-	github.com/CaspianVahagn/gokotlin/rt v0.22.4-alpha
+	github.com/CaspianVahagn/gokotlin/rt v0.22.5-alpha
 	github.com/gogpu/gg v0.52.14
 	github.com/gogpu/gogpu v0.56.6
 	github.com/gogpu/ui v0.1.59

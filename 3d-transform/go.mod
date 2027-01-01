@@ -3,7 +3,7 @@ module example.com/3d-transform
 go 1.27.0
 
 require (
-	github.com/CaspianVahagn/gokotlin/rt v0.22.4-alpha
+	github.com/CaspianVahagn/gokotlin/rt v0.22.5-alpha
 	github.com/gogpu/gg v0.52.14
 	github.com/gogpu/gogpu v0.56.6
 	github.com/gogpu/gpucontext v0.32.3

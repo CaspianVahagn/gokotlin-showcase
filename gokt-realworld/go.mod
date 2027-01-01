@@ -3,7 +3,7 @@ module example.com/goktrealworld
 go 1.26.0
 
 require (
-	github.com/CaspianVahagn/gokotlin/rt v0.22.4-alpha
+	github.com/CaspianVahagn/gokotlin/rt v0.22.5-alpha
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	modernc.org/sqlite v1.40.1
 )

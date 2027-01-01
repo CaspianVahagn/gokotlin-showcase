@@ -16,75 +16,69 @@ import (
 	"github.com/CaspianVahagn/gokotlin/rt/strutil"
 )
 
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:19:1
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:17:1
 
 // Whether [e] is an ordinary end of a connection: the client closed or reset it, it was closed here, a deadline
 // (CONNECT, keep-alive [MQTT-3.1.2-24]) passed, or the client broke the protocol. A client can cause each of these
 // at will, so none of them is logged. (The one [PacketException] that is not the client's fault, a failed store commit,
 // has been logged by the store.)
 func IsExpectedEnd(e rt.Exception) bool {
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:24:53
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:22:53
 	switch e := e.(type) {
 	case *codec.PacketException:
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:25:27
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:23:27
 		return true
 	case rt.GoError:
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:26:19
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:24:19
 		return errors.Is(rt.ErrorOf(e), io.EOF) || errors.Is(rt.ErrorOf(e), io.ErrUnexpectedEOF) || errors.Is(rt.ErrorOf(e), io.ErrClosedPipe) || errors.Is(rt.ErrorOf(e), net.ErrClosed) || errors.Is(rt.ErrorOf(e), os.ErrDeadlineExceeded) || errors.Is(rt.ErrorOf(e), context.Canceled) || isConnectionErrno(e)
 	default:
 		return false
 	}
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:30:1
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:28:1
 
 // Whether the system says that the connection to the peer is gone (a reset, a broken pipe, a network time-out).
 func isConnectionErrno(e rt.GoError) bool {
-	errno := syscall.Errno(0)
-	if !errors.As(rt.ErrorOf(e), &errno) {
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:34:31
-		return false
-	}
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:35:5
-	return errno == syscall.ECONNRESET || errno == syscall.EPIPE || errno == syscall.ECONNABORTED || errno == syscall.ETIMEDOUT
+	return errors.Is(rt.ErrorOf(e), syscall.ECONNRESET) || errors.Is(rt.ErrorOf(e), syscall.EPIPE) || errors.Is(rt.ErrorOf(e), syscall.ECONNABORTED) || errors.Is(rt.ErrorOf(e), syscall.ETIMEDOUT)
 }
 
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:37:1
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:32:1
 
 // One line for a failure that ended the [part] of the connection with [remote]: type, message and the Kotlin line.
 func Broker_report(b *Broker, part string, remote string, e rt.Exception) {
 	if IsExpectedEnd(e) {
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:40:27
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:35:27
 		return
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:49
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:49
 	var first *string
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:49
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:49
 	for _, it := range strutil.SplitAnyRunes(rt.StackTraceToString(e), []rune{'\n'}) {
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:49
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:49
 		if strings.HasPrefix(strutil.Trim(it), "at ") {
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:49
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:49
 			first = rt.Ptr(it)
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:49
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:49
 			break
 		}
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:5
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:5
 	var at string
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:94
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:94
 	if first == nil {
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:104
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:104
 		at = ""
 	} else {
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:41:94
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:36:94
 		at = strutil.Trim(*first)
 	}
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:42:5
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:37:5
 	_t1 := b.Log
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:42:54
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:37:54
 	_t2 := "gokt-mqqt: " + part + " of " + remote + " failed: " + rt.ToString(e) + " " + at
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:42:73
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:37:73
 	_t3 := strings.ReplaceAll(_t2, string('\n'), string(' '))
-//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:42:5
+//line ../../../src/main/kotlin/mqqt/broker/Failures.kt:37:5
 	_t1(strings.ReplaceAll(_t3, string('\r'), string(' ')))
 }

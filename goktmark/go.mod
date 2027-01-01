@@ -2,4 +2,4 @@ module example.com/goktmark
 
 go 1.26.0
 
-require github.com/CaspianVahagn/gokotlin/rt v0.22.4-alpha
+require github.com/CaspianVahagn/gokotlin/rt v0.22.5-alpha

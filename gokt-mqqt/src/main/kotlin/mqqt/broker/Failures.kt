@@ -1,7 +1,6 @@
 package mqqt.broker
 
 import go.context.canceled
-import go.errors.`as`
 import go.errors.`is`
 import go.io.eof
 import go.io.errClosedPipe
@@ -12,7 +11,6 @@ import go.syscall.ECONNABORTED
 import go.syscall.ECONNRESET
 import go.syscall.EPIPE
 import go.syscall.ETIMEDOUT
-import go.syscall.Errno
 import mqqt.codec.PacketException
 
 /**
@@ -29,11 +27,8 @@ internal fun isExpectedEnd(e: Exception): Boolean = when (e) {
 }
 
 /** Whether the system says that the connection to the peer is gone (a reset, a broken pipe, a network time-out). */
-private fun isConnectionErrno(e: GoError): Boolean {
-    var errno = Errno(0)
-    if (!`as`(e, ptr(errno))) return false
-    return errno == ECONNRESET || errno == EPIPE || errno == ECONNABORTED || errno == ETIMEDOUT
-}
+private fun isConnectionErrno(e: GoError): Boolean =
+    `is`(e, ECONNRESET) || `is`(e, EPIPE) || `is`(e, ECONNABORTED) || `is`(e, ETIMEDOUT)
 
 /** One line for a failure that ended the [part] of the connection with [remote]: type, message and the Kotlin line. */
 internal fun Broker.report(part: String, remote: String, e: Exception) {

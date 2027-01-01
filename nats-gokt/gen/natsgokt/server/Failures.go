@@ -17,74 +17,68 @@ import (
 	"github.com/CaspianVahagn/gokotlin/rt/strutil"
 )
 
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:19:1
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:17:1
 
 // Whether [e] is an ordinary end of a connection: the client closed or reset it, it was closed here, a deadline (a drain,
 // a slow consumer) passed, or the client broke the protocol. A client can cause each of these at will, so none of them is
 // logged.
 func IsExpectedEnd(e rt.Exception) bool {
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:23:53
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:21:53
 	switch e := e.(type) {
 	case *protocol.ProtocolException:
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:24:29
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:22:29
 		return true
 	case rt.GoError:
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:25:19
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:23:19
 		return errors.Is(rt.ErrorOf(e), io.EOF) || errors.Is(rt.ErrorOf(e), io.ErrUnexpectedEOF) || errors.Is(rt.ErrorOf(e), io.ErrClosedPipe) || errors.Is(rt.ErrorOf(e), net.ErrClosed) || errors.Is(rt.ErrorOf(e), os.ErrDeadlineExceeded) || errors.Is(rt.ErrorOf(e), context.Canceled) || isConnectionErrno(e)
 	default:
 		return false
 	}
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:29:1
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:27:1
 
 // Whether the system says that the connection to the peer is gone (a reset, a broken pipe, a network time-out).
 func isConnectionErrno(e rt.GoError) bool {
-	errno := syscall.Errno(0)
-	if !errors.As(rt.ErrorOf(e), &errno) {
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:33:31
-		return false
-	}
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:34:5
-	return errno == syscall.ECONNRESET || errno == syscall.EPIPE || errno == syscall.ECONNABORTED || errno == syscall.ETIMEDOUT
+	return errors.Is(rt.ErrorOf(e), syscall.ECONNRESET) || errors.Is(rt.ErrorOf(e), syscall.EPIPE) || errors.Is(rt.ErrorOf(e), syscall.ECONNABORTED) || errors.Is(rt.ErrorOf(e), syscall.ETIMEDOUT)
 }
 
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:36:1
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:31:1
 
 // One line for a failure that ended a goroutine of [client]: type, message and the Kotlin line.
 func Server_report(s *Server, client *Client, e rt.Exception) {
 	if IsExpectedEnd(e) {
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:39:27
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:34:27
 		return
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:49
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:49
 	var first *string
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:49
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:49
 	for _, it := range strutil.SplitAnyRunes(rt.StackTraceToString(e), []rune{'\n'}) {
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:49
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:49
 		if strings.HasPrefix(strutil.Trim(it), "at ") {
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:49
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:49
 			first = rt.Ptr(it)
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:49
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:49
 			break
 		}
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:5
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:5
 	var at string
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:94
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:94
 	if first == nil {
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:104
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:104
 		at = ""
 	} else {
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:40:94
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:35:94
 		at = strutil.Trim(*first)
 	}
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:41:5
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:36:5
 	_t1 := s.Log
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:41:76
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:36:76
 	_t2 := "nats-gokt: client " + strconv.FormatInt(client.Id, 10) + " (" + client.Remote + ") failed: " + rt.ToString(e) + " " + at
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:41:95
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:36:95
 	_t3 := strings.ReplaceAll(_t2, string('\n'), string(' '))
-//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:41:5
+//line ../../../src/main/kotlin/natsgokt/server/Failures.kt:36:5
 	_t1(strings.ReplaceAll(_t3, string('\r'), string(' ')))
 }
