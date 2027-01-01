@@ -1,5 +1,5 @@
 plugins {
-    id("io.github.caspianvahagn.gokotlin") version "0.22.5-alpha"
+    id("io.github.caspianvahagn.gokotlin") version "0.22.6-alpha"
 }
 
 // the gokt compiler (com.github.CaspianVahagn.gokotlin:cli) and the Kotlin build tools resolve from here

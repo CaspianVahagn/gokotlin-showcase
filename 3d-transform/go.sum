@@ -1,5 +1,5 @@
-github.com/CaspianVahagn/gokotlin/rt v0.22.5-alpha h1:ZpHkEwXUzxEUxoEvCrQxdRL2QIT4gMSe84aiUyu0mjo=
-github.com/CaspianVahagn/gokotlin/rt v0.22.5-alpha/go.mod h1:5O6Uz1+eDGb4WLzdnOi2rHfx0B4Sn3zm3/82GUguOug=
+github.com/CaspianVahagn/gokotlin/rt v0.22.6-alpha h1:zcrmLp4RLhvRnT3rWQZUH/YBrZh9IPlFKOMJKlaUZlo=
+github.com/CaspianVahagn/gokotlin/rt v0.22.6-alpha/go.mod h1:5O6Uz1+eDGb4WLzdnOi2rHfx0B4Sn3zm3/82GUguOug=
 github.com/go-webgpu/goffi v0.6.10 h1:jzrLGwI8OiDm4T58xQX3qGZO0lzv0hUbn0WcOoVMd9s=
 github.com/go-webgpu/goffi v0.6.10/go.mod h1:0HKm3HU9xNd08zOXeL6QMq0K1/AP46J5NFob6Kh0MdM=
 github.com/go-webgpu/webgpu v0.6.3 h1:tSe9U/zKfshvf/JRmM6SuZNFISN2pqjp6IVwF+ugXCY=

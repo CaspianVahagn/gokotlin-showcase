@@ -462,7 +462,7 @@ gokt-realworld also has 2,204 lines of generated Go in `gen/`. The unit tests he
 
 | Module | Version | Licence | Why |
 |---|---|---|---|
-| github.com/CaspianVahagn/gokotlin/rt | v0.22.5-alpha | Apache-2.0 | runtime support of gokt |
+| github.com/CaspianVahagn/gokotlin/rt | v0.22.6-alpha | Apache-2.0 | runtime support of gokt |
 | github.com/golang-jwt/jwt/v5 | v5.3.1 | MIT | tokens |
 | modernc.org/sqlite | v1.40.1 | BSD-3-Clause | SQLite without cgo |
 
