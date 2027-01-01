@@ -321,7 +321,9 @@ func face(size float64, heavy bool) text.Face {
 		_t1 = size
 	}
 //line ../../../src/main/kotlin/physics/ui/Pen.kt:162:11
-	if !faces.Has(_t1) {
+	value := faces.GetRef(_t1)
+//line ../../../src/main/kotlin/physics/ui/Pen.kt:162:11
+	if value == nil {
 //line ../../../src/main/kotlin/physics/ui/Pen.kt:162:51
 		var _t2 *text.FontSource
 //line ../../../src/main/kotlin/physics/ui/Pen.kt:162:55
@@ -333,8 +335,10 @@ func face(size float64, heavy bool) text.Face {
 			_t2 = regular
 		}
 //line ../../../src/main/kotlin/physics/ui/Pen.kt:162:11
-		faces.Put(_t1, rt.NotNil(_t2.Face(size)))
+		value = rt.NotNil(_t2.Face(size))
+//line ../../../src/main/kotlin/physics/ui/Pen.kt:162:11
+		faces.Put(_t1, value)
 	}
 //line ../../../src/main/kotlin/physics/ui/Pen.kt:162:95
-	return faces.GetRef(_t1)
+	return value
 }

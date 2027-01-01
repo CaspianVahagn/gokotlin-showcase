@@ -1,5 +1,5 @@
-github.com/CaspianVahagn/gokotlin/rt v0.22.6-alpha h1:zcrmLp4RLhvRnT3rWQZUH/YBrZh9IPlFKOMJKlaUZlo=
-github.com/CaspianVahagn/gokotlin/rt v0.22.6-alpha/go.mod h1:5O6Uz1+eDGb4WLzdnOi2rHfx0B4Sn3zm3/82GUguOug=
+github.com/CaspianVahagn/gokotlin/rt v0.22.7-alpha h1:vaUFDLSne0VQ2F6v/SXpm2cc7N6r9wOZ3rdsFvReDkY=
+github.com/CaspianVahagn/gokotlin/rt v0.22.7-alpha/go.mod h1:5O6Uz1+eDGb4WLzdnOi2rHfx0B4Sn3zm3/82GUguOug=
 github.com/coregx/signals v0.1.1 h1:YFDK5z35q2aSaJrVUEfuG31O5SpHqKyhadBnpUJrUko=
 github.com/coregx/signals v0.1.1/go.mod h1:ZTFOeupJF6b73QmxLcDqbB0V2f0TWnCyVkQlA+gMIm4=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=

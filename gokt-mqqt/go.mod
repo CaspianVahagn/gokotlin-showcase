@@ -2,7 +2,7 @@ module example.com/gokt-mqqt
 
 go 1.26.0
 
-require github.com/CaspianVahagn/gokotlin/rt v0.22.6-alpha
+require github.com/CaspianVahagn/gokotlin/rt v0.22.7-alpha
 
 require github.com/eclipse/paho.golang v0.24.0
 
